@@ -1,0 +1,114 @@
+{
+  "run": "20261208-193146",
+  "hmm": {
+    "temper": {
+      "semi-markov": 0.25,
+      "markov": 0.25
+    },
+    "hazard": [
+      [
+        0.0759,
+        0.0377,
+        0.0232,
+        0.0066
+      ],
+      [
+        0.1754,
+        0.1373,
+        0.1182,
+        0.0864
+      ],
+      [
+        0.188,
+        0.132,
+        0.1104,
+        0.1198
+      ],
+      [
+        0.1668,
+        0.1221,
+        0.0958,
+        0.0937
+      ],
+      [
+        0.179,
+        0.0827,
+        0.076,
+        0.0645
+      ]
+    ]
+  },
+  "bn": {
+    "rows": 27132
+  },
+  "tuning": {
+    "best_algorithm": "hill_climbing",
+    "params": {
+      "approach_min_p": 0.5,
+      "hold_min_p_improve": 0.35,
+      "max_hold_min": 30
+    },
+    "table": [
+      {
+        "algorithm": "hill_climbing",
+        "params": [
+          0.5,
+          0.35,
+          30
+        ],
+        "train_mean_cost": 12952.0,
+        "evaluations": 19
+      },
+      {
+        "algorithm": "random_restart_hc",
+        "params": [
+          0.8,
+          0.25,
+          15
+        ],
+        "train_mean_cost": 12952.0,
+        "evaluations": 48
+      },
+      {
+        "algorithm": "simulated_annealing",
+        "params": [
+          0.45,
+          0.35,
+          30
+        ],
+        "train_mean_cost": 12952.0,
+        "evaluations": 121
+      },
+      {
+        "algorithm": "local_beam",
+        "params": [
+          0.8,
+          0.25,
+          15
+        ],
+        "train_mean_cost": 12952.0,
+        "evaluations": 48
+      },
+      {
+        "algorithm": "genetic_algorithm",
+        "params": [
+          0.7,
+          0.35,
+          15
+        ],
+        "train_mean_cost": 12952.0,
+        "evaluations": 43
+      }
+    ]
+  },
+  "validation": {
+    "semi-markov": {
+      "log_loss": 1.176,
+      "brier_at_or_above_mins": 0.1002
+    },
+    "markov": {
+      "log_loss": 1.1869,
+      "brier_at_or_above_mins": 0.1014
+    }
+  }
+}

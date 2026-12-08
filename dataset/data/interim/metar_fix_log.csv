@@ -1,0 +1,26 @@
+station,valid,column,old,new,reason
+ORH,2026-03-21 16:54,sknt,101.0,10,typo in COR wind group 310101G25KT -> 31010G25KT
+ORH,2026-03-21 16:54,feel,40.16,40.55,recalculated after sknt fix
+ALB,2025-11-19 21:51,alti,20.21,30.21,typo A2021 -> A3021 (neighbours 30.21/30.22)
+ALB,2025-11-19 21:51,mslp,923.5,1023.5,taken from SLP235 in the same report
+LGA,2026-03-12 07:20,vsby,62.5,2.5,typo in COR report 62 1/2SM -> 2 1/2SM
+BOS,2026-02-23 17:37,peak_wind_gust,121.0,,broken remark PK WND 020121/1715
+BOS,2026-02-23 17:37,peak_wind_drct,20.0,,broken remark PK WND 020121/1715
+BOS,2026-02-23 17:37,peak_wind_time,2026-02-23 17:15,,broken remark PK WND 020121/1715
+BOS,2026-02-23 17:46,peak_wind_gust,121.0,,broken remark PK WND 020121/1715
+BOS,2026-02-23 17:46,peak_wind_drct,20.0,,broken remark PK WND 020121/1715
+BOS,2026-02-23 17:46,peak_wind_time,2026-02-23 17:15,,broken remark PK WND 020121/1715
+BOS,2026-02-23 17:54,peak_wind_gust,121.0,,broken remark PK WND 020121/1715
+BOS,2026-02-23 17:54,peak_wind_drct,20.0,,broken remark PK WND 020121/1715
+BOS,2026-02-23 17:54,peak_wind_time,2026-02-23 17:15,,broken remark PK WND 020121/1715
+ORH,2026-03-20 16:54,dwpf,-1.0,32.0,T-group typo; main group 09/00 -> dew point 0 C
+ORH,2026-03-20 16:54,relh,12.71,53.67,recalculated after dwpf fix
+ISP,2026-01-01 13:56,tmpf,32.0,27.0,"COR text M03/M10, T10281100 -> -2.8 C"
+ISP,2026-01-01 13:56,dwpf,27.0,14.0,"COR text M03/M10, T10281100 -> -10.0 C"
+ISP,2026-01-01 13:56,relh,81.54,57.53,recalculated after tmpf/dwpf fix
+ISP,2026-01-01 13:56,feel,22.47,12.86,recalculated after tmpf/dwpf fix
+HPN,2025-12-14 03:56,dwpf,27.0,24.8,COR text 00/M04 -> -4 C
+ALB,2026-03-01 12:54,(row),row present,row dropped,stray report inconsistent with 12:51 and 13:07
+ORH,2026-01-05 22:54,drct,160.0,,VRB wind in COR report has no direction
+ORH,2026-02-25 13:10,drct,170.0,,VRB wind in COR report has no direction
+ORH,2026-03-03 19:01,drct,180.0,,VRB wind in COR report has no direction

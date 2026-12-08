@@ -1,0 +1,97 @@
+"""End-to-end checks on the real dataset (uses the cached store / models)."""
+import numpy as np
+import pytest
+
+from flight_agent import config as C
+from flight_agent.agent import FlightDecisionAgent, FlightSituation
+from flight_agent.data.store import WeatherStore
+from flight_agent.w01_agents.agents import SimpleReflexAgent
+from flight_agent.w01_agents.environment import FlightEnvironment, Scenario
+
+
+class FakeJev:
+    """Stands in for the JEV API so the tests never touch the network (the real key may be in .env)."""
+    enabled = True
+
+    class cfg:
+        model = "jev-fake"
+
+    def __init__(self):
+        self.seen = []
+
+    def evaluate(self, state, questions):
+        self.seen.append((state, questions))
+        return {"model": "jev-fake", "usage": {}, "answers": {
+            "action": {"type": "choice", "choice": "REROUTE", "confidence": 0.7,
+                       "probabilities": {"REROUTE": 0.6, "WAIT": 0.3, "PROCEED": 0.1}},
+            "weather_improves": {"type": "noul", "noul": 0.25},
+            "approach_risk": {"type": "score", "score": 2.6, "confidence": 0.5,
+                              "legend": {"0": "low", "1": "moderate", "2": "high", "3": "very high"},
+                              "probabilities": {"0": 0.0, "1": 0.1, "2": 0.2, "3": 0.7}}}}
+
+
+@pytest.fixture(scope="module")
+def agent():
+    a = FlightDecisionAgent(WeatherStore.load())
+    a.jev = FakeJev()
+    return a
+
+
+def test_data_is_never_read_from_the_future(agent):
+    s = agent.store
+    m = s.latest_metar("KBOS", "2026-01-25 21:50")
+    assert m["time"] <= np.datetime64("2026-01-25T21:50")
+    taf = s.latest_taf("KBOS", "2026-01-25 21:50")
+    assert taf.issued <= np.datetime64("2026-01-25T21:50")
+
+
+def test_hmm_rows_are_distributions(agent):
+    assert np.allclose(agent.hmm.T15.sum(axis=1), 1)
+    assert np.allclose(agent.hmm.taf_emission.sum(axis=2), 1)
+
+
+def test_below_minimums_bans_the_approach(agent):
+    d = agent.decide(FlightSituation("KBOS", "2026-01-25 21:50", holding_fuel_min=60))
+    assert d.details["percepts"]["below_minimums"]
+    assert d.action in ("HOLD", "DIVERT") and not d.permitted["APPROACH"]
+
+
+def test_low_fuel_diverts(agent):
+    d = agent.decide(FlightSituation("KBOS", "2026-02-07 17:30", holding_fuel_min=10))
+    assert d.action == "DIVERT"
+
+
+def test_good_weather_proceeds(agent):
+    d = agent.decide(FlightSituation("KBOS", "2026-01-15 12:00", holding_fuel_min=60))
+    assert d.action == "APPROACH"
+
+
+def test_full_mode_cross_checks_and_grounded_briefing(agent):
+    d = agent.decide(FlightSituation("KBOS", "2026-02-07 17:30", holding_fuel_min=60), full=True, briefing=True)
+    ic = d.details["inference_comparison"]
+    assert abs(ic["enumeration"] - ic["variable_elimination"]) < 1e-9
+    assert d.details["alternates"]["fc_agrees_with_bc"]
+    assert all(v.startswith("entailed") for v in d.details["rules"]["model_check"].values())
+    assert d.briefing["check"]["unknown_citations"] == []
+    assert d.briefing["check"]["uncited_sentences"] == []
+    op = d.details["jev_second_opinion"]
+    assert op["recommendation"] == "REROUTE" and "JEV" in d.briefing["text"]
+    state, _ = agent.jev.seen[-1]
+    assert state["evidence"] and not any(r["source"].startswith("AGENT:") for r in state["evidence"])
+    assert state["situation"]["destination"] == "KBOS"
+
+
+def test_environment_replay_scores_an_agent(agent):
+    ep = FlightEnvironment(agent.store, Scenario("KBOS", "2026-01-25 21:50", 30)).run(SimpleReflexAgent())
+    assert ep.outcome in ("DIVERTED", "DIVERTED2") and ep.cost >= C.CostModel().diversion_fixed
+
+
+def test_semi_markov_forecast_is_consistent(agent):
+    import pandas as pd
+    fc = agent.hmm.forecast(agent.store, "KBOS", pd.Timestamp("2026-01-25 21:50"), horizon_steps=8)
+    assert fc.durations == "semi-markov" and fc.n_dwell > 1
+    assert np.allclose(fc.joint_beliefs.sum(axis=1), 1) and np.allclose(fc.beliefs.sum(axis=1), 1)
+    assert all(np.allclose(M.sum(axis=1), 1) for M in fc.transitions + fc.cat_transitions)
+    # learned hazard of leaving BLM falls with the age of the spell (fog/snow persistence)
+    hz = agent.hmm.hazard[4]
+    assert hz[0] > hz[-1]

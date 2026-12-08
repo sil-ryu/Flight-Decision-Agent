@@ -1,0 +1,317 @@
+{
+  "generated": "2026-12-08 19:23:20.090077",
+  "train_period": [
+    "2025-11-01 00:51:00",
+    "2026-02-01 00:00"
+  ],
+  "test_period": [
+    "2026-02-01 00:00",
+    "2026-03-31 23:58:00"
+  ],
+  "results": {
+    "simple reflex": {
+      "scenarios": 120,
+      "mean_cost_usd": 28735.0,
+      "median_cost_usd": 0.0,
+      "landed_at_destination_%": 70.0,
+      "diverted_%": 29.2,
+      "second_diversion_%": 1.7,
+      "emergency_%": 0.83,
+      "missed_approaches_per_flight": 0.05,
+      "mean_hold_min": 0.8,
+      "seconds": 0.3
+    },
+    "model-based reflex": {
+      "scenarios": 120,
+      "mean_cost_usd": 28735.0,
+      "median_cost_usd": 0.0,
+      "landed_at_destination_%": 70.0,
+      "diverted_%": 29.2,
+      "second_diversion_%": 1.7,
+      "emergency_%": 0.83,
+      "missed_approaches_per_flight": 0.05,
+      "mean_hold_min": 0.8,
+      "seconds": 0.3
+    },
+    "goal-based (TAF)": {
+      "scenarios": 120,
+      "mean_cost_usd": 28933.0,
+      "median_cost_usd": 0.0,
+      "landed_at_destination_%": 71.7,
+      "diverted_%": 27.5,
+      "second_diversion_%": 0.8,
+      "emergency_%": 0.83,
+      "missed_approaches_per_flight": 0.05,
+      "mean_hold_min": 8.2,
+      "seconds": 0.3
+    },
+    "learning (tuned thresholds)": {
+      "scenarios": 120,
+      "mean_cost_usd": 28778.0,
+      "median_cost_usd": 0.0,
+      "landed_at_destination_%": 70.0,
+      "diverted_%": 29.2,
+      "second_diversion_%": 1.7,
+      "emergency_%": 0.83,
+      "missed_approaches_per_flight": 0.05,
+      "mean_hold_min": 1.0,
+      "seconds": 12.5
+    },
+    "utility-based, Markov durations (ablation)": {
+      "scenarios": 120,
+      "mean_cost_usd": 11692.0,
+      "median_cost_usd": 0.0,
+      "landed_at_destination_%": 70.8,
+      "diverted_%": 29.2,
+      "second_diversion_%": 0.0,
+      "emergency_%": 0.0,
+      "missed_approaches_per_flight": 0.0,
+      "mean_hold_min": 6.1,
+      "seconds": 73.9
+    },
+    "utility-based (full agent)": {
+      "scenarios": 120,
+      "mean_cost_usd": 12027.0,
+      "median_cost_usd": 0.0,
+      "landed_at_destination_%": 70.8,
+      "diverted_%": 29.2,
+      "second_diversion_%": 0.8,
+      "emergency_%": 0.0,
+      "missed_approaches_per_flight": 0.0,
+      "mean_hold_min": 5.1,
+      "seconds": 99.6
+    }
+  },
+  "tuning": {
+    "best_algorithm": "hill_climbing",
+    "params": {
+      "approach_min_p": 0.5,
+      "hold_min_p_improve": 0.35,
+      "max_hold_min": 30
+    },
+    "table": [
+      {
+        "algorithm": "hill_climbing",
+        "params": [
+          0.5,
+          0.35,
+          30
+        ],
+        "train_mean_cost": 12952.0,
+        "evaluations": 19
+      },
+      {
+        "algorithm": "random_restart_hc",
+        "params": [
+          0.8,
+          0.25,
+          15
+        ],
+        "train_mean_cost": 12952.0,
+        "evaluations": 48
+      },
+      {
+        "algorithm": "simulated_annealing",
+        "params": [
+          0.45,
+          0.35,
+          30
+        ],
+        "train_mean_cost": 12952.0,
+        "evaluations": 121
+      },
+      {
+        "algorithm": "local_beam",
+        "params": [
+          0.8,
+          0.25,
+          15
+        ],
+        "train_mean_cost": 12952.0,
+        "evaluations": 48
+      },
+      {
+        "algorithm": "genetic_algorithm",
+        "params": [
+          0.7,
+          0.35,
+          15
+        ],
+        "train_mean_cost": 12952.0,
+        "evaluations": 43
+      }
+    ],
+    "distinct_policies_evaluated": 137,
+    "seconds": 43.8
+  },
+  "duration_model_check": {
+    "points": 600,
+    "overall": {
+      "semi-markov": {
+        "log_loss": 1.1732,
+        "brier_at_or_above_mins": 0.13
+      },
+      "markov": {
+        "log_loss": 1.1659,
+        "brier_at_or_above_mins": 0.1269
+      }
+    },
+    "by_age": [
+      {
+        "lead": "1 h",
+        "spell age": "< 1 h",
+        "n": 258,
+        "observed P(at/above mins)": 0.806,
+        "semi-markov predicted": 0.792,
+        "semi-markov log-loss": 1.094,
+        "markov predicted": 0.784,
+        "markov log-loss": 1.103
+      },
+      {
+        "lead": "1 h",
+        "spell age": "1-2 h",
+        "n": 108,
+        "observed P(at/above mins)": 0.778,
+        "semi-markov predicted": 0.743,
+        "semi-markov log-loss": 1.054,
+        "markov predicted": 0.741,
+        "markov log-loss": 1.05
+      },
+      {
+        "lead": "1 h",
+        "spell age": ">= 2 h",
+        "n": 234,
+        "observed P(at/above mins)": 0.671,
+        "semi-markov predicted": 0.661,
+        "semi-markov log-loss": 1.055,
+        "markov predicted": 0.668,
+        "markov log-loss": 1.033
+      },
+      {
+        "lead": "2 h",
+        "spell age": "< 1 h",
+        "n": 257,
+        "observed P(at/above mins)": 0.817,
+        "semi-markov predicted": 0.806,
+        "semi-markov log-loss": 1.261,
+        "markov predicted": 0.796,
+        "markov log-loss": 1.277
+      },
+      {
+        "lead": "2 h",
+        "spell age": "1-2 h",
+        "n": 107,
+        "observed P(at/above mins)": 0.785,
+        "semi-markov predicted": 0.766,
+        "semi-markov log-loss": 1.299,
+        "markov predicted": 0.766,
+        "markov log-loss": 1.28
+      },
+      {
+        "lead": "2 h",
+        "spell age": ">= 2 h",
+        "n": 232,
+        "observed P(at/above mins)": 0.707,
+        "semi-markov predicted": 0.689,
+        "semi-markov log-loss": 1.282,
+        "markov predicted": 0.709,
+        "markov log-loss": 1.249
+      }
+    ]
+  },
+  "holding": {
+    "goal-based (TAF)": {
+      "held_%": 18.3,
+      "held_then_diverted_%": 15.8,
+      "minutes_held_before_diverting": 885
+    },
+    "learning (tuned thresholds)": {
+      "held_%": 4.2,
+      "held_then_diverted_%": 3.3,
+      "minutes_held_before_diverting": 90
+    },
+    "model-based reflex": {
+      "held_%": 2.5,
+      "held_then_diverted_%": 1.7,
+      "minutes_held_before_diverting": 60
+    },
+    "simple reflex": {
+      "held_%": 2.5,
+      "held_then_diverted_%": 1.7,
+      "minutes_held_before_diverting": 60
+    },
+    "utility-based (full agent)": {
+      "held_%": 13.3,
+      "held_then_diverted_%": 12.5,
+      "minutes_held_before_diverting": 600
+    },
+    "utility-based, Markov durations (ablation)": {
+      "held_%": 15.0,
+      "held_then_diverted_%": 14.2,
+      "minutes_held_before_diverting": 720
+    }
+  },
+  "hazard": {
+    "categories": [
+      "VFR",
+      "MVFR",
+      "IFR",
+      "LIFR",
+      "BLM"
+    ],
+    "dwell_buckets_min": [
+      "<60",
+      "60-120",
+      "120-240",
+      ">=240"
+    ],
+    "semi_markov": [
+      [
+        0.0759,
+        0.0377,
+        0.0232,
+        0.0066
+      ],
+      [
+        0.1754,
+        0.1373,
+        0.1182,
+        0.0864
+      ],
+      [
+        0.188,
+        0.132,
+        0.1104,
+        0.1198
+      ],
+      [
+        0.1668,
+        0.1221,
+        0.0958,
+        0.0937
+      ],
+      [
+        0.179,
+        0.0827,
+        0.076,
+        0.0645
+      ]
+    ],
+    "markov": [
+      0.0108,
+      0.1443,
+      0.152,
+      0.1307,
+      0.111
+    ]
+  },
+  "cost_model": {
+    "airborne_per_min": 100.0,
+    "delay_per_min": 75.0,
+    "diversion_fixed": 35000.0,
+    "missed_approach": 1500.0,
+    "second_diversion": 60000.0,
+    "emergency": 2000000.0,
+    "risk_tolerance": 150000.0
+  }
+}
