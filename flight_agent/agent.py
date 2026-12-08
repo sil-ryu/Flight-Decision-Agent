@@ -98,6 +98,9 @@ class FlightDecisionAgent:
         self.artifacts = load_artifacts()   # results of the course training pipeline (may be empty)
         self.cfg = cfg or C.AgentConfig()
         self.jev = None                     # optional JevClient override (tests); default reads .env
+        from .w11_temporal.freezing import FreezingPersistence
+        fz = self.artifacts.get("w11_freezing")
+        self.freezing = FreezingPersistence.from_dict(fz) if fz else FreezingPersistence.fit(self.store)
         self.hmm = hmm or WeatherHMM.load_or_fit(self.store)
         self.bn = bn or ApproachBN.load_or_fit(self.store)
         self.rules = FlightRulebook()
@@ -215,6 +218,16 @@ class FlightDecisionAgent:
         # current hazard evidence (precip, crosswind, PIREPs) is trusted for one hour
         p_land = np.array([1 - (pm_now if k * cfg.hold_step_min <= 60 else pm_later)
                            for k in range(eta_steps, steps_total)])
+        # Week 11: freezing precipitation bans the approach for as long as it lasts (learned survival)
+        fz_age = self.freezing.current_age_min(store, sit.dest, sit.time)
+        if fz_age is not None:
+            still = self.freezing.still_freezing(fz_age, steps_total)[eta_steps:]
+            pm_thaw = self._p_missed_table({k: v for k, v in ev_now.items() if k != "Precip"})
+            p_land = np.array([(1 - still[i]) * (1 - (pm_thaw if k * cfg.hold_step_min <= 60 else pm_later))
+                               for i, k in enumerate(range(eta_steps, steps_total))])
+            det["freezing_precip"] = {"spell_age_min": fz_age,
+                                      "p_still_freezing": {f"{15 * k} min": round(float(still[k]), 3)
+                                                           for k in (0, 1, 2, 4, 8) if k < len(still)}}
         belief_eta = fc.beliefs[eta_steps]
         det["bayes_net"] = {"evidence_now": {k: (bool(v) if isinstance(v, (bool, np.bool_)) else v) for k, v in ev_now.items()},
                             "p_missed_by_category_now": np.round(pm_now, 4).tolist(),

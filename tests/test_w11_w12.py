@@ -206,3 +206,27 @@ def test_semi_markov_planner_with_constant_hazard_matches_markov_planner():
     markov = FlightDecisionModel([T5], np.tile([0.97, 0.95, 0.9, 0.85, 0.02], (8, 1)), b0, fuel0=45,
                                  divert_minutes=30, p_alt=0.95).root_q()
     assert all(abs(semi[a] - markov[a]) < 1e-6 for a in markov)
+
+
+def test_freezing_persistence_is_a_learned_survival_curve():
+    from flight_agent.data.store import WeatherStore
+    from flight_agent.w11_temporal.freezing import FreezingPersistence
+    store = WeatherStore.load()
+    fp = FreezingPersistence.fit(store)
+    s = fp.survival
+    assert fp.n_reports > 100 and (s[:, 0] == 1).all()
+    assert (np.diff(s, axis=1) <= 1e-12).all() and ((s >= 0) & (s <= 1)).all()
+    assert s[2, 4] > 0.5                                  # a 2-4 h old spell usually outlasts the next hour
+    assert np.allclose(FreezingPersistence.from_dict(fp.to_dict()).survival, s, atol=1e-4)
+    # KBDL 2026-01-07: freezing drizzle in progress at decision time
+    assert fp.current_age_min(store, "KBDL", "2026-01-07 06:52") is not None
+    assert fp.current_age_min(store, "KBOS", "2026-01-15 12:00") is None
+
+
+def test_freezing_rain_makes_holding_unattractive():
+    from flight_agent.agent import FlightDecisionAgent, FlightSituation
+    from flight_agent.data.store import WeatherStore
+    agent = FlightDecisionAgent(WeatherStore.load())
+    d = agent.decide(FlightSituation("KBDL", "2026-01-07 06:52", holding_fuel_min=90))
+    assert "freezing_precip" in d.details and not d.permitted["APPROACH"]
+    assert d.action == "DIVERT"                           # held into hours of freezing drizzle before

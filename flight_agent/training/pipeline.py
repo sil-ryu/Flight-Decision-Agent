@@ -20,6 +20,7 @@ a fitted parameter.  Stages run in dependency order:
   W11   hmm_*            learn     transitions, TAF sensor model, semi-Markov hazards, TAF weight
   W10   bn               learn     Bayes-net CPTs from ~27k hourly observations
   W10   w10_checks       evaluate  held-out log-likelihood vs an edgeless model; sampling accuracy
+  W11   w11_freezing     learn     how long freezing precipitation (an approach ban) lasts, by spell age
   W11   w11_filters      learn     Kalman noise (q, r) by one-step prediction error; particle-filter
                                    accuracy vs number of particles
   W3    tuning           learn     learning agent's thresholds by five local-search algorithms
@@ -62,6 +63,7 @@ STAGES = [
     ("hmm_calibration", "HMM: TAF weight calibration", "W11", "learn", 184),
     ("bn", "Bayes net CPTs", "W10", "learn", 76),
     ("w10_checks", "Bayes net held-out fit + sampling accuracy", "W10", "evaluate", 50),
+    ("w11_freezing", "Freezing-precipitation persistence (approach-ban duration)", "W11", "learn", 1),
     ("w11_filters", "Kalman noise + particle-filter accuracy", "W11", "learn", 5),
     ("tuning", "Learning agent: five local-search algorithms", "W3", "learn", 45),
     ("w01_tournament", "Agent tournament (five agent programs)", "W1", "evaluate", 54),
@@ -134,10 +136,13 @@ def run_training(rebuild_data: bool = False, tune: bool = True, n_train: int = 8
 
         stage = "w10_checks"
         art[stage] = W.stage_w10_checks(ctx, log)
+        stage = "w11_freezing"
+        art["w11_freezing"] = W.stage_w11_freezing(ctx, log)
         stage = "w11_filters"
         art["w11_kalman"] = W.stage_w11_filters(ctx, log)
 
         agent = FlightDecisionAgent(store, hmm=hmm, bn=bn)
+        agent.freezing = ctx["freezing"]
         ctx["agent"] = agent
         if tune:
             stage = "tuning"

@@ -63,27 +63,27 @@
       {
         "agent": "utility-based, Markov durations (ablation)",
         "n": 120,
-        "accuracy_%": 85.8,
-        "mean_regret_usd": 1245,
+        "accuracy_%": 87.5,
+        "mean_regret_usd": 1092,
         "median_regret_usd": 0,
-        "zero_regret_%": 80.0,
+        "zero_regret_%": 80.8,
         "per_class_recall_%": {
           "APPROACH": 100.0,
           "HOLD": 60.0,
-          "DIVERT": 51.6
+          "DIVERT": 58.1
         }
       },
       {
         "agent": "utility-based (full agent)",
         "n": 120,
-        "accuracy_%": 87.5,
-        "mean_regret_usd": 1580,
+        "accuracy_%": 88.3,
+        "mean_regret_usd": 1448,
         "median_regret_usd": 0,
-        "zero_regret_%": 81.7,
+        "zero_regret_%": 82.5,
         "per_class_recall_%": {
           "APPROACH": 100.0,
           "HOLD": 60.0,
-          "DIVERT": 58.1
+          "DIVERT": 61.3
         }
       }
     ]

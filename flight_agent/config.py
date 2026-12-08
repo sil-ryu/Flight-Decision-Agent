@@ -19,12 +19,11 @@ if load_dotenv is not None:
     load_dotenv(ROOT / ".env")
 
 DATASET = ROOT / "dataset" / "data"
-RAW = DATASET / "raw"
-INTERIM = DATASET / "interim"
+RAW = DATASET / "raw"                      # the only input: files exactly as downloaded from IEM / OurAirports
 PROCESSED = DATASET / "processed"          # created by flight_agent.data.build
-METAR_FIXED = INTERIM / "metar_fixed.parquet"
-TAF_DIR = RAW / "taf"
-PIREP_FILE = RAW / "pirep" / "pireps_NE_r3deg_2025-11_2026-03.csv"
+METAR_DIR = RAW / "metar"                  # <STN>_metar_*.csv, one or more per station (e.g. one per winter)
+TAF_DIR = RAW / "taf"                      # <ICAO>_taf_*.csv
+PIREP_DIR = RAW / "pirep"                  # pireps_*.csv
 AIRPORTS_FILE = RAW / "ourairports" / "airports.csv"
 RUNWAYS_FILE = RAW / "ourairports" / "runways.csv"
 

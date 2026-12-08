@@ -19,7 +19,7 @@ streamlit run training_dashboard.py                      # watch training live (
 python -m flight_agent decide --dest KBOS --time "2026-02-07 17:30" --fuel 60 --full --brief
 python -m flight_agent backtest --n-test 120 --n-train 80
 streamlit run app.py                                     # interactive dashboard
-python -m pytest                                         # 96 tests (no network)
+python -m pytest                                         # 98 tests (no network)
 python -m flight_agent course-map
 ```
 
@@ -94,8 +94,14 @@ VPI 21 and 12.5, certainty equivalent 49 and risk premium 9, optimizer's curse 7
 
 ## Data and honesty rules
 
-* `dataset/data/raw` and `dataset/data/interim` are read-only. Derived caches go to `dataset/data/processed`
+* The agent reads only `dataset/data/raw`, exactly as downloaded (METAR, TAF, PIREP, OurAirports), and never
+  modifies it. The 25 METAR corrections found by the fix-errors notebook (typos such as 62 1/2SM -> 2 1/2SM and
+  101 kt -> 10 kt, a stray report) are applied in code (`flight_agent/data/metar_fixes.py`), together with
+  range checks that screen any raw file added later. Each change is logged to
+  `dataset/data/processed/metar_corrections_applied.csv`. Derived caches go to `dataset/data/processed`
   (see `dataset/reports/data_processing_log.md`, section 3).
+* To add more winters, put the new IEM downloads in the same `raw/` folders (`<ICAO>_metar_*.csv`,
+  `<ICAO>_taf_*.csv`, `pireps_*.csv`) and run `python -m flight_agent train --rebuild-data`.
 * Every query is **as of** a time: latest METAR / TAF / PIREP issued at or before it. There is no look-ahead.
 * Models are learned on Nov–Jan. The backtest scores agents on Feb–Mar, and outcomes come from the
   weather that was actually observed afterwards.

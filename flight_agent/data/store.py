@@ -4,8 +4,12 @@ Every query takes an ``as_of`` time and only returns information that was availa
 that moment (latest METAR issued <= as_of, latest TAF issued <= as_of, PIREPs reported
 <= as_of).  This is what makes the historical replay (Week 1 environment, backtest) honest.
 
-Inputs are never modified: data/raw and data/interim are read-only; derived tables are
-cached in data/processed (see reports/data_processing_log.md, section 3).
+The only input is data/raw, read exactly as downloaded (never modified).  The METAR
+corrections documented by the fix-errors notebook are applied in code (data/metar_fixes.py),
+and every change is written to data/processed/metar_corrections_applied.csv.  Derived
+tables are cached in data/processed (see reports/data_processing_log.md, section 3).
+Files are found by pattern (<ICAO>_metar_*.csv, <ICAO>_taf_*.csv, pireps_*.csv), so more
+winters can be added by dropping their raw downloads into the same folders.
 """
 from __future__ import annotations
 
@@ -23,7 +27,7 @@ from .. import config as C
 from .weather import (below_minimums, ceiling_ft, flight_category, haversine_nm, state_category,
                       meets_alternate_minimums, precip_class, severity)
 
-CACHE_VERSION = 4
+CACHE_VERSION = 5          # 5: built from data/raw (METAR fixes applied in code)
 
 
 # --------------------------------------------------------------------------- TAF model
@@ -168,7 +172,7 @@ class WeatherStore:
             with open(cache, "rb") as fh:
                 return cls(*pickle.load(fh))
         metar = load_metar()
-        tafs = {s: parse_taf_file(C.TAF_DIR / f"{s}_taf_2025-11_2026-03.csv") for s in C.STATIONS}
+        tafs = {s: load_tafs(s) for s in C.STATIONS}
         pireps = load_pireps()
         airports = load_airports()
         C.PROCESSED.mkdir(parents=True, exist_ok=True)
@@ -283,8 +287,32 @@ def _haversine_vec(lat, lon, lats, lons):
 
 
 # --------------------------------------------------------------------------- loaders
+def _raw_files(directory, pattern: str) -> list:
+    files = sorted(directory.glob(pattern))
+    if not files:
+        raise FileNotFoundError(f"no raw files matching {pattern} in {directory}")
+    return files
+
+
+def load_raw_metar(log_path=None):
+    """All raw METAR files of the 12 stations, corrected (see data/metar_fixes.py)."""
+    from .metar_fixes import clean, read_raw_csv
+    frames = [read_raw_csv(f) for s in C.STATIONS for f in _raw_files(C.METAR_DIR, f"{s}_metar_*.csv")]
+    m, log = clean(pd.concat(frames, ignore_index=True))
+    if log_path is not None:
+        log.to_csv(log_path, index=False)
+    return m, log
+
+
+def load_tafs(station: str) -> List[TafProduct]:
+    products = [p for f in _raw_files(C.TAF_DIR, f"{station}_taf_*.csv") for p in parse_taf_file(f)]
+    unique = {p.product_id: p for p in products}           # overlapping downloads: keep one copy
+    return sorted(unique.values(), key=lambda p: p.issued)
+
+
 def load_metar() -> pd.DataFrame:
-    m = pd.read_parquet(C.METAR_FIXED)
+    C.PROCESSED.mkdir(parents=True, exist_ok=True)
+    m, _ = load_raw_metar(C.PROCESSED / "metar_corrections_applied.csv")
     m["station"] = "K" + m["station"].astype(str)
     m["time"] = pd.to_datetime(m["valid"])
     covers = m[["skyc1", "skyc2", "skyc3", "skyc4"]].values
@@ -305,7 +333,7 @@ def load_metar() -> pd.DataFrame:
 
 
 def load_pireps() -> pd.DataFrame:
-    p = pd.read_csv(C.PIREP_FILE)
+    p = pd.concat([pd.read_csv(f) for f in _raw_files(C.PIREP_DIR, "pireps_*.csv")], ignore_index=True)
     p["time"] = pd.to_datetime(p["VALID"].astype(str), format="%Y%m%d%H%M")
     p = p.rename(columns={"LAT": "lat", "LON": "lon", "FL": "fl", "REPORT": "report"})
     p["icing"] = p["ICING"].map(severity)

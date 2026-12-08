@@ -343,6 +343,32 @@ R_GRID = (0.001, 0.02, 0.1, 0.5)
 ADOPT_MARGIN = 0.98          # learned Kalman noise is used only if it beats persistence by >= 2 %
 
 
+def stage_w11_freezing(ctx, log) -> Dict:
+    """Learn how long freezing precipitation lasts (survival by spell age), training months only.
+    The weather HMM tracks only the flight category; this tells the planner how long a
+    freezing-rain approach ban is likely to last."""
+    from ..w11_temporal.freezing import FreezingPersistence
+    S = "w11_freezing"
+    emit(log, "start", S, total=1)
+    fp = FreezingPersistence.fit(ctx["store"])
+    emit(log, "step", S, done=1, total=1)
+    names = ["<1 h", "1-2 h", "2-4 h", ">=4 h"]
+    rows = [{"spell age": n, "reports": int(c[1]),
+             **{f"P(still) {lbl}": round(float(r[k]), 2) for lbl, k in (("30 min", 2), ("1 h", 4), ("2 h", 8), ("4 h", 16))}}
+            for n, r, c in zip(names, fp.survival, fp.counts)]
+    table(log, S, "P(freezing precipitation still reported later | reported now)", rows,
+          caption="Counted over every training-month METAR with FZRA/FZDZ/PL; shrunk toward the all-ages curve.")
+    chart(log, S, "Freezing-precipitation survival by spell age",
+          [{"minutes ahead": 15 * k, "spell age": n, "P(still freezing)": float(r[k])}
+           for n, r in zip(names, fp.survival) for k in range(0, 33, 2)],
+          x="minutes ahead", y="P(still freezing)", series="spell age", fmt=".2f")
+    headline(log, S, f"{fp.n_reports} training reports with freezing precipitation: a spell that has lasted "
+                     f"2-4 h is still going 1 h later with P={fp.survival[2][4]:.2f} (the category HMM alone implied ~0).")
+    emit(log, "end", S)
+    ctx["freezing"] = fp
+    return fp.to_dict()
+
+
 def stage_w11_filters(ctx, log) -> Dict:
     """Learn the Kalman filter's noise parameters (level process noise q, sensor noise r) by
     minimising one-step-ahead prediction error of log visibility on training METAR windows,

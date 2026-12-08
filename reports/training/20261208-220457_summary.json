@@ -1,0 +1,863 @@
+{
+  "run": "20261208-220457",
+  "train_end": "2026-02-01 00:00",
+  "w09_index": {
+    "snapshots": 122,
+    "mean_stats": {
+      "triples": 144.2295081967213,
+      "sources": 59.5,
+      "entities": 50.84426229508197,
+      "fact": 109.84426229508196,
+      "default": 29.327868852459016,
+      "exception": 5.057377049180328
+    },
+    "phenomena": [
+      {
+        "phenomenon": "BR",
+        "observed in snapshots": 486,
+        "forecast in snapshots": 365,
+        "ontology chain": "BR -> Obscuration -> VisibilityHazard -> Hazard"
+      },
+      {
+        "phenomenon": "SN",
+        "observed in snapshots": 390,
+        "forecast in snapshots": 295,
+        "ontology chain": "SN -> FrozenPrecipitation -> RunwayContaminationHazard -> Hazard"
+      },
+      {
+        "phenomenon": "RA",
+        "observed in snapshots": 364,
+        "forecast in snapshots": 278,
+        "ontology chain": "RA -> LiquidPrecipitation -> Precipitation"
+      },
+      {
+        "phenomenon": "WS",
+        "observed in snapshots": 94,
+        "forecast in snapshots": 94,
+        "ontology chain": "WS -> WindShear -> WindHazard -> Hazard"
+      },
+      {
+        "phenomenon": "FG",
+        "observed in snapshots": 48,
+        "forecast in snapshots": 34,
+        "ontology chain": "FG -> Obscuration -> VisibilityHazard -> Hazard"
+      },
+      {
+        "phenomenon": "DZ",
+        "observed in snapshots": 43,
+        "forecast in snapshots": 33,
+        "ontology chain": "DZ -> LiquidPrecipitation -> Precipitation"
+      },
+      {
+        "phenomenon": "FZFG",
+        "observed in snapshots": 25,
+        "forecast in snapshots": 10,
+        "ontology chain": "FZFG -> Obscuration -> VisibilityHazard -> Hazard"
+      },
+      {
+        "phenomenon": "PL",
+        "observed in snapshots": 25,
+        "forecast in snapshots": 18,
+        "ontology chain": "PL -> FreezingPrecipitation -> IcingHazard -> Hazard"
+      },
+      {
+        "phenomenon": "FZRA",
+        "observed in snapshots": 18,
+        "forecast in snapshots": 15,
+        "ontology chain": "FZRA -> FreezingPrecipitation -> IcingHazard -> Hazard"
+      },
+      {
+        "phenomenon": "FZDZ",
+        "observed in snapshots": 4,
+        "forecast in snapshots": 2,
+        "ontology chain": "FZDZ -> FreezingPrecipitation -> IcingHazard -> Hazard"
+      },
+      {
+        "phenomenon": "TS",
+        "observed in snapshots": 3,
+        "forecast in snapshots": 3,
+        "ontology chain": "TS -> Convection -> SevereHazard -> Hazard"
+      },
+      {
+        "phenomenon": "HZ",
+        "observed in snapshots": 1,
+        "forecast in snapshots": 0,
+        "ontology chain": "HZ -> Obscuration -> VisibilityHazard -> Hazard"
+      }
+    ],
+    "community_count_histogram": {
+      "4": 122
+    },
+    "retractions": 1464
+  },
+  "w07_alternates": {
+    "queries": 1464,
+    "fc_bc_agreement": "1464/1464",
+    "alternate_prior": [
+      {
+        "airport": "KBOS",
+        "suitable when asked %": 93.4,
+        "times considered": 1342
+      },
+      {
+        "airport": "KJFK",
+        "suitable when asked %": 93.4,
+        "times considered": 1342
+      },
+      {
+        "airport": "KLGA",
+        "suitable when asked %": 93.4,
+        "times considered": 1342
+      },
+      {
+        "airport": "KEWR",
+        "suitable when asked %": 94.3,
+        "times considered": 1342
+      },
+      {
+        "airport": "KHPN",
+        "suitable when asked %": 92.6,
+        "times considered": 1342
+      },
+      {
+        "airport": "KISP",
+        "suitable when asked %": 92.6,
+        "times considered": 1342
+      },
+      {
+        "airport": "KBDL",
+        "suitable when asked %": 93.4,
+        "times considered": 1342
+      },
+      {
+        "airport": "KPVD",
+        "suitable when asked %": 93.4,
+        "times considered": 1342
+      },
+      {
+        "airport": "KORH",
+        "suitable when asked %": 88.5,
+        "times considered": 1342
+      },
+      {
+        "airport": "KACK",
+        "suitable when asked %": 90.2,
+        "times considered": 1342
+      },
+      {
+        "airport": "KMHT",
+        "suitable when asked %": 91.0,
+        "times considered": 1342
+      },
+      {
+        "airport": "KALB",
+        "suitable when asked %": 91.0,
+        "times considered": 1342
+      }
+    ],
+    "rejection_reasons": {
+      "MeetsAltMins": 220
+    }
+  },
+  "w11_hmm": {
+    "temper": {
+      "semi-markov": 0.25,
+      "markov": 0.25
+    },
+    "hazard": [
+      [
+        0.0759,
+        0.0377,
+        0.0232,
+        0.0066
+      ],
+      [
+        0.1754,
+        0.1373,
+        0.1182,
+        0.0864
+      ],
+      [
+        0.188,
+        0.132,
+        0.1104,
+        0.1198
+      ],
+      [
+        0.1668,
+        0.1221,
+        0.0958,
+        0.0937
+      ],
+      [
+        0.179,
+        0.0827,
+        0.076,
+        0.0645
+      ]
+    ]
+  },
+  "w10_checks": {
+    "test_rows": 17536,
+    "bits_per_row": {
+      "bayes_net": 2.7737861134385278,
+      "independent": 3.1420918237942024
+    },
+    "by_variable": [
+      {
+        "variable": "Category",
+        "parents": "-",
+        "bits/row (Bayes net)": 1.3289,
+        "bits/row (independent)": 1.3289
+      },
+      {
+        "variable": "BelowMins",
+        "parents": "Category",
+        "bits/row (Bayes net)": 0.0004,
+        "bits/row (independent)": 0.1683
+      },
+      {
+        "variable": "Precip",
+        "parents": "Category",
+        "bits/row (Bayes net)": 0.6147,
+        "bits/row (independent)": 0.8109
+      },
+      {
+        "variable": "Crosswind",
+        "parents": "Category",
+        "bits/row (Bayes net)": 0.0369,
+        "bits/row (independent)": 0.0391
+      },
+      {
+        "variable": "Icing",
+        "parents": "Precip",
+        "bits/row (Bayes net)": 0.2345,
+        "bits/row (independent)": 0.2366
+      },
+      {
+        "variable": "Windshear",
+        "parents": "Crosswind",
+        "bits/row (Bayes net)": 0.5584,
+        "bits/row (independent)": 0.5582
+      }
+    ],
+    "sampling_convergence": [
+      {
+        "method": "rejection sampling",
+        "samples": 100,
+        "abs error": 0.12254418612320955
+      },
+      {
+        "method": "likelihood weighting",
+        "samples": 100,
+        "abs error": 0.04
+      },
+      {
+        "method": "Gibbs sampling",
+        "samples": 100,
+        "abs error": 0.020000000000000004
+      },
+      {
+        "method": "rejection sampling",
+        "samples": 300,
+        "abs error": 0.12254418612320955
+      },
+      {
+        "method": "likelihood weighting",
+        "samples": 300,
+        "abs error": 0.018333333333333326
+      },
+      {
+        "method": "Gibbs sampling",
+        "samples": 300,
+        "abs error": 0.004210852789876221
+      },
+      {
+        "method": "rejection sampling",
+        "samples": 1000,
+        "abs error": 0.04836836194738538
+      },
+      {
+        "method": "likelihood weighting",
+        "samples": 1000,
+        "abs error": 0.009000000000000001
+      },
+      {
+        "method": "Gibbs sampling",
+        "samples": 1000,
+        "abs error": 0.010500000000000002
+      },
+      {
+        "method": "rejection sampling",
+        "samples": 3000,
+        "abs error": 0.01505694846013525
+      },
+      {
+        "method": "likelihood weighting",
+        "samples": 3000,
+        "abs error": 0.005122480543461018
+      },
+      {
+        "method": "Gibbs sampling",
+        "samples": 3000,
+        "abs error": 0.0061666666666666675
+      }
+    ],
+    "exact_query": 0.12254418612320955
+  },
+  "w11_freezing": {
+    "survival": [
+      [
+        1.0,
+        0.8734,
+        0.7329,
+        0.6548,
+        0.5419,
+        0.4789,
+        0.4293,
+        0.4293,
+        0.4293,
+        0.4293,
+        0.3998,
+        0.3996,
+        0.3848,
+        0.3776,
+        0.3282,
+        0.3279,
+        0.2991,
+        0.2991,
+        0.2865,
+        0.2865,
+        0.2628,
+        0.2628,
+        0.2484,
+        0.2484,
+        0.2199,
+        0.2123,
+        0.1771,
+        0.1771,
+        0.1771,
+        0.1771,
+        0.1547,
+        0.1407,
+        0.1135
+      ],
+      [
+        1.0,
+        0.916,
+        0.8567,
+        0.8235,
+        0.7645,
+        0.7609,
+        0.7313,
+        0.6816,
+        0.6788,
+        0.653,
+        0.6241,
+        0.6234,
+        0.5948,
+        0.5937,
+        0.5398,
+        0.5398,
+        0.4594,
+        0.4594,
+        0.4594,
+        0.4594,
+        0.4594,
+        0.4594,
+        0.4594,
+        0.4594,
+        0.4472,
+        0.4197,
+        0.3918,
+        0.3165,
+        0.1897,
+        0.1633,
+        0.1108,
+        0.085,
+        0.0836
+      ],
+      [
+        1.0,
+        0.9748,
+        0.9494,
+        0.8878,
+        0.8441,
+        0.8441,
+        0.7824,
+        0.7824,
+        0.725,
+        0.7245,
+        0.6845,
+        0.6845,
+        0.6073,
+        0.6065,
+        0.6065,
+        0.6027,
+        0.5996,
+        0.5436,
+        0.4861,
+        0.431,
+        0.3353,
+        0.3353,
+        0.2966,
+        0.2411,
+        0.1831,
+        0.1442,
+        0.1421,
+        0.1233,
+        0.1233,
+        0.1025,
+        0.082,
+        0.0815,
+        0.0805
+      ],
+      [
+        1.0,
+        0.94,
+        0.8798,
+        0.7311,
+        0.6354,
+        0.5971,
+        0.5759,
+        0.5226,
+        0.5205,
+        0.4665,
+        0.4458,
+        0.3917,
+        0.3534,
+        0.3169,
+        0.2606,
+        0.1884,
+        0.1317,
+        0.0956,
+        0.0938,
+        0.0938,
+        0.0911,
+        0.0735,
+        0.0717,
+        0.0717,
+        0.0717,
+        0.0498,
+        0.012,
+        0.012,
+        0.012,
+        0.012,
+        0.0077,
+        0.0077,
+        0.0077
+      ]
+    ],
+    "counts": [
+      [
+        141,
+        141,
+        141,
+        141,
+        141,
+        141,
+        141,
+        141,
+        141,
+        141,
+        141,
+        141,
+        141,
+        141,
+        141,
+        141,
+        141,
+        140,
+        140,
+        141,
+        141,
+        141,
+        141,
+        141,
+        141,
+        141,
+        141,
+        141,
+        140,
+        140,
+        141,
+        141,
+        140
+      ],
+      [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+      ],
+      [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+      ]
+    ],
+    "n_reports": 279,
+    "buckets": [
+      "<1 h",
+      "1-2 h",
+      "2-4 h",
+      ">=4 h"
+    ]
+  },
+  "w11_kalman": {
+    "params": {},
+    "adopted": false,
+    "best": {
+      "q_level": 50.0,
+      "r": 0.001,
+      "mse": 0.1710126627687092
+    },
+    "persistence_mse": 0.1708901811442535,
+    "default_mse": 0.616731039069309,
+    "windows": 98,
+    "particle_convergence": [
+      {
+        "particles": 30,
+        "total variation": 0.02440325586022006
+      },
+      {
+        "particles": 100,
+        "total variation": 0.018229801946956836
+      },
+      {
+        "particles": 300,
+        "total variation": 0.00420075179110972
+      },
+      {
+        "particles": 1000,
+        "total variation": 0.0111184602508583
+      },
+      {
+        "particles": 3000,
+        "total variation": 0.0056008784155251266
+      },
+      {
+        "particles": 10000,
+        "total variation": 0.0020257091624116983
+      }
+    ]
+  },
+  "tuning": {
+    "best_algorithm": "hill_climbing",
+    "params": {
+      "approach_min_p": 0.5,
+      "hold_min_p_improve": 0.35,
+      "max_hold_min": 30
+    },
+    "table": [
+      {
+        "algorithm": "hill_climbing",
+        "params": [
+          0.5,
+          0.35,
+          30
+        ],
+        "train_mean_cost": 12952.0,
+        "evaluations": 19
+      },
+      {
+        "algorithm": "random_restart_hc",
+        "params": [
+          0.8,
+          0.25,
+          15
+        ],
+        "train_mean_cost": 12952.0,
+        "evaluations": 48
+      },
+      {
+        "algorithm": "simulated_annealing",
+        "params": [
+          0.45,
+          0.35,
+          30
+        ],
+        "train_mean_cost": 12952.0,
+        "evaluations": 121
+      },
+      {
+        "algorithm": "local_beam",
+        "params": [
+          0.8,
+          0.25,
+          15
+        ],
+        "train_mean_cost": 12952.0,
+        "evaluations": 48
+      },
+      {
+        "algorithm": "genetic_algorithm",
+        "params": [
+          0.7,
+          0.35,
+          15
+        ],
+        "train_mean_cost": 12952.0,
+        "evaluations": 43
+      }
+    ],
+    "distinct_policies": 137
+  },
+  "w01_tournament": {
+    "scenarios": 60,
+    "results": [
+      {
+        "agent": "simple reflex",
+        "scenarios": 60,
+        "mean_cost_usd": 13964.0,
+        "median_cost_usd": 0.0,
+        "landed_at_destination_%": 76.7,
+        "diverted_%": 23.3,
+        "second_diversion_%": 8.3,
+        "emergency_%": 0.0,
+        "missed_approaches_per_flight": 0.1,
+        "mean_hold_min": 1.5
+      },
+      {
+        "agent": "model-based reflex",
+        "scenarios": 60,
+        "mean_cost_usd": 13964.0,
+        "median_cost_usd": 0.0,
+        "landed_at_destination_%": 76.7,
+        "diverted_%": 23.3,
+        "second_diversion_%": 8.3,
+        "emergency_%": 0.0,
+        "missed_approaches_per_flight": 0.1,
+        "mean_hold_min": 1.5
+      },
+      {
+        "agent": "goal-based (TAF)",
+        "scenarios": 60,
+        "mean_cost_usd": 14646.0,
+        "median_cost_usd": 0.0,
+        "landed_at_destination_%": 80.0,
+        "diverted_%": 20.0,
+        "second_diversion_%": 10.0,
+        "emergency_%": 0.0,
+        "missed_approaches_per_flight": 0.1,
+        "mean_hold_min": 7.0
+      },
+      {
+        "agent": "learning (tuned thresholds)",
+        "scenarios": 60,
+        "mean_cost_usd": 14052.0,
+        "median_cost_usd": 0.0,
+        "landed_at_destination_%": 76.7,
+        "diverted_%": 23.3,
+        "second_diversion_%": 8.3,
+        "emergency_%": 0.0,
+        "missed_approaches_per_flight": 0.1,
+        "mean_hold_min": 2.0
+      },
+      {
+        "agent": "utility-based (full agent)",
+        "scenarios": 60,
+        "mean_cost_usd": 12000.0,
+        "median_cost_usd": 0.0,
+        "landed_at_destination_%": 76.7,
+        "diverted_%": 23.3,
+        "second_diversion_%": 5.0,
+        "emergency_%": 0.0,
+        "missed_approaches_per_flight": 0.0,
+        "mean_hold_min": 2.5
+      }
+    ]
+  },
+  "w12_decisions": {
+    "situations": 40,
+    "risk_changed_choice": 0,
+    "dominated": 37,
+    "worth_waiting": 3,
+    "mean_vpi_usd": 884.075,
+    "wait_cost_usd": 5250.0,
+    "optimizers_curse": [
+      {
+        "estimate": "selected policy, training cost (biased)",
+        "mean cost $": 12952.0
+      },
+      {
+        "estimate": "after Bayesian shrinkage",
+        "mean cost $": 13250.0
+      },
+      {
+        "estimate": "same policy on held-out training scenarios",
+        "mean cost $": 14052.0
+      }
+    ]
+  },
+  "w04_eval_fn": {
+    "features": [
+      "bias",
+      "p_land_now",
+      "u_land_now",
+      "u_divert_now",
+      "mix_land_or_divert",
+      "fuel_h",
+      "missed",
+      "is_below_minimums",
+      "steps_held"
+    ],
+    "weights": [
+      -25902.47001568448,
+      43550.38749060112,
+      4.170724740723017,
+      0.8758828962090774,
+      -0.7889425246885367,
+      30421.97254309979,
+      -6583.571560427932,
+      -21175.63935522721,
+      8687.730732658547
+    ],
+    "adopted": false,
+    "train_states": 8338,
+    "r2_learned": 0.5640025447273984,
+    "r2_hand": -0.17639986643646943,
+    "agreement": [
+      {
+        "evaluation": "hand-written (divert now)",
+        "depth": 2,
+        "agrees with exact %": 75.0,
+        "mean nodes": 17.0
+      },
+      {
+        "evaluation": "learned",
+        "depth": 2,
+        "agrees with exact %": 55.6,
+        "mean nodes": 17.0
+      },
+      {
+        "evaluation": "hand-written (divert now)",
+        "depth": 4,
+        "agrees with exact %": 97.2,
+        "mean nodes": 166.0
+      },
+      {
+        "evaluation": "learned",
+        "depth": 4,
+        "agrees with exact %": 83.3,
+        "mean nodes": 166.0
+      },
+      {
+        "evaluation": "hand-written (divert now)",
+        "depth": 6,
+        "agrees with exact %": 100.0,
+        "mean nodes": 1204.0
+      },
+      {
+        "evaluation": "learned",
+        "depth": 6,
+        "agrees with exact %": 88.9,
+        "mean nodes": 1204.0
+      }
+    ]
+  },
+  "validation": {
+    "semi-markov": {
+      "log_loss": 1.176,
+      "brier_at_or_above_mins": 0.1002
+    },
+    "markov": {
+      "log_loss": 1.1869,
+      "brier_at_or_above_mins": 0.1014
+    }
+  }
+}

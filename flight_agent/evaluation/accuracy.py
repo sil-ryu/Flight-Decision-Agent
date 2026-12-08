@@ -2,7 +2,9 @@
 
 1. Decision accuracy.  For every backtest flight, a hindsight oracle that knows the weather
    that actually happened tries every simple plan (hold k x 15 min then approach, diverting
-   if the approach is missed; or hold k x 15 min then divert) and keeps the cheapest.  Its
+   if the approach is missed; or hold k x 15 min then divert) and keeps the cheapest.
+   The oracle obeys the same regulations as the agents: it may not start an approach the
+   rule book bans at that moment (below minimums, freezing precipitation, severe icing).  Its
    first action (APPROACH / HOLD / DIVERT) is the "correct label".  An agent's accuracy is
    how often its first action matches; regret is its cost minus the oracle's cost.
    The oracle is an upper bound nobody can reach: it sees the future.
@@ -29,24 +31,39 @@ FIRST = {"A": "APPROACH", "H": "HOLD", "D": "DIVERT"}
 LIFR = C.CATEGORIES.index("LIFR")
 
 
+def approach_banned(store, station: str, t, cfg: C.AgentConfig) -> bool:
+    """The rule book's approach ban at time t (W6): ApproachPermitted <=> ObsAboveMins & no severe hazard."""
+    m = store.latest_metar(station, t)
+    if m is None or bool(m["below_mins"]) or int(m["precip"]) == 3:
+        return True
+    p = store.pireps_near(station, t, cfg.pirep_radius_nm, cfg.pirep_window_h, cfg.pirep_max_alt_ft)
+    return bool(len(p) and (p["icing"].fillna(0) >= 3).any())
+
+
 class Scripted:
-    def __init__(self, plan: List[str]):
-        self.plan, self.i = plan, 0
+    def __init__(self, plan: List[str], store=None, cfg=None):
+        self.plan, self.i, self.store, self.cfg, self.illegal = plan, 0, store, cfg, False
 
     def act(self, p, env):
         a = self.plan[min(self.i, len(self.plan) - 1)]
         self.i += 1
+        if a == "APPROACH" and self.store is not None and approach_banned(self.store, p.dest, p.time, self.cfg):
+            self.illegal = True
         return a, None
 
 
-def oracle(store, sc: Scenario) -> Dict:
-    """Cheapest open-loop plan in hindsight."""
+def oracle(store, sc: Scenario, cfg: C.AgentConfig = None) -> Dict:
+    """Cheapest legal open-loop plan in hindsight."""
+    cfg = cfg or C.AgentConfig()
     best = None
     for k in range(sc.holding_fuel_min // 15 + 1):
         for tail in (["APPROACH", "DIVERT"], ["DIVERT"]):
             plan = ["HOLD"] * k + tail
+            runner = Scripted(plan, store, cfg)
             ep = FlightEnvironment(store, Scenario(sc.dest, sc.start, sc.holding_fuel_min,
-                                                   sc.alternate_fuel_min)).run(Scripted(plan))
+                                                   sc.alternate_fuel_min)).run(runner)
+            if runner.illegal:
+                continue
             if best is None or ep.cost < best["cost"]:
                 best = {"cost": ep.cost, "first": plan[0], "plan": "-".join(a[0] for a in plan),
                         "outcome": ep.outcome}
