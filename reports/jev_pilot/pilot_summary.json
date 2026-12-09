@@ -1,0 +1,69 @@
+{
+  "n_hard_decisions": 100,
+  "labels": {
+    "DIVERT": 63,
+    "HOLD": 37
+  },
+  "jev_model": [
+    "jev-1.14.0"
+  ],
+  "agreement_%": 46.0,
+  "disagreements": {
+    "n": 54,
+    "agent_right": 26,
+    "jev_right": 28
+  },
+  "jev_recommended_PROCEED_while_banned": 0,
+  "forecast_skill": {
+    "base_rate_landable_within_fuel": 0.35,
+    "agent P(land | hold now)": {
+      "auc": 0.662,
+      "brier": 0.2542,
+      "log_loss": 1.0189
+    },
+    "JEV P(weather improves in time)": {
+      "auc": 0.696,
+      "brier": 0.243,
+      "log_loss": 0.7061
+    },
+    "LOO blend: agent only": {
+      "auc": 0.589,
+      "brier": 0.2216,
+      "log_loss": 0.638
+    },
+    "LOO blend: agent + JEV": {
+      "auc": 0.662,
+      "brier": 0.2127,
+      "log_loss": 0.6143
+    }
+  },
+  "decision_fit": {
+    "LOO agent margin only": {
+      "auc": 0.587,
+      "brier": 0.2292,
+      "log_loss": 0.6543
+    },
+    "LOO agent margin + JEV": {
+      "auc": 0.622,
+      "brier": 0.2279,
+      "log_loss": 0.6528
+    }
+  },
+  "policies": {
+    "agent": {
+      "accuracy_%": 60.0,
+      "mean_cost_usd": 38945,
+      "mean_regret_usd": 8044
+    },
+    "JEV first, then agent": {
+      "accuracy_%": 62.0,
+      "mean_cost_usd": 43003,
+      "mean_regret_usd": 12101
+    },
+    "LOO blend first, then agent": {
+      "accuracy_%": 62.0,
+      "mean_cost_usd": 42508,
+      "mean_regret_usd": 11606
+    }
+  }
+}

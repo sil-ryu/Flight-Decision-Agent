@@ -159,7 +159,7 @@ AGE_BINS = [(0, 60, "< 1 h"), (60, 120, "1-2 h"), (120, 10**6, ">= 2 h")]
 
 
 def duration_model_check(store, hmm, n: int = 600, seed: int = 11, progress: Progress = None,
-                         stage: str = "validation") -> Dict:
+                         stage: str = "validation", start=None, end=None) -> Dict:
     """Score both duration models' forecasts on test-period LIFR/BLM situations.
 
     Target: the destination is at or above landing minimums (category <= LIFR) 1 h and 2 h
@@ -167,7 +167,7 @@ def duration_model_check(store, hmm, n: int = 600, seed: int = 11, progress: Pro
     Markov chain's error is age-dependent: too pessimistic for fresh spells, too optimistic
     for old ones.  Log-loss over the 5 categories is the proper score used for calibration."""
     from ..w11_temporal.flight_hmm import DURATION_MODELS
-    start, end = C.TRAIN_END, store.period[1]
+    start, end = start or C.TRAIN_END, end or C.TEST_END
     pts = make_scenarios(store, n, start, end, seed)
     rows = []
     tick = Throttle(progress, stage, len(pts))
@@ -205,9 +205,9 @@ def duration_model_check(store, hmm, n: int = 600, seed: int = 11, progress: Pro
 # --------------------------------------------------------------------------- main
 def run_backtest(store, decision_agent, n_test: int = 120, n_train: int = 100, seed: int = 7,
                  out_dir=None, progress: Callable[[str], None] = print) -> Dict:
-    out_dir = out_dir or (C.ROOT / "reports")
+    out_dir = out_dir or (C.REPORTS)
     out_dir.mkdir(parents=True, exist_ok=True)
-    start, end = store.period
+    start, end = store.period[0], C.TEST_END
     train = make_scenarios(store, n_train, start, C.TRAIN_END, seed)
     test = make_scenarios(store, n_test, C.TRAIN_END, end, seed + 1)
     progress(f"{len(train)} training / {len(test)} test scenarios")
@@ -222,7 +222,21 @@ def run_backtest(store, decision_agent, n_test: int = 120, n_train: int = 100, s
     markov_agent = UtilityBasedAgent(markov_da)
     markov_agent.name = "utility-based, Markov durations (ablation)"
     agents = [SimpleReflexAgent(), ModelBasedReflexAgent(), GoalBasedAgent(),
-              LearningAgent(decision_agent, tuning["params"]), markov_agent, UtilityBasedAgent(decision_agent)]
+              LearningAgent(decision_agent, tuning["params"]), markov_agent]
+    # W12 hold calibration ablation: the same agent with the calibration switched the other way
+    from ..w12_decisions.calibration import HoldCalibration
+    learned = getattr(decision_agent, "learned_hold_calibration", decision_agent.hold_calibration)
+    if decision_agent.hold_calibration.active or learned.active:
+        alt_da = FlightDecisionAgent(decision_agent.store, decision_agent.cfg, decision_agent.hmm, decision_agent.bn)
+        alt_da.freezing = decision_agent.freezing
+        if decision_agent.hold_calibration.active:
+            alt_da.hold_calibration, label = HoldCalibration(), "uncalibrated"
+        else:
+            alt_da.hold_calibration, label = learned, "calibrated"
+        alt_agent = UtilityBasedAgent(alt_da)
+        alt_agent.name = f"utility-based, {label} (ablation)"
+        agents.append(alt_agent)
+    agents.append(UtilityBasedAgent(decision_agent))
     results, frames = {}, []
     for ag in agents:
         t = time.perf_counter()

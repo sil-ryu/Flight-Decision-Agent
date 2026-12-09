@@ -21,6 +21,7 @@ a fitted parameter.  Stages run in dependency order:
   W10   bn               learn     Bayes-net CPTs from ~27k hourly observations
   W10   w10_checks       evaluate  held-out log-likelihood vs an edgeless model; sampling accuracy
   W11   w11_freezing     learn     how long freezing precipitation (an approach ban) lasts, by spell age
+  W12   w12_calibration  learn     recalibrate P(land | hold) on training replays (parallel workers)
   W11   w11_filters      learn     Kalman noise (q, r) by one-step prediction error; particle-filter
                                    accuracy vs number of particles
   W3    tuning           learn     learning agent's thresholds by five local-search algorithms
@@ -48,7 +49,7 @@ from typing import Optional
 from .. import config as C
 from ..progress import ProgressLog, emit
 
-RUN_DIR = C.ROOT / "reports" / "training"
+RUN_DIR = C.REPORTS / "training"
 
 # (key, label, week, kind, seconds measured on a full run - used only to weight the overall progress bar)
 STAGES = [
@@ -65,6 +66,7 @@ STAGES = [
     ("w10_checks", "Bayes net held-out fit + sampling accuracy", "W10", "evaluate", 50),
     ("w11_freezing", "Freezing-precipitation persistence (approach-ban duration)", "W11", "learn", 1),
     ("w11_filters", "Kalman noise + particle-filter accuracy", "W11", "learn", 5),
+    ("w12_calibration", "Recalibrate P(land | hold) on training replays", "W12", "learn", 300),
     ("tuning", "Learning agent: five local-search algorithms", "W3", "learn", 45),
     ("w01_tournament", "Agent tournament (five agent programs)", "W1", "evaluate", 54),
     ("w12_decisions", "Decision analysis + optimizer's curse", "W12", "evaluate", 34),
@@ -75,13 +77,15 @@ STAGES = [
 
 
 def run_training(rebuild_data: bool = False, tune: bool = True, n_train: int = 80, n_heldout: int = 60,
-                 n_decisions: int = 40, n_validation: int = 150, seed: int = 7,
+                 n_decisions: int = 40, n_validation: int = 150, seed: int = 7, workers: int = 1,
+                 calibrate: bool = True, calibration_n: int = 2000,
                  log: Optional[ProgressLog] = None, echo=print) -> dict:
     from . import course_stages as W
     from .artifacts import save_artifacts
 
     log = log or ProgressLog(RUN_DIR)
-    stages = [s for s in STAGES if tune or s[0] not in ("tuning", "w01_tournament", "w12_decisions", "w04_evalfn")]
+    stages = [s for s in STAGES if (tune or s[0] not in ("tuning", "w01_tournament", "w12_decisions", "w04_evalfn"))
+              and (calibrate or s[0] != "w12_calibration")]
 
     def say(msg, stage=None):
         log("log", stage, msg=msg)
@@ -90,10 +94,13 @@ def run_training(rebuild_data: bool = False, tune: bool = True, n_train: int = 8
 
     log("run_start", None,
         stages=[{"key": k, "label": l, "week": wk, "kind": kd, "weight": w} for k, l, wk, kd, w in stages],
-        config={"train_end": C.TRAIN_END, "rebuild_data": rebuild_data, "tune": tune, "n_train": n_train,
-                "n_heldout": n_heldout, "n_decisions": n_decisions, "n_validation": n_validation, "seed": seed})
+        config={"train_end": C.TRAIN_END, "test_end": C.TEST_END, "train_start": C.TRAIN_START,
+                "model_dir": str(C.MODEL_DIR), "rebuild_data": rebuild_data, "tune": tune, "n_train": n_train,
+                "n_heldout": n_heldout, "n_decisions": n_decisions, "n_validation": n_validation, "seed": seed,
+                "workers": workers, "calibrate": calibrate, "calibration_n": calibration_n})
     stage = None
-    art: dict = {"run": log.run_id, "train_end": C.TRAIN_END}
+    art: dict = {"run": log.run_id, "train_end": C.TRAIN_END, "test_end": C.TEST_END, "train_start": C.TRAIN_START}
+    C.MODEL_DIR.mkdir(parents=True, exist_ok=True)
     try:
         from ..agent import FlightDecisionAgent
         from ..data.store import WeatherStore
@@ -111,7 +118,8 @@ def run_training(rebuild_data: bool = False, tune: bool = True, n_train: int = 8
         W.headline(log, stage, f"{len(store.metar):,} METARs, {n_taf:,} TAFs, {len(store.pireps):,} PIREPs, "
                                f"{len(C.STATIONS)} airports; training months end {C.TRAIN_END}.")
         emit(log, "end", stage)
-        ctx = {"store": store, "cfg": C.AgentConfig(), "n_decisions": n_decisions}
+        ctx = {"store": store, "cfg": C.AgentConfig(), "n_decisions": n_decisions, "workers": workers,
+               "calibration_n": calibration_n}
 
         for stage, fn in (("w02_routes", W.stage_w02_routes), ("w06_rules", W.stage_w06_rules),
                           ("w09_index", W.stage_w09_index), ("w07_alternates", W.stage_w07_alternates)):
@@ -140,9 +148,15 @@ def run_training(rebuild_data: bool = False, tune: bool = True, n_train: int = 8
         art["w11_freezing"] = W.stage_w11_freezing(ctx, log)
         stage = "w11_filters"
         art["w11_kalman"] = W.stage_w11_filters(ctx, log)
+        if calibrate:
+            stage = "w12_calibration"
+            art["w12_calibration"] = W.stage_w12_calibration(ctx, log)
 
         agent = FlightDecisionAgent(store, hmm=hmm, bn=bn)
         agent.freezing = ctx["freezing"]
+        from ..w12_decisions.calibration import HoldCalibration
+        agent.learned_hold_calibration = HoldCalibration.from_artifact(art.get("w12_calibration"))
+        agent.hold_calibration = agent.learned_hold_calibration if C.APPLY_HOLD_CALIBRATION else HoldCalibration()
         ctx["agent"] = agent
         if tune:
             stage = "tuning"
@@ -176,11 +190,11 @@ def run_training(rebuild_data: bool = False, tune: bool = True, n_train: int = 8
         stage = "save"
         emit(log, "start", stage, total=3)
         hmm.save()
-        with open(C.PROCESSED / "approach_bn.pkl", "wb") as fh:
+        with open(C.MODEL_DIR / "approach_bn.pkl", "wb") as fh:
             pickle.dump(bn, fh)
         emit(log, "step", stage, done=1, total=3, item="models")
         if tune:
-            (C.PROCESSED / "tuned_thresholds.json").write_text(json.dumps(art["tuning"]["params"], indent=2))
+            (C.MODEL_DIR / "tuned_thresholds.json").write_text(json.dumps(art["tuning"]["params"], indent=2))
         save_artifacts(art)
         emit(log, "step", stage, done=2, total=3, item="course_artifacts.json")
         (RUN_DIR / f"{log.run_id}_summary.json").write_text(json.dumps(
@@ -188,7 +202,7 @@ def run_training(rebuild_data: bool = False, tune: bool = True, n_train: int = 8
         emit(log, "step", stage, done=3, total=3, item="summary")
         emit(log, "end", stage)
         log("run_end", None, status="done")
-        say("training finished; models and course artifacts saved to " + str(C.PROCESSED))
+        say("training finished; models and course artifacts saved to " + str(C.MODEL_DIR))
         return art
     except BaseException as exc:          # also KeyboardInterrupt: the dashboard must see the end
         log("run_end", stage, status="failed", error=f"{type(exc).__name__}: {exc}",

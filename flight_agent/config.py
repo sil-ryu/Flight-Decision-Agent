@@ -35,8 +35,29 @@ STATIONS = ["KBOS", "KJFK", "KLGA", "KEWR", "KHPN", "KISP",
 CATEGORIES = ["VFR", "MVFR", "IFR", "LIFR", "BLM"]
 CAT_INDEX = {c: i for i, c in enumerate(CATEGORIES)}
 
-# Chronological train / test split (no look-ahead leakage)
-TRAIN_END = "2026-02-01 00:00"   # train: Nov-Jan, test: Feb-Mar
+# Chronological train / test split (no look-ahead leakage).  Training = every winter in the data
+# before TRAIN_END; test = [TRAIN_END, TEST_END).  The defaults are the headline split (test =
+# Feb-Mar 2026).  Rolling-origin folds override them through the environment (hpc/rolling_origin.slurm),
+# together with the output folders, so folds never overwrite each other's models or reports.
+TRAIN_END = os.getenv("FLIGHT_TRAIN_END", "2026-02-01 00:00")
+TEST_END = os.getenv("FLIGHT_TEST_END", "2026-04-01 00:00")
+TRAIN_START = os.getenv("FLIGHT_TRAIN_START") or None   # optional: drop older data (learning curves)
+MODEL_DIR = Path(os.getenv("FLIGHT_MODEL_DIR", str(PROCESSED)))       # fitted models + course artifacts
+REPORTS = Path(os.getenv("FLIGHT_REPORTS_DIR", str(ROOT / "reports")))
+
+# W12 hold calibration: training still fits the map (course_artifacts.json), but the agent applies it only
+# when FLIGHT_HOLD_CALIBRATION=1.  Off by default: over five rolling-origin test winters the calibrated agent
+# was not cheaper (uncalibrated -$157 per flight, CI [-384, 77]) and agreed less often with the hindsight
+# oracle (-3.8 points, McNemar p < 0.001); see reports/rolling_origin/summary.md.
+APPLY_HOLD_CALIBRATION = os.getenv("FLIGHT_HOLD_CALIBRATION", "0") == "1"
+
+# The archive holds winters only (Nov-Mar); April-October are gaps with no reports.
+SEASON_MONTHS = (11, 12, 1, 2, 3)
+
+
+def winter_of(t) -> int:
+    """November year of the winter a timestamp belongs to (Feb 2026 -> 2025)."""
+    return t.year if t.month >= 7 else t.year - 1
 
 # CAT I ILS approach minimums used as "can the aircraft land" threshold
 MIN_CEILING_FT = 200

@@ -11,7 +11,7 @@ import json
 
 from .. import config as C
 
-ARTIFACTS = C.PROCESSED / "course_artifacts.json"
+ARTIFACTS = C.MODEL_DIR / "course_artifacts.json"
 
 
 def load_artifacts() -> dict:

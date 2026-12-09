@@ -36,6 +36,8 @@ def _spell_age_min(times: np.ndarray, fz: np.ndarray) -> np.ndarray:
     age = np.zeros(len(times))
     start = None
     for i in range(len(times)):
+        if i and times[i] - times[i - 1] > np.timedelta64(90, "m"):
+            start = None                           # data gap (outage, Apr-Oct): the spell's age is unknown
         if fz[i]:
             start = times[i] if start is None else start
             age[i] = (times[i] - start) / np.timedelta64(1, "m")

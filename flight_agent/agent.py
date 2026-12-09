@@ -43,6 +43,7 @@ from .w10_bayes.fuzzy import marginal_conditions
 from .w11_temporal.flight_hmm import WeatherHMM
 from .w11_temporal.kalman import visibility_trend
 from .w11_temporal.particle import particle_filter
+from .w12_decisions.calibration import HoldCalibration, recalibrated_value
 from .w12_decisions.decision_network import sensitivity_threshold
 from .w12_decisions.flight_dn import analyse_flight_dn, build_flight_dn
 from .w12_decisions.utility import exponential, prune_dominated, risk_neutral
@@ -101,6 +102,9 @@ class FlightDecisionAgent:
         from .w11_temporal.freezing import FreezingPersistence
         fz = self.artifacts.get("w11_freezing")
         self.freezing = FreezingPersistence.from_dict(fz) if fz else FreezingPersistence.fit(self.store)
+        # W12: the learned map is kept for the ablation; it is applied only if switched on (config)
+        self.learned_hold_calibration = HoldCalibration.from_artifact(self.artifacts.get("w12_calibration"))
+        self.hold_calibration = self.learned_hold_calibration if C.APPLY_HOLD_CALIBRATION else HoldCalibration()
         self.hmm = hmm or WeatherHMM.load_or_fit(self.store)
         self.bn = bn or ApproachBN.load_or_fit(self.store)
         self.rules = FlightRulebook()
@@ -268,6 +272,14 @@ class FlightDecisionAgent:
         costs = C.CostModel(**{**asdict(cfg.costs), **(model_override or {})})
         model = self._make_model(fc, eta_steps, p_land, sit, divert_minutes, p_alt, costs)
         q = model.root_q()
+        # Week 12: recalibrated P(land at destination | hold now) - learned on training replays
+        if HOLD in q and self.hold_calibration.applies(verdict.permitted.get(APPROACH, True)):
+            dist_h = model.outcome_distribution(HOLD)
+            p_raw = sum(p for p, s in dist_h if s.terminal == LANDED)
+            p_cal = self.hold_calibration(p_raw)
+            q[HOLD] = recalibrated_value(dist_h, model.utility, LANDED, p_cal)
+            det["hold_calibration"] = {"method": self.hold_calibration.method,
+                                       "p_land_if_hold_raw": round(p_raw, 4), "p_land_if_hold": round(p_cal, 4)}
         allowed = [a for a in q if verdict.permitted.get(a, True)]
         if not allowed:
             # nothing fully permitted (e.g. no airport meets alternate minimums): the approach

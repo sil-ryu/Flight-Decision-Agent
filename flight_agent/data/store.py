@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import ast
 import bisect
+import csv
 import pickle
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -27,7 +28,7 @@ from .. import config as C
 from .weather import (below_minimums, ceiling_ft, flight_category, haversine_nm, state_category,
                       meets_alternate_minimums, precip_class, severity)
 
-CACHE_VERSION = 5          # 5: built from data/raw (METAR fixes applied in code)
+CACHE_VERSION = 6   # 6: several winters; 5: built from data/raw (METAR fixes applied in code)
 
 
 # --------------------------------------------------------------------------- TAF model
@@ -170,15 +171,28 @@ class WeatherStore:
         cache = C.PROCESSED / f"store_v{CACHE_VERSION}.pkl"
         if cache.exists() and not rebuild:
             with open(cache, "rb") as fh:
-                return cls(*pickle.load(fh))
+                return cls(*pickle.load(fh)).restricted(C.TRAIN_START)
         metar = load_metar()
         tafs = {s: load_tafs(s) for s in C.STATIONS}
         pireps = load_pireps()
         airports = load_airports()
         C.PROCESSED.mkdir(parents=True, exist_ok=True)
-        with open(cache, "wb") as fh:
+        tmp = cache.with_suffix(".tmp")
+        with open(tmp, "wb") as fh:
             pickle.dump((metar, tafs, pireps, airports), fh)
-        return cls(metar, tafs, pireps, airports)
+        tmp.replace(cache)                       # atomic: parallel readers never see half a file
+        return cls(metar, tafs, pireps, airports).restricted(C.TRAIN_START)
+
+    def restricted(self, start) -> "WeatherStore":
+        """The same store without anything before `start` (None = unchanged).  Used for learning
+        curves: every learner trains on "all data before TRAIN_END", so dropping old winters here
+        shortens the training window without touching any model code."""
+        if start is None:
+            return self
+        t0 = pd.Timestamp(start)
+        return WeatherStore(self.metar[self.metar["time"] >= t0].reset_index(drop=True),
+                            {s: [p for p in ps if p.issued >= t0] for s, ps in self.tafs.items()},
+                            self.pireps[self.pireps["time"] >= t0].reset_index(drop=True), self.airports)
 
     # ---------------------------------------------------------------- METAR
     def latest_metar(self, station: str, as_of, max_age_min: float = 120) -> Optional[pd.Series]:
@@ -333,7 +347,10 @@ def load_metar() -> pd.DataFrame:
 
 
 def load_pireps() -> pd.DataFrame:
-    p = pd.concat([pd.read_csv(f) for f in _raw_files(C.PIREP_DIR, "pireps_*.csv")], ignore_index=True)
+    # IEM never quotes PIREP fields (no field contains a comma), but some report texts start with a
+    # double quote ("STILL IN THE SOUP" ...), which a CSV reader takes as an opening quote: QUOTE_NONE.
+    p = pd.concat([pd.read_csv(f, quoting=csv.QUOTE_NONE) for f in _raw_files(C.PIREP_DIR, "pireps_*.csv")],
+                  ignore_index=True)
     p["time"] = pd.to_datetime(p["VALID"].astype(str), format="%Y%m%d%H%M")
     p = p.rename(columns={"LAT": "lat", "LON": "lon", "FL": "fl", "REPORT": "report"})
     p["icing"] = p["ICING"].map(severity)

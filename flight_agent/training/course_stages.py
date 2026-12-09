@@ -18,6 +18,8 @@ Each stage returns a JSON-serialisable artifact dict that the pipeline saves.
 """
 from __future__ import annotations
 
+import os
+
 import time
 from collections import Counter, defaultdict
 from itertools import product
@@ -46,8 +48,16 @@ def chart(log, stage, title, rows, x, y, series=None, kind="line", x_title=None,
 
 
 def training_times(store, every_h: float, offset_h: float = 12.0) -> List[pd.Timestamp]:
+    """Sample times for the build/verify stages: every `every_h` hours in the training months.
+    Only winter months (the archive has no April-October data).  With several winters the times
+    are thinned evenly to one winter's worth, so these demonstration stages keep a fixed cost."""
     start = store.period[0].ceil("h") + pd.Timedelta(hours=offset_h)
-    return list(pd.date_range(start, pd.Timestamp(C.TRAIN_END) - pd.Timedelta(hours=6), freq=f"{every_h}h"))
+    t = pd.date_range(start, pd.Timestamp(C.TRAIN_END) - pd.Timedelta(hours=6), freq=f"{every_h}h")
+    t = t[t.month.isin(C.SEASON_MONTHS)]
+    cap = int(151 * 24 / every_h)
+    if len(t) > cap:
+        t = t[np.unique(np.linspace(0, len(t) - 1, cap).round().astype(int))]
+    return list(t)
 
 
 # --------------------------------------------------------------------------- Week 2
@@ -287,7 +297,7 @@ def stage_w10_checks(ctx, log) -> Dict:
     ns = (100, 300, 1000, 3000)
     seeds = (0, 1)
     emit(log, "start", S, total=len(C.STATIONS) + 1 + len(ns) * len(seeds))
-    test_rows = type(ctx["bn"]).collect_rows(store, C.TRAIN_END, store.period[1], progress=log, stage=S,
+    test_rows = type(ctx["bn"]).collect_rows(store, C.TRAIN_END, C.TEST_END, progress=log, stage=S,
                                              total=len(C.STATIONS) + 1 + len(ns) * len(seeds))
     train_rows = ctx["bn_rows"]
     marg = {}
@@ -367,6 +377,47 @@ def stage_w11_freezing(ctx, log) -> Dict:
     emit(log, "end", S)
     ctx["freezing"] = fp
     return fp.to_dict()
+
+
+def stage_w12_calibration(ctx, log) -> Dict:
+    """Recalibrate P(land at destination | hold now) on training-month replays (W12, with W10/W11).
+    Data: force HOLD, let the agent fly the rest, record whether it landed (parallel workers).
+    Map: none / Platt / beta, chosen by storm-day-grouped CV log-loss; adopted only if it
+    beats the raw probability by the ADOPT_MARGIN rule."""
+    import pickle
+    import tempfile
+    from ..evaluation.calibration_data import collect
+    from ..w12_decisions.calibration import ADOPT_MARGIN, SCOPE, select
+    S = "w12_calibration"
+    n = ctx.get("calibration_n", 2000)
+    emit(log, "start", S, total=n)
+    with tempfile.NamedTemporaryFile(suffix=".pkl", delete=False, dir=C.MODEL_DIR) as fh:
+        pickle.dump({"hmm": ctx["hmm"], "bn": ctx["bn"], "freezing": ctx.get("freezing")}, fh)
+        model_file = fh.name
+    try:
+        df = collect(n=n, workers=ctx.get("workers", 1), progress=log, stage=S, model_file=model_file, echo=None)
+    finally:
+        os.remove(model_file)
+    df.to_csv(C.MODEL_DIR / "calibration_data.csv", index=False)
+    hard = df[df["approach_banned"].astype(bool)]           # the decisions the map is used for
+    res = select(hard["p_hold"], hard["landed"], hard["day"])
+    res["scope"] = SCOPE
+    res["n_all_scenarios"] = int(len(df))
+    table(log, S, "Calibration candidates (cross-validated, folds = whole storm days)", res["table"],
+          caption=f"{res['n']} hard training decisions (approach banned, holding allowed); base rate of landing after a hold "
+                  f"{res['base_rate']:.2f}. Adopted only if CV log-loss <= {ADOPT_MARGIN:.0%} of the raw probability's.")
+    rows = [{"bin": i + 1, "kind": k, "predicted": r["predicted"], "observed": r["observed"]}
+            for k, rel in (("raw", res["reliability_before"]), ("calibrated (CV)", res["reliability_after_cv"]))
+            for i, r in enumerate(rel)]
+    table(log, S, "Reliability: predicted vs observed P(land after holding), equal-count bins",
+          [{"kind": r["kind"], "bin": r["bin"], "predicted": r["predicted"], "observed": r["observed"]} for r in rows])
+    headline(log, S, f"P(land | hold): raw log-loss {res['uncalibrated_log_loss']:.3f} -> "
+                     f"{res['candidate']} {res['cv_log_loss']:.3f} (CV); "
+                     + ("adopted." if res["adopted"] else "not adopted (no clear gain).")
+                     + f" {len(hard)} of {len(df)} scenarios had the approach banned.")
+    emit(log, "end", S)
+    ctx["hold_calibration"] = res
+    return res
 
 
 def stage_w11_filters(ctx, log) -> Dict:

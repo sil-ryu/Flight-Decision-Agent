@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import sys
 
@@ -40,6 +41,10 @@ def main(argv=None):
     tr.add_argument("--n-heldout", type=int, default=60, help="held-out training scenarios (W1 tournament)")
     tr.add_argument("--n-decisions", type=int, default=40, help="decision situations analysed (W12, W4)")
     tr.add_argument("--n-validation", type=int, default=150, help="test-month points for validation")
+    tr.add_argument("--workers", type=int, default=int(os.environ.get("SLURM_CPUS_PER_TASK", 1)),
+                    help="parallel processes for the calibration replays (HPC: set by Slurm)")
+    tr.add_argument("--no-calibrate", action="store_true", help="skip the W12 hold calibration stage")
+    tr.add_argument("--calibration-n", type=int, default=2000, help="training scenarios for the calibration")
     d = sub.add_parser("decide")
     d.add_argument("--dest", default="KBOS")
     d.add_argument("--time", required=True, help="UTC, e.g. '2026-01-25 21:50'")
@@ -53,12 +58,18 @@ def main(argv=None):
     bt.add_argument("--n-test", type=int, default=120)
     bt.add_argument("--n-train", type=int, default=100)
     sub.add_parser("llm-check")
+    ev = sub.add_parser("evaluate", help="decision-grade evaluation of reports/backtest_episodes.csv")
+    ev.add_argument("--note", default="", help="what is being evaluated (recorded in the test-set log)")
     sub.add_parser("course-map")
     args = ap.parse_args(argv)
 
     if args.cmd == "course-map":
         for week, path, what in COURSE_MAP:
             print(f"{week:38s} flight_agent/{path:24s} {what}")
+        return 0
+    if args.cmd == "evaluate":
+        from .evaluation.harness import main as evaluate_main
+        evaluate_main(["--note", args.note])
         return 0
     if args.cmd == "llm-check":
         from .llm.jev_client import JevClient, LLMError
@@ -76,7 +87,8 @@ def main(argv=None):
     if args.cmd == "train":
         from .training.pipeline import run_training
         run_training(rebuild_data=args.rebuild_data, tune=not args.no_tune, n_train=args.n_train,
-                     n_heldout=args.n_heldout, n_decisions=args.n_decisions, n_validation=args.n_validation)
+                     n_heldout=args.n_heldout, n_decisions=args.n_decisions, n_validation=args.n_validation,
+                     workers=args.workers, calibrate=not args.no_calibrate, calibration_n=args.calibration_n)
         return 0
 
     from .data.store import WeatherStore

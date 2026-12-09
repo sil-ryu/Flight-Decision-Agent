@@ -1,0 +1,508 @@
+{
+  "generated": "2026-12-09 17:52:59.920352",
+  "train_period": [
+    "2015-11-01 00:51:00",
+    "2026-02-01 00:00"
+  ],
+  "test_period": [
+    "2026-02-01 00:00",
+    "2026-04-01 00:00"
+  ],
+  "results": {
+    "simple reflex": {
+      "scenarios": 120,
+      "mean_cost_usd": 28735.0,
+      "median_cost_usd": 0.0,
+      "landed_at_destination_%": 70.0,
+      "diverted_%": 29.2,
+      "second_diversion_%": 1.7,
+      "emergency_%": 0.83,
+      "missed_approaches_per_flight": 0.05,
+      "mean_hold_min": 0.8,
+      "seconds": 0.3
+    },
+    "model-based reflex": {
+      "scenarios": 120,
+      "mean_cost_usd": 28735.0,
+      "median_cost_usd": 0.0,
+      "landed_at_destination_%": 70.0,
+      "diverted_%": 29.2,
+      "second_diversion_%": 1.7,
+      "emergency_%": 0.83,
+      "missed_approaches_per_flight": 0.05,
+      "mean_hold_min": 0.8,
+      "seconds": 0.3
+    },
+    "goal-based (TAF)": {
+      "scenarios": 120,
+      "mean_cost_usd": 28933.0,
+      "median_cost_usd": 0.0,
+      "landed_at_destination_%": 71.7,
+      "diverted_%": 27.5,
+      "second_diversion_%": 0.8,
+      "emergency_%": 0.83,
+      "missed_approaches_per_flight": 0.05,
+      "mean_hold_min": 8.2,
+      "seconds": 0.2
+    },
+    "learning (tuned thresholds)": {
+      "scenarios": 120,
+      "mean_cost_usd": 29275.0,
+      "median_cost_usd": 0.0,
+      "landed_at_destination_%": 70.8,
+      "diverted_%": 28.3,
+      "second_diversion_%": 1.7,
+      "emergency_%": 0.83,
+      "missed_approaches_per_flight": 0.05,
+      "mean_hold_min": 5.6,
+      "seconds": 11.8
+    },
+    "utility-based, Markov durations (ablation)": {
+      "scenarios": 120,
+      "mean_cost_usd": 11547.0,
+      "median_cost_usd": 0.0,
+      "landed_at_destination_%": 72.5,
+      "diverted_%": 27.5,
+      "second_diversion_%": 0.0,
+      "emergency_%": 0.0,
+      "missed_approaches_per_flight": 0.0,
+      "mean_hold_min": 8.6,
+      "seconds": 81.3
+    },
+    "utility-based, uncalibrated (ablation)": {
+      "scenarios": 120,
+      "mean_cost_usd": 11526.0,
+      "median_cost_usd": 0.0,
+      "landed_at_destination_%": 70.8,
+      "diverted_%": 29.2,
+      "second_diversion_%": 0.0,
+      "emergency_%": 0.0,
+      "missed_approaches_per_flight": 0.0,
+      "mean_hold_min": 5.0,
+      "seconds": 98.6
+    },
+    "utility-based (full agent)": {
+      "scenarios": 120,
+      "mean_cost_usd": 11517.0,
+      "median_cost_usd": 0.0,
+      "landed_at_destination_%": 72.5,
+      "diverted_%": 27.5,
+      "second_diversion_%": 0.0,
+      "emergency_%": 0.0,
+      "missed_approaches_per_flight": 0.0,
+      "mean_hold_min": 8.5,
+      "seconds": 114.5
+    }
+  },
+  "tuning": {
+    "best_algorithm": "random_restart_hc",
+    "params": {
+      "approach_min_p": 0.55,
+      "hold_min_p_improve": 0.15,
+      "max_hold_min": 45
+    },
+    "table": [
+      {
+        "algorithm": "hill_climbing",
+        "params": [
+          0.5,
+          0.3,
+          45
+        ],
+        "train_mean_cost": 8779.0,
+        "evaluations": 7
+      },
+      {
+        "algorithm": "random_restart_hc",
+        "params": [
+          0.55,
+          0.15,
+          45
+        ],
+        "train_mean_cost": 8468.0,
+        "evaluations": 51
+      },
+      {
+        "algorithm": "simulated_annealing",
+        "params": [
+          0.5,
+          0.3,
+          45
+        ],
+        "train_mean_cost": 8779.0,
+        "evaluations": 121
+      },
+      {
+        "algorithm": "local_beam",
+        "params": [
+          0.55,
+          0.15,
+          45
+        ],
+        "train_mean_cost": 8468.0,
+        "evaluations": 62
+      },
+      {
+        "algorithm": "genetic_algorithm",
+        "params": [
+          0.3,
+          0.1,
+          15
+        ],
+        "train_mean_cost": 8714.0,
+        "evaluations": 46
+      }
+    ],
+    "distinct_policies_evaluated": 172,
+    "seconds": 40.9,
+    "all_policy_costs": [
+      8779.278744739397,
+      8779.278744739397,
+      8779.278744739397,
+      8844.903744739397,
+      9561.39159361426,
+      9528.57909361426,
+      8811.386029103338,
+      8942.636029103338,
+      8942.636029103338,
+      8942.636029103338,
+      8717.31901120802,
+      8811.386029103338,
+      8844.903744739397,
+      8942.636029103338,
+      8717.31901120802,
+      8717.31901120802,
+      8499.770247464276,
+      8685.21172684408,
+      8717.31901120802,
+      8499.770247464276,
+      8499.770247464276,
+      9064.43626163625,
+      8467.662963100334,
+      8630.847074391033,
+      8467.662963100334,
+      8467.662963100334,
+      8770.002150345552,
+      9008.966244739397,
+      9234.4284889636,
+      8714.395311645752,
+      9752.120986269958,
+      9398.4909889636,
+      9603.088070546077,
+      8816.63489991732,
+      8714.395311645752,
+      8878.457811645752,
+      9083.054893228229,
+      8718.19739991732,
+      12892.578786927863,
+      9331.70409361426,
+      12892.578786927863,
+      12859.766286927863,
+      14989.492297098313,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      8779.278744739397,
+      9561.39159361426,
+      9463.695660520616,
+      9463.695660520616,
+      9463.695660520616,
+      9062.223578938141,
+      9062.223578938141,
+      9062.223578938141,
+      9430.883160520616,
+      9430.883160520616,
+      9430.883160520616,
+      9430.883160520616,
+      9430.883160520616,
+      9430.883160520616,
+      9430.883160520616,
+      9398.070660520616,
+      9398.070660520616,
+      9364.51659361426,
+      9398.070660520616,
+      9430.883160520616,
+      9430.883160520616,
+      9463.695660520616,
+      9561.39159361426,
+      9561.39159361426,
+      9463.695660520616,
+      9463.695660520616,
+      9430.883160520616,
+      9463.695660520616,
+      9463.695660520616,
+      9463.695660520616,
+      9463.695660520616,
+      9463.695660520616,
+      9463.695660520616,
+      9463.695660520616,
+      9463.695660520616,
+      9463.695660520616,
+      9463.695660520616,
+      9528.57909361426,
+      9528.57909361426,
+      9463.695660520616,
+      9463.695660520616,
+      9430.883160520616,
+      9364.51659361426,
+      9364.51659361426,
+      9364.51659361426,
+      9364.51659361426,
+      9398.070660520616,
+      9463.695660520616,
+      9430.883160520616,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9364.51659361426,
+      9331.70409361426,
+      9364.51659361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9364.51659361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9364.51659361426,
+      8811.386029103338,
+      9127.107012031784,
+      8811.386029103338,
+      8685.21172684408,
+      8685.21172684408,
+      8779.278744739397,
+      8499.770247464276,
+      9064.43626163625,
+      8630.847074391033,
+      9463.695660520616,
+      9331.70409361426,
+      9430.883160520616,
+      9331.70409361426,
+      9331.70409361426,
+      9331.70409361426,
+      9430.883160520616,
+      8714.395311645752,
+      9331.70409361426,
+      9331.70409361426,
+      9430.883160520616,
+      9463.695660520616,
+      8942.636029103338,
+      9331.70409361426,
+      9064.43626163625,
+      9115.125826321873,
+      8714.395311645752,
+      8717.31901120802,
+      8718.19739991732,
+      8942.636029103338,
+      9331.70409361426,
+      9064.43626163625,
+      9127.107012031784,
+      9331.70409361426,
+      9463.695660520616,
+      8770.002150345552,
+      13930.304461552068,
+      13312.995679583564,
+      9364.51659361426,
+      8770.002150345552,
+      9331.70409361426,
+      8714.395311645752,
+      8714.395311645752,
+      9064.43626163625,
+      9331.70409361426,
+      8714.395311645752,
+      9064.43626163625
+    ]
+  },
+  "duration_model_check": {
+    "points": 600,
+    "overall": {
+      "semi-markov": {
+        "log_loss": 1.1698,
+        "brier_at_or_above_mins": 0.1278
+      },
+      "markov": {
+        "log_loss": 1.1691,
+        "brier_at_or_above_mins": 0.1266
+      }
+    },
+    "by_age": [
+      {
+        "lead": "1 h",
+        "spell age": "< 1 h",
+        "n": 258,
+        "observed P(at/above mins)": 0.806,
+        "semi-markov predicted": 0.791,
+        "semi-markov log-loss": 1.095,
+        "markov predicted": 0.791,
+        "markov log-loss": 1.103
+      },
+      {
+        "lead": "1 h",
+        "spell age": "1-2 h",
+        "n": 108,
+        "observed P(at/above mins)": 0.769,
+        "semi-markov predicted": 0.738,
+        "semi-markov log-loss": 1.033,
+        "markov predicted": 0.734,
+        "markov log-loss": 1.032
+      },
+      {
+        "lead": "1 h",
+        "spell age": ">= 2 h",
+        "n": 234,
+        "observed P(at/above mins)": 0.675,
+        "semi-markov predicted": 0.679,
+        "semi-markov log-loss": 1.055,
+        "markov predicted": 0.68,
+        "markov log-loss": 1.048
+      },
+      {
+        "lead": "2 h",
+        "spell age": "< 1 h",
+        "n": 257,
+        "observed P(at/above mins)": 0.817,
+        "semi-markov predicted": 0.809,
+        "semi-markov log-loss": 1.262,
+        "markov predicted": 0.804,
+        "markov log-loss": 1.277
+      },
+      {
+        "lead": "2 h",
+        "spell age": "1-2 h",
+        "n": 107,
+        "observed P(at/above mins)": 0.776,
+        "semi-markov predicted": 0.767,
+        "semi-markov log-loss": 1.263,
+        "markov predicted": 0.764,
+        "markov log-loss": 1.256
+      },
+      {
+        "lead": "2 h",
+        "spell age": ">= 2 h",
+        "n": 232,
+        "observed P(at/above mins)": 0.711,
+        "semi-markov predicted": 0.712,
+        "semi-markov log-loss": 1.287,
+        "markov predicted": 0.722,
+        "markov log-loss": 1.269
+      }
+    ]
+  },
+  "holding": {
+    "goal-based (TAF)": {
+      "held_%": 18.3,
+      "held_then_diverted_%": 15.8,
+      "minutes_held_before_diverting": 885
+    },
+    "learning (tuned thresholds)": {
+      "held_%": 15.8,
+      "held_then_diverted_%": 14.2,
+      "minutes_held_before_diverting": 630
+    },
+    "model-based reflex": {
+      "held_%": 2.5,
+      "held_then_diverted_%": 1.7,
+      "minutes_held_before_diverting": 60
+    },
+    "simple reflex": {
+      "held_%": 2.5,
+      "held_then_diverted_%": 1.7,
+      "minutes_held_before_diverting": 60
+    },
+    "utility-based (full agent)": {
+      "held_%": 22.5,
+      "held_then_diverted_%": 20.0,
+      "minutes_held_before_diverting": 930
+    },
+    "utility-based, Markov durations (ablation)": {
+      "held_%": 22.5,
+      "held_then_diverted_%": 20.0,
+      "minutes_held_before_diverting": 945
+    },
+    "utility-based, uncalibrated (ablation)": {
+      "held_%": 12.5,
+      "held_then_diverted_%": 11.7,
+      "minutes_held_before_diverting": 585
+    }
+  },
+  "hazard": {
+    "categories": [
+      "VFR",
+      "MVFR",
+      "IFR",
+      "LIFR",
+      "BLM"
+    ],
+    "dwell_buckets_min": [
+      "<60",
+      "60-120",
+      "120-240",
+      ">=240"
+    ],
+    "semi_markov": [
+      [
+        0.0844,
+        0.0443,
+        0.0249,
+        0.0061
+      ],
+      [
+        0.1649,
+        0.1277,
+        0.0985,
+        0.0705
+      ],
+      [
+        0.1699,
+        0.1266,
+        0.1025,
+        0.0784
+      ],
+      [
+        0.1585,
+        0.1224,
+        0.1002,
+        0.0862
+      ],
+      [
+        0.1455,
+        0.1064,
+        0.0935,
+        0.0752
+      ]
+    ],
+    "markov": [
+      0.0111,
+      0.1249,
+      0.1297,
+      0.1255,
+      0.1105
+    ]
+  },
+  "cost_model": {
+    "airborne_per_min": 100.0,
+    "delay_per_min": 75.0,
+    "diversion_fixed": 35000.0,
+    "missed_approach": 1500.0,
+    "second_diversion": 60000.0,
+    "emergency": 2000000.0,
+    "risk_tolerance": 150000.0
+  }
+}

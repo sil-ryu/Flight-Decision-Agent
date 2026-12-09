@@ -175,7 +175,7 @@ with tabs[6]:
             st.code("\n".join(d.briefing["evidence"]), language=None)
 
 with tabs[7]:
-    path = C.ROOT / "reports" / "backtest_summary.json"
+    path = C.REPORTS / "backtest_summary.json"
     if path.exists():
         rep = json.loads(path.read_text())
         res = pd.DataFrame(rep["results"]).T

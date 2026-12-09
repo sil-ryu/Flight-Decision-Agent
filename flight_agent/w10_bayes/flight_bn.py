@@ -126,12 +126,12 @@ class ApproachBN:
 
     @classmethod
     def load_or_fit(cls, store, rebuild: bool = False) -> "ApproachBN":
-        path = C.PROCESSED / "approach_bn.pkl"
+        path = C.MODEL_DIR / "approach_bn.pkl"
         if path.exists() and not rebuild:
             with open(path, "rb") as fh:
                 return pickle.load(fh)
         model = cls.fit(store)
-        C.PROCESSED.mkdir(parents=True, exist_ok=True)
+        C.MODEL_DIR.mkdir(parents=True, exist_ok=True)
         with open(path, "wb") as fh:
             pickle.dump(model, fh)
         return model

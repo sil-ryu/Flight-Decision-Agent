@@ -95,7 +95,7 @@ def decision_accuracy(store, episodes: pd.DataFrame) -> Dict:
 
 
 def forecast_accuracy(store, hmm, n: int = 400, seed: int = 11) -> Dict:
-    pts = make_scenarios(store, n, C.TRAIN_END, store.period[1], seed)
+    pts = make_scenarios(store, n, C.TRAIN_END, C.TEST_END, seed)
     rec = []
     for sc in pts:
         now = store.latest_metar(sc.dest, sc.start)
@@ -131,12 +131,12 @@ def main():
     from ..data.store import WeatherStore
     from ..w11_temporal.flight_hmm import WeatherHMM
     store = WeatherStore.load()
-    episodes = pd.read_csv(C.ROOT / "reports" / "backtest_episodes.csv")
+    episodes = pd.read_csv(C.REPORTS / "backtest_episodes.csv")
     res = {"decision": decision_accuracy(store, episodes)}
     print(json.dumps(res["decision"], indent=1))
     res["forecast"] = forecast_accuracy(store, WeatherHMM.load_or_fit(store))
     print(json.dumps(res["forecast"], indent=1))
-    (C.ROOT / "reports" / "accuracy.json").write_text(json.dumps(res, indent=2, default=str))
+    (C.REPORTS / "accuracy.json").write_text(json.dumps(res, indent=2, default=str))
 
 
 if __name__ == "__main__":

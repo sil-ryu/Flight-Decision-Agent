@@ -131,3 +131,29 @@ The MHT reports of 2026-02-18 were verified to be unchanged.
 - **PIREP:** duplicate re-broadcasts dropped (same time, aircraft, position, level); icing/turbulence text mapped to 0–3 severity; LLWS / wind-shear / "loss on final" remarks flagged.
 - **Airports:** the 12 stations' coordinates, longest open runway and runway headings (for crosswind).
 - **Train/test split:** models are fitted on reports before 2026-02-01 only.
+
+---
+
+## 5. More winters: 2015-16 to 2024-25 (added 2026-12-09)
+
+- **Source:** the same three IEM queries as for 2025-26 (see `data/raw/README.md`), one file per station and winter
+  (Nov 1 – Apr 1), downloaded with `python -m flight_agent.data.fetch_iem --winters 2015-2024`. Files are stored exactly as
+  returned; `data/raw/downloads_manifest.csv` records URL, rows, bytes and time of every download.
+- **Cleaning:** the 25 hand corrections of section 1 concern 2025-26 only. All other winters go through the automatic steps
+  of section 3: duplicate (station, time) pairs dropped, range checks (out-of-range value → missing, never guessed), VRB wind
+  → no direction. 12 range corrections in the ten new winters, all logged in `data/processed/metar_corrections_applied.csv`.
+- **PIREP files:** some report texts begin with a double quote (`"STILL IN THE SOUP" ...`). IEM never quotes fields, so the
+  files are read with quoting switched off (`csv.QUOTE_NONE`); the 2025-26 file parses identically either way.
+- **Totals after loading:** 579,078 METARs, 161,989 TAF products and 217,504 PIREPs (after removing re-broadcasts), 2015-11-01 to
+  2026-03-31. Store cache `data/processed/store_v6.pkl`.
+- **Quality by winter** (`python -m flight_agent.data.qc`, full tables in `reports/data_qc_by_winter.md/.csv`):
+  - Coverage (hours with a METAR at most 90 min old) is 99.5–100% for every station and winter.
+  - The LIFR-or-below share per winter is 4.2–6.0% (12-station mean); no winter stands out as a break.
+  - **PIREP counts grow over time:** 10.7k in 2015-16, 15–20k in 2016-23, about 29–32k from 2023-24. This reflects reporting and
+    archive completeness, not weather. Icing and wind-shear rates learned by the Bayesian network should be read with that in mind.
+  - Flagged station-winters (a prompt to look, not an exclusion): KACK 2019-20 and 2020-21 have 6–7% of reports without
+    visibility (and in 2020-21 without sky cover); these are kept, visibility is then treated as unknown → 10 SM as for all
+    missing values. Seven category shifts (e.g. KALB 2020-21, KLGA 2022-23 unusually few LIFR hours; KBOS 2021-22 unusually many)
+    are consistent with year-to-year weather and are kept.
+- **Train/test:** models are still fitted only on data before the test period. Rolling-origin folds (`flight_agent/evaluation/rolling.py`)
+  train on every winter before the test winter.

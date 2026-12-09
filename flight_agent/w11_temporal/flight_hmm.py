@@ -272,8 +272,11 @@ class WeatherHMM:
         rng = np.random.default_rng(seed)
         start = store.period[0] + pd.Timedelta(hours=12)
         span_h = int((end - start).total_seconds() // 3600) - 6
+        hours = pd.date_range(start, periods=span_h, freq="h")
+        offsets = np.flatnonzero(hours.month.isin(C.SEASON_MONTHS))     # skip the Apr-Oct gaps
         points = [(C.STATIONS[rng.integers(len(C.STATIONS))],
-                   start + pd.Timedelta(hours=int(rng.integers(span_h)), minutes=int(rng.choice([0, 20, 40]))))
+                   start + pd.Timedelta(hours=int(offsets[rng.integers(len(offsets))]),
+                                        minutes=int(rng.choice([0, 20, 40]))))
                   for _ in range(n_points)]
         best_w, best_loss = 0.5, np.inf
         tick = Throttle(progress, "hmm_calibration", cells_total * len(points))
@@ -373,13 +376,13 @@ class WeatherHMM:
 
     # ---------------------------------------------------------------- persistence
     def save(self, path=None):
-        path = path or C.PROCESSED / "weather_hmm.pkl"
+        path = path or C.MODEL_DIR / "weather_hmm.pkl"
         with open(path, "wb") as fh:
             pickle.dump(self, fh)
 
     @classmethod
     def load_or_fit(cls, store, rebuild: bool = False) -> "WeatherHMM":
-        path = C.PROCESSED / "weather_hmm.pkl"
+        path = C.MODEL_DIR / "weather_hmm.pkl"
         if path.exists() and not rebuild:
             with open(path, "rb") as fh:
                 model = pickle.load(fh)
