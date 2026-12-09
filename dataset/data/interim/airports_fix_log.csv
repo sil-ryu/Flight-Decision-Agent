@@ -1,0 +1,2 @@
+step,table,column,rows,old,new,reason
+checks,airports+runways,(all),0,-,-,no error found in the 12 airports / 36 runways; closed runways kept and flagged by 'closed'

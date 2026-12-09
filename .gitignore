@@ -3,4 +3,14 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-dataset/data/processed/
+# Agent caches in dataset/data/processed stay ignored; only the cleaned, ML-ready tables are tracked.
+dataset/data/processed/*
+!dataset/data/processed/ml_dataset.parquet
+!dataset/data/processed/ml_dataset_README.md
+!dataset/data/processed/metar_hourly.parquet
+!dataset/data/processed/metar_reports_with_target.parquet
+!dataset/data/processed/taf_hourly.parquet
+!dataset/data/processed/airports.parquet
+!dataset/data/processed/airport_distances.parquet
+!dataset/data/processed/pirep_clean.parquet
+!dataset/data/processed/pirep_hourly_features.parquet

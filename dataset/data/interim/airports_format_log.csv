@@ -1,0 +1,8 @@
+table,airport,column,old,new,reason
+runways,KBDL,le_ident,1,01,runway designator written with two digits
+runways,KEWR,le_ident,4L,04L,runway designator written with two digits
+runways,KEWR,le_ident,4R,04R,runway designator written with two digits
+runways,(all),lighted,0/1,bool,flag type
+runways,(all),closed,0/1,bool,flag type
+airports,(all),scheduled_service,yes/no,bool,flag type
+airports,(all),station,-,3-letter code,join key used by METAR/TAF

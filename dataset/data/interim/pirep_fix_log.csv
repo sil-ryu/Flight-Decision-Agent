@@ -1,0 +1,7 @@
+step,column,rows,old,new,note
+flight level,fl_ft,269,archive: first 3 digits x 100,value written in feet,"/FL7000, /FL2000, /FL600 (FLx100 > 51,000 ft), /FL900F -> feet as written"
+flight level,fl_ft,401,None,decoded,"/FL20, /FL 035, /FLF110, /FL500' decoded"
+field text,ic_text,29,archive ICING cut at '/',re-cut from REPORT,slash inside the field / repeated tag
+field text,tb_text,181,archive TURBULENCE cut at '/',re-cut from REPORT,slash inside the field / repeated tag
+duplicates,(row),1066,32670 rows,31604 rows,"same minute+aircraft+position+FL merged; texts joined, product ids kept"
+duplicates,urgent,52,UA in the kept copy,UUA,urgent if any copy was UUA (decision for user review)

@@ -1,0 +1,13 @@
+step,column,rows,old,new,reason
+no gust,gust,41217,0.0,NaN,wind group without G = no gust forecast; NaN as in the METAR gust column
+lists,skyc,70105,list as text,skyc1-3,list columns split into ordinary columns (values unchanged)
+lists,skyl,70105,list as text,"skyl1-3 (float, ft)",list columns split into ordinary columns (values unchanged)
+lists,presentwx,70105,list as text,wx (string),list columns split into ordinary columns (values unchanged)
+names,station,70105,ICAO code KBOS,BOS,same station codes as METAR
+types,valid -> issue_time,70105,text,"datetime64[ns, UTC]",issue time of the product; values unchanged
+types,fx_valid -> group_start,70105,text,"datetime64[ns, UTC]",values unchanged
+types,fx_valid_end -> group_end,70105,text,"datetime64[ns, UTC]",values unchanged
+codes,ftype -> group_type,70105,Observation/Forecast/Temporary/Probability 30,BASE/FM/TEMPO/PROB30,"base group is a forecast, not an observation"
+drop,is_tempo,70105,bool,dropped,identical to group_type == TEMPO
+codes,is_amendment -> product_type,70105,bool,routine/delayed/amendment/correction,from the product_id suffix
+names,visibility -> vsby,70105,-,-,same name as METAR; P6SM stays 6.01
