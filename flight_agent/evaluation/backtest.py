@@ -257,6 +257,28 @@ def run_backtest(store, decision_agent, n_test: int = 120, n_train: int = 100, s
         pool_agent = UtilityBasedAgent(pool_da)
         pool_agent.name = "utility-based, pooled weather model (ablation)"
         agents.append(pool_agent)
+    # W10-11 conditioned transitions ablation: the same agent with rows that ignore the current conditions
+    if decision_agent.hmm.use_transition_model():
+        ut_da = FlightDecisionAgent(decision_agent.store, decision_agent.cfg, decision_agent.hmm.without_transition_model(),
+                                    decision_agent.bn, blm_hazard=decision_agent.blm_hazard)
+        ut_da.freezing = decision_agent.freezing
+        ut_da.hold_calibration = decision_agent.hold_calibration
+        ut_da.use_covariate_hazard = decision_agent.use_covariate_hazard
+        ut_agent = UtilityBasedAgent(ut_da)
+        ut_agent.name = "utility-based, unconditioned transitions (ablation)"
+        agents.append(ut_agent)
+    # W3/W12 policy tuning ablation: the same agent with the default risk tolerance and no hold penalty
+    if getattr(decision_agent, "policy", None):
+        from dataclasses import replace
+        untuned = replace(decision_agent.cfg, costs=C.CostModel())
+        un_da = FlightDecisionAgent(decision_agent.store, untuned, decision_agent.hmm, decision_agent.bn,
+                                    blm_hazard=decision_agent.blm_hazard)
+        un_da.freezing = decision_agent.freezing
+        un_da.hold_calibration = decision_agent.hold_calibration
+        un_da.use_covariate_hazard = decision_agent.use_covariate_hazard
+        un_agent = UtilityBasedAgent(un_da)
+        un_agent.name = "utility-based, untuned settings (ablation)"
+        agents.append(un_agent)
     agents.append(UtilityBasedAgent(decision_agent))
     results, frames = {}, []
     for ag in agents:

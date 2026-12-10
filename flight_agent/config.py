@@ -58,6 +58,16 @@ APPLY_COVARIATE_HAZARD = os.getenv("FLIGHT_COVARIATE_HAZARD", "1") == "1"
 # model (w11_temporal/pooling.py), used when fitted and adopted; FLIGHT_POOLING=0 = complete pooling.
 APPLY_POOLING = os.getenv("FLIGHT_POOLING", "1") == "1"
 
+# W10-11 conditioned transitions: the 15-min transition rows tilted by dew point, trends, precipitation
+# and hour (w11_temporal/ordered_logit.py).  Off by default: it predicts the next 15 minutes better in every
+# held-out winter, but the agent's full 2-hour forecast got worse in 4 of 6 test folds and decisions did not
+# improve (reports/tilt_eval/summary.md).  FLIGHT_ORDERED_LOGIT=1 switches it on.
+APPLY_TRANSITION_TILT = os.getenv("FLIGHT_ORDERED_LOGIT", "0") == "1"
+
+# W3/W12 policy tuning: risk tolerance and planning hold penalty chosen on training flights
+# (evaluation/policy_tuning.py), applied only if the one-standard-error rule moved them off the defaults.
+APPLY_POLICY_TUNING = os.getenv("FLIGHT_POLICY_TUNING", "1") == "1"
+
 # The archive holds winters only (Nov-Mar); April-October are gaps with no reports.
 SEASON_MONTHS = (11, 12, 1, 2, 3)
 
@@ -91,6 +101,7 @@ class CostModel:
     second_diversion: float = 60_000.0   # alternate also unusable -> second diversion
     emergency: float = 2_000_000.0       # landing below final reserve: safety value placeholder
     risk_tolerance: float = 150_000.0    # R in exponential utility; inf -> risk neutral
+    hold_penalty_per_min: float = 0.0    # planning only: extra $ per planned holding minute (never scored)
 
 
 @dataclass

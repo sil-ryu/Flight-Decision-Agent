@@ -49,7 +49,9 @@ def _episodes(name: str):
     return pd.read_csv(p).assign(fold=name) if p.exists() else None
 
 
-ABLATIONS = [("utility-based, pooled weather model (ablation)", "pooled"),
+ABLATIONS = [("utility-based, unconditioned transitions (ablation)", "untilted"),
+             ("utility-based, untuned settings (ablation)", "untuned"),
+             ("utility-based, pooled weather model (ablation)", "pooled"),
              ("utility-based, age-only durations (ablation)", "age-only"),
              ("utility-based, uncalibrated (ablation)", "uncalibrated"),
              ("utility-based, calibrated (ablation)", "calibrated")]

@@ -1,0 +1,167 @@
+{
+  "decision": {
+    "oracle_label_counts": {
+      "APPROACH": 157,
+      "DIVERT": 29,
+      "HOLD": 14
+    },
+    "majority_class_accuracy_%": 78.5,
+    "oracle_mean_cost_usd": 5466,
+    "agents": [
+      {
+        "agent": "simple reflex",
+        "n": 200,
+        "accuracy_%": 92.5,
+        "mean_regret_usd": 2601,
+        "median_regret_usd": 0,
+        "zero_regret_%": 87.0,
+        "per_class_recall_%": {
+          "APPROACH": 100.0,
+          "HOLD": 0.0,
+          "DIVERT": 96.6
+        }
+      },
+      {
+        "agent": "model-based reflex",
+        "n": 200,
+        "accuracy_%": 92.5,
+        "mean_regret_usd": 2601,
+        "median_regret_usd": 0,
+        "zero_regret_%": 87.0,
+        "per_class_recall_%": {
+          "APPROACH": 100.0,
+          "HOLD": 0.0,
+          "DIVERT": 96.6
+        }
+      },
+      {
+        "agent": "goal-based (TAF)",
+        "n": 200,
+        "accuracy_%": 90.0,
+        "mean_regret_usd": 1699,
+        "median_regret_usd": 0,
+        "zero_regret_%": 88.5,
+        "per_class_recall_%": {
+          "APPROACH": 100.0,
+          "HOLD": 64.3,
+          "DIVERT": 48.3
+        }
+      },
+      {
+        "agent": "learning (tuned thresholds)",
+        "n": 200,
+        "accuracy_%": 92.0,
+        "mean_regret_usd": 1342,
+        "median_regret_usd": 0,
+        "zero_regret_%": 88.5,
+        "per_class_recall_%": {
+          "APPROACH": 100.0,
+          "HOLD": 85.7,
+          "DIVERT": 51.7
+        }
+      },
+      {
+        "agent": "utility-based, Markov durations (ablation)",
+        "n": 200,
+        "accuracy_%": 92.5,
+        "mean_regret_usd": 1026,
+        "median_regret_usd": 0,
+        "zero_regret_%": 88.5,
+        "per_class_recall_%": {
+          "APPROACH": 100.0,
+          "HOLD": 78.6,
+          "DIVERT": 58.6
+        }
+      },
+      {
+        "agent": "utility-based, calibrated (ablation)",
+        "n": 200,
+        "accuracy_%": 87.5,
+        "mean_regret_usd": 1205,
+        "median_regret_usd": 0,
+        "zero_regret_%": 86.0,
+        "per_class_recall_%": {
+          "APPROACH": 100.0,
+          "HOLD": 85.7,
+          "DIVERT": 20.7
+        }
+      },
+      {
+        "agent": "utility-based, age-only durations (ablation)",
+        "n": 200,
+        "accuracy_%": 93.0,
+        "mean_regret_usd": 1272,
+        "median_regret_usd": 0,
+        "zero_regret_%": 88.0,
+        "per_class_recall_%": {
+          "APPROACH": 100.0,
+          "HOLD": 57.1,
+          "DIVERT": 72.4
+        }
+      },
+      {
+        "agent": "utility-based, pooled weather model (ablation)",
+        "n": 200,
+        "accuracy_%": 92.5,
+        "mean_regret_usd": 1285,
+        "median_regret_usd": 0,
+        "zero_regret_%": 88.0,
+        "per_class_recall_%": {
+          "APPROACH": 100.0,
+          "HOLD": 57.1,
+          "DIVERT": 69.0
+        }
+      },
+      {
+        "agent": "utility-based, unconditioned transitions (ablation)",
+        "n": 200,
+        "accuracy_%": 92.5,
+        "mean_regret_usd": 1285,
+        "median_regret_usd": 0,
+        "zero_regret_%": 88.0,
+        "per_class_recall_%": {
+          "APPROACH": 100.0,
+          "HOLD": 57.1,
+          "DIVERT": 69.0
+        }
+      },
+      {
+        "agent": "utility-based (full agent)",
+        "n": 200,
+        "accuracy_%": 92.5,
+        "mean_regret_usd": 1285,
+        "median_regret_usd": 0,
+        "zero_regret_%": 88.0,
+        "per_class_recall_%": {
+          "APPROACH": 100.0,
+          "HOLD": 57.1,
+          "DIVERT": 69.0
+        }
+      }
+    ]
+  },
+  "forecast": {
+    "1 h": {
+      "n": 400,
+      "base_rate_landable_%": 80.2,
+      "persistence_category_acc_%": 67.2,
+      "persistence_landable_acc_%": 88.0,
+      "markov_category_acc_%": 61.8,
+      "markov_landable_acc_%": 85.8,
+      "semi-markov_category_acc_%": 60.8,
+      "semi-markov_landable_acc_%": 86.2,
+      "always_landable_acc_%": 80.2
+    },
+    "2 h": {
+      "n": 400,
+      "base_rate_landable_%": 80.8,
+      "persistence_category_acc_%": 53.8,
+      "persistence_landable_acc_%": 82.0,
+      "markov_category_acc_%": 49.5,
+      "markov_landable_acc_%": 82.2,
+      "semi-markov_category_acc_%": 48.8,
+      "semi-markov_landable_acc_%": 82.8,
+      "always_landable_acc_%": 80.8
+    }
+  }
+}

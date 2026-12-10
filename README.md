@@ -324,6 +324,10 @@ everything runs and the briefing is produced without the opinion. A pilot compar
 | `FLIGHT_MODEL_DIR` | `dataset/data/processed` | where models and course artifacts are read and written |
 | `FLIGHT_REPORTS_DIR` | `reports` | where reports are written |
 | `FLIGHT_HOLD_CALIBRATION` | `0` | `1` applies the learned W12 hold calibration |
+| `FLIGHT_COVARIATE_HAZARD` | `1` | `0` goes back to the age-only duration hazard for below-minimums weather (item 5) |
+| `FLIGHT_POOLING` | `1` | `0` uses one weather model for all airports instead of the per-airport models (item 4) |
+| `FLIGHT_ORDERED_LOGIT` | `0` | `1` tilts the transition rows by the current conditions (item 8; off because it did not pay) |
+| `FLIGHT_POLICY_TUNING` | `1` | `0` ignores a tuned risk tolerance / hold penalty (item 6; only applied if the tuning adopted one) |
 | `JEV_API_KEY` | none | enables the JEV second opinion |
 
 ## Running on a Slurm cluster

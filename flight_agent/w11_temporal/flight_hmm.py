@@ -205,6 +205,22 @@ class WeatherHMM:
     def hazard_for(self, station: Optional[str]) -> np.ndarray:
         return self.station_hazard[station] if self.use_station_models() and station in self.station_hazard else self.hazard
 
+    # ---------------------------------------------------------------- conditioned transitions (ordered logit)
+    def set_transition_model(self, m):
+        """Covariate tilt of the transition rows (ordered_logit.py); used only if adopted."""
+        self.transition_model = m
+
+    def use_transition_model(self) -> bool:
+        m = getattr(self, "transition_model", None)
+        return bool(m is not None and m.adopted and C.APPLY_TRANSITION_TILT)
+
+    def without_transition_model(self) -> "WeatherHMM":
+        """The same model with transition rows that ignore the current conditions (ablation)."""
+        import copy
+        twin = copy.copy(self)
+        twin.transition_model = None
+        return twin
+
     def without_station_models(self) -> "WeatherHMM":
         """The same model with complete pooling (ablation)."""
         import copy
@@ -353,8 +369,20 @@ class WeatherHMM:
         e.g. the covariate hazard of the below-minimums state (hazard.py)."""
         as_of = pd.Timestamp(as_of)
         hmm, K = self.chain(durations, station)
-        if hazard is not None and durations == "semi-markov":
-            hmm = HMM(expand_transitions(self.T15_for(station), hazard), np.full(N * K, 1 / (N * K)))
+        T_x = None
+        if self.use_transition_model():                  # W10-11 item 8: rows tilted by the conditions now
+            from .ordered_logit import tilt_hazard
+            tm, T_base = self.transition_model, self.T15_for(station)
+            T_x = tm.conditioned(T_base, *tm.covariates(store, station, as_of))
+        if T_x is not None or (hazard is not None and durations == "semi-markov"):
+            if durations == "semi-markov":
+                hz = hazard if hazard is not None else self.hazard_for(station)
+                if T_x is not None:                       # the BLM row is the covariate hazard's when given
+                    hz = tilt_hazard(hz, T_base, T_x, skip=C.CATEGORIES.index("BLM") if hazard is not None else None)
+                hmm = HMM(expand_transitions(T_x if T_x is not None else self.T15_for(station), hz),
+                          np.full(N * K, 1 / (N * K)))
+            else:
+                hmm = HMM(T_x, np.full(N, 1 / N))
         w = self.temper_by_model.get(durations, self.temper) if temper is None else temper
         lift = (lambda like: like) if K == 1 else (lambda like: np.repeat(like, K))   # emissions ignore dwell
         # ---- filtering on recent METARs (15-minute grid); also infers how long the

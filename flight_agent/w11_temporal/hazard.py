@@ -67,8 +67,9 @@ def _log_ceiling(c):
     return np.log(np.clip(np.nan_to_num(np.asarray(c, float), nan=99999.0), 50.0, 5000.0))
 
 
-def features(store, station: str, times) -> np.ndarray:
-    """Covariates at each time, from reports issued at or before it (no look-ahead)."""
+def features(store, station: str, times, taf: bool = True) -> np.ndarray:
+    """Covariates at each time, from reports issued at or before it (no look-ahead).
+    taf=False skips the (slow, per-row) TAF columns and leaves them zero."""
     idx = pd.DatetimeIndex(times)
     t_q = idx.values
     g = store._metar_by_station[station]
@@ -93,7 +94,7 @@ def features(store, station: str, times) -> np.ndarray:
     X[:, 6], X[:, 7], X[:, 8] = precip == 1, precip == 2, precip == 3
     local = ((idx.hour + idx.minute / 60 - 5) % 24).to_numpy(float)        # EST
     X[:, 9], X[:, 10] = np.sin(2 * np.pi * local / 24), np.cos(2 * np.pi * local / 24)
-    for k, tk in enumerate(idx):
+    for k, tk in enumerate(idx if taf else []):
         prod = store.latest_taf(station, tk)
         grp = prod.prevailing(tk + pd.Timedelta(hours=1)) if prod is not None else None
         if grp is None:

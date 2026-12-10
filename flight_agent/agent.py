@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import math
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Dict, List, Optional
 
 import numpy as np
@@ -92,12 +92,21 @@ class FlightDecisionAgent:
 
     def __init__(self, store: Optional[WeatherStore] = None, cfg: Optional[C.AgentConfig] = None,
                  hmm: Optional[WeatherHMM] = None, bn: Optional[ApproachBN] = None,
-                 durations: str = "semi-markov", blm_hazard=None):
+                 durations: str = "semi-markov", blm_hazard=None, tuned_policy: bool = True):
         self.store = store or WeatherStore.load()
         self.durations = durations          # weather duration model: "semi-markov" or "markov"
         from .training.artifacts import load_artifacts
         self.artifacts = load_artifacts()   # results of the course training pipeline (may be empty)
         self.cfg = cfg or C.AgentConfig()
+        # W3/W12: tuned risk tolerance and planning hold penalty (only for the default configuration)
+        self.policy = None
+        if cfg is None and tuned_policy and C.APPLY_POLICY_TUNING:
+            from .evaluation.policy_tuning import load_policy
+            pol = load_policy()
+            if pol and pol.get("adopted"):
+                self.policy = pol
+                self.cfg = replace(self.cfg, costs=replace(self.cfg.costs, risk_tolerance=pol["risk_tolerance"],
+                                                           hold_penalty_per_min=pol["hold_penalty_per_min"]))
         self.jev = None                     # optional JevClient override (tests); default reads .env
         from .w11_temporal.freezing import FreezingPersistence
         fz = self.artifacts.get("w11_freezing")
@@ -370,7 +379,7 @@ class FlightDecisionAgent:
         base = fc.base_transition if fc.base_transition is not None else self.hmm.chain(fc.durations)[0].T
         # (beyond the TAF window: the unconditioned chain, with the covariate hazard if one was used)
         trans = list(fc.transitions[eta_steps:]) + [base]
-        cat_base = self.hmm.T15_for(sit.dest) if fc.n_dwell == 1 else fc.cat_transitions[-1]
+        cat_base = base if fc.n_dwell == 1 else fc.cat_transitions[-1]
         cat_trans = list(fc.cat_transitions[eta_steps:]) + [cat_base]
         return FlightDecisionModel(transitions=trans, p_land=p_land, initial_belief=fc.joint_beliefs[eta_steps],
                                    fuel0=int(sit.holding_fuel_min), divert_minutes=divert_minutes, p_alt=p_alt,

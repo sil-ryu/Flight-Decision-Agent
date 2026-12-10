@@ -164,7 +164,7 @@ class FlightDecisionModel:
     def cost(self, s: FState) -> float:
         c = self.costs
         held = s.step * self.step_min
-        total = (c.airborne_per_min + c.delay_per_min) * held + c.missed_approach * s.missed
+        total = (c.airborne_per_min + c.delay_per_min + c.hold_penalty_per_min) * held + c.missed_approach * s.missed
         if s.terminal in (DIVERTED, DIVERTED2, EMERGENCY):
             total += c.airborne_per_min * self.divert_minutes + c.diversion_fixed
         if s.terminal == DIVERTED2:
