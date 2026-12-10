@@ -40,7 +40,7 @@ def _init_worker(model_file: Optional[str] = None):
     if model_file:
         with open(model_file, "rb") as fh:
             models = pickle.load(fh)
-    _AGENT = FlightDecisionAgent(hmm=models.get("hmm"), bn=models.get("bn"))
+    _AGENT = FlightDecisionAgent(hmm=models.get("hmm"), bn=models.get("bn"), blm_hazard=models.get("blm_hazard"))
     if models.get("freezing") is not None:
         _AGENT.freezing = models["freezing"]
     _AGENT.hold_calibration = HoldCalibration()          # always learn from the raw probability

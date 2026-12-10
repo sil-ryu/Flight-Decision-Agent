@@ -92,7 +92,7 @@ class FlightDecisionAgent:
 
     def __init__(self, store: Optional[WeatherStore] = None, cfg: Optional[C.AgentConfig] = None,
                  hmm: Optional[WeatherHMM] = None, bn: Optional[ApproachBN] = None,
-                 durations: str = "semi-markov"):
+                 durations: str = "semi-markov", blm_hazard=None):
         self.store = store or WeatherStore.load()
         self.durations = durations          # weather duration model: "semi-markov" or "markov"
         from .training.artifacts import load_artifacts
@@ -107,6 +107,13 @@ class FlightDecisionAgent:
         self.hold_calibration = self.learned_hold_calibration if C.APPLY_HOLD_CALIBRATION else HoldCalibration()
         self.hmm = hmm or WeatherHMM.load_or_fit(self.store)
         self.bn = bn or ApproachBN.load_or_fit(self.store)
+        # W11: covariate hazard of the below-minimums state; replaces the age-only hazard if adopted
+        self.blm_hazard = None
+        if durations == "semi-markov":
+            from .w11_temporal.hazard import BLMHazard
+            self.blm_hazard = blm_hazard or BLMHazard.load_or_fit(self.store)
+        self.use_covariate_hazard = bool(self.blm_hazard is not None and self.blm_hazard.adopted
+                                         and C.APPLY_COVARIATE_HAZARD)
         self.rules = FlightRulebook()
         self._pmiss_cache: Dict = {}
 
@@ -198,7 +205,10 @@ class FlightDecisionAgent:
         # ---- Week 11: HMM forecast of the destination
         t = time.perf_counter()
         horizon = eta_steps + sit.holding_fuel_min // cfg.hold_step_min + 6
-        fc = self.hmm.forecast(store, sit.dest, sit.time, horizon_steps=horizon, durations=self.durations)
+        hz = (self.blm_hazard.hazard_table(self.hmm.hazard, store, sit.dest, sit.time)
+              if self.use_covariate_hazard else None)
+        fc = self.hmm.forecast(store, sit.dest, sit.time, horizon_steps=horizon, durations=self.durations,
+                               hazard=hz)
         det["forecast"] = {
             "durations": fc.durations,
             "current_category_age_min": round(fc.expected_dwell_min(0), 0),
@@ -210,6 +220,13 @@ class FlightDecisionAgent:
             "clearing_step": fc.expected_clearing_step(2),
             "temper": self.hmm.temper_by_model.get(fc.durations, self.hmm.temper),
         }
+        if self.durations == "semi-markov":
+            blm = C.CATEGORIES.index("BLM")
+            det["forecast"]["blm_hazard"] = {
+                "model": "covariates" if hz is not None else "age only",
+                "p_ends_in_15_min_by_age": dict(zip(["<1 h", "1-2 h", "2-4 h", ">=4 h"],
+                                                    np.round((hz if hz is not None else self.hmm.hazard)[blm], 3).tolist())),
+                "age_only": dict(zip(["<1 h", "1-2 h", "2-4 h", ">=4 h"], np.round(self.hmm.hazard[blm], 3).tolist()))}
         timings["hmm"] = time.perf_counter() - t
 
         # ---- Week 10: Bayesian network approach risk
@@ -339,7 +356,8 @@ class FlightDecisionAgent:
 
     # ------------------------------------------------------------------ model construction
     def _make_model(self, fc, eta_steps, p_land, sit, divert_minutes, p_alt, costs, U=None):
-        base = self.hmm.chain(fc.durations)[0].T          # beyond the TAF window: unconditioned chain
+        base = fc.base_transition if fc.base_transition is not None else self.hmm.chain(fc.durations)[0].T
+        # (beyond the TAF window: the unconditioned chain, with the covariate hazard if one was used)
         trans = list(fc.transitions[eta_steps:]) + [base]
         cat_base = self.hmm.T15 if fc.n_dwell == 1 else fc.cat_transitions[-1]
         cat_trans = list(fc.cat_transitions[eta_steps:]) + [cat_base]

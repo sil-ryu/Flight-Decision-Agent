@@ -27,7 +27,9 @@ import pandas as pd
 from .. import config as C
 
 ROOT_MODELS = C.PROCESSED / "rolling_origin"
-ROOT_REPORTS = C.ROOT / "reports" / "rolling_origin"
+import os
+# where the fold reports live; FLIGHT_ROLLING_REPORTS points `summarize` at another set (e.g. reports/hazard_eval)
+ROOT_REPORTS = Path(os.getenv("FLIGHT_ROLLING_REPORTS", str(C.ROOT / "reports" / "rolling_origin")))
 
 FOLDS = [{"name": "headline", "train_end": "2026-02-01 00:00", "test_end": "2026-04-01 00:00", "n_test": 120}]
 FOLDS += [{"name": f"{w}-{(w + 1) % 100:02d}", "train_end": f"{w}-11-01 00:00",
@@ -45,6 +47,11 @@ def env(k: int) -> str:
 def _episodes(name: str):
     p = ROOT_REPORTS / name / "backtest_episodes.csv"
     return pd.read_csv(p).assign(fold=name) if p.exists() else None
+
+
+ABLATIONS = [("utility-based, age-only durations (ablation)", "age-only"),
+             ("utility-based, uncalibrated (ablation)", "uncalibrated"),
+             ("utility-based, calibrated (ablation)", "calibrated")]
 
 
 def _fmt_ci(d, money=True):
@@ -65,27 +72,37 @@ def summarize():
         h = json.loads((ROOT_REPORTS / f["name"] / "evaluation_harness.json").read_text())
         arts = json.loads((ROOT_MODELS / f["name"] / "course_artifacts.json").read_text())
         cal = arts.get("w12_calibration", {})
+        hz_file = ROOT_MODELS / f["name"] / "blm_hazard.json"
+        hz = json.loads(hz_file.read_text())["report"] if hz_file.exists() else None
         by = {r["agent"]: r for r in h["agents"]}
-        unc = next((p for p in h["paired_vs_reference"] if "uncalibrated" in p["agent"]), None)
-        per_fold.append({
+        paired = {p["agent"]: p for p in h["paired_vs_reference"]}
+        row = {
             "fold": f["name"], "flights": h["n_flights"], "storm days": h["n_storm_days"],
             "calibration": f"{cal.get('method', '-')}{'' if cal.get('adopted') else ' (not adopted)'} n={cal.get('n', '-')}",
+            "hazard CV log-loss (age -> covariates)": "-" if hz is None else
+                f"{hz['cv_log_loss']['age']:.4f} -> {min(v for k, v in hz['cv_log_loss'].items() if k.startswith('covariates')):.4f}"
+                f"{'' if hz['adopted'] else ' (not adopted)'}",
             "full agent cost $": by[REFERENCE]["mean_cost_usd"],
             "full agent regret $": by[REFERENCE]["mean_regret_usd"],
             "full agent agreement %": by[REFERENCE]["agreement_%"],
-            "uncalibrated regret $": by.get("utility-based, uncalibrated (ablation)", {}).get("mean_regret_usd", "-"),
             "best baseline regret $": min(r["mean_regret_usd"] for r in h["agents"] if not r["agent"].startswith("utility")),
-            "uncal - full cost $ [95% CI]": _fmt_ci(unc["cost_diff_usd (agent - reference)"]) if unc else "-",
-        })
+        }
+        for name, short in ABLATIONS:
+            if name in by:
+                row[f"{short} regret $"] = by[name]["mean_regret_usd"]
+                row[f"{short} - full cost $ [95% CI]"] = _fmt_ci(paired[name]["cost_diff_usd (agent - reference)"])
+        per_fold.append(row)
         if f["name"] != "headline":
             folds.append(ep)
     out = {"per_fold": per_fold}
+    cols = list(dict.fromkeys(k for r in per_fold for k in r))
     md = ["# Rolling-origin evaluation over winters", "",
           "Each fold trains on every earlier winter and is tested on the next one (expanding window). "
           "`headline` is the original split (test Feb-Mar 2026). Regret is against the hindsight oracle; "
           "cost differences are paired over the same flights with a block bootstrap over storm days.", "",
-          "| " + " | ".join(per_fold[0].keys()) + " |", "|" + "---|" * len(per_fold[0])]
-    md += ["| " + " | ".join(f"{v:,}" if isinstance(v, int) else str(v) for v in r.values()) + " |" for r in per_fold]
+          "| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+    md += ["| " + " | ".join(f"{r[c]:,}" if isinstance(r.get(c), int) else str(r.get(c, "-")) for c in cols) + " |"
+           for r in per_fold]
     if folds:
         pooled = pd.concat(folds, ignore_index=True)
         res = evaluate(store, pooled)

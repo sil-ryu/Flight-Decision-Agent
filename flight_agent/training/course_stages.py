@@ -379,6 +379,33 @@ def stage_w11_freezing(ctx, log) -> Dict:
     return fp.to_dict()
 
 
+def stage_w11_blm_hazard(ctx, log) -> Dict:
+    """Learn how long below-minimums weather lasts from the conditions now (discrete-time logistic
+    hazard over every training spell), compare it with the age-only table by leave-one-winter-out
+    log-loss, and adopt it only if it is better."""
+    from ..w11_temporal.hazard import BLMHazard
+    S = "w11_blm_hazard"
+    emit(log, "start", S, total=1)
+    model = BLMHazard.fit(ctx["store"])
+    emit(log, "step", S, done=1, total=1)
+    rep = model.report
+    table(log, S, "Held-out log-loss per 15-minute interval (leave one winter out)",
+          [{"model": k, "log-loss": v} for k, v in rep["cv_log_loss"].items()])
+    table(log, S, "P(landable within 30 / 60 / 90 min), held-out", rep["clear_within"])
+    table(log, S, "Coefficients", rep["coefficients"],
+          caption="Standardised covariates; airport effects are shrunk toward 0 (partial pooling).")
+    chart(log, S, "Reliability of P(landable within 60 min)", rep["reliability_60min"], x="predicted", y="observed",
+          kind="line", fmt=".2f")
+    cv = rep["cv_log_loss"]
+    best = min((v for k, v in cv.items() if k.startswith("covariates")))
+    headline(log, S, f"{rep['spells']:,} below-minimums spells: held-out log-loss {best:.4f} with covariates vs "
+                     f"{cv['age']:.4f} age only (better in {rep['groups_better_than_age_only']} groups) -> "
+                     f"{'adopted' if model.adopted else 'not adopted'}.")
+    emit(log, "end", S)
+    ctx["blm_hazard"] = model
+    return rep
+
+
 def stage_w12_calibration(ctx, log) -> Dict:
     """Recalibrate P(land at destination | hold now) on training-month replays (W12, with W10/W11).
     Data: force HOLD, let the agent fly the rest, record whether it landed (parallel workers).
@@ -392,7 +419,8 @@ def stage_w12_calibration(ctx, log) -> Dict:
     n = ctx.get("calibration_n", 2000)
     emit(log, "start", S, total=n)
     with tempfile.NamedTemporaryFile(suffix=".pkl", delete=False, dir=C.MODEL_DIR) as fh:
-        pickle.dump({"hmm": ctx["hmm"], "bn": ctx["bn"], "freezing": ctx.get("freezing")}, fh)
+        pickle.dump({"hmm": ctx["hmm"], "bn": ctx["bn"], "freezing": ctx.get("freezing"),
+                     "blm_hazard": ctx.get("blm_hazard")}, fh)
         model_file = fh.name
     try:
         df = collect(n=n, workers=ctx.get("workers", 1), progress=log, stage=S, model_file=model_file, echo=None)

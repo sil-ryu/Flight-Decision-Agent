@@ -50,6 +50,10 @@ REPORTS = Path(os.getenv("FLIGHT_REPORTS_DIR", str(ROOT / "reports")))
 # was not cheaper (uncalibrated -$157 per flight, CI [-384, 77]) and agreed less often with the hindsight
 # oracle (-4.2 points, McNemar p < 0.001); see reports/rolling_origin/summary.md.
 APPLY_HOLD_CALIBRATION = os.getenv("FLIGHT_HOLD_CALIBRATION", "0") == "1"
+# W11 covariate hazard of the below-minimums state (w11_temporal/hazard.py): used by the semi-Markov agent
+# when the model was adopted (held-out log-loss better than the age-only table); FLIGHT_COVARIATE_HAZARD=0
+# switches it off (the age-only ablation).
+APPLY_COVARIATE_HAZARD = os.getenv("FLIGHT_COVARIATE_HAZARD", "1") == "1"
 
 # The archive holds winters only (Nov-Mar); April-October are gaps with no reports.
 SEASON_MONTHS = (11, 12, 1, 2, 3)

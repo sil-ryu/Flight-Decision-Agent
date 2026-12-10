@@ -21,6 +21,8 @@ a fitted parameter.  Stages run in dependency order:
   W10   bn               learn     Bayes-net CPTs from ~27k hourly observations
   W10   w10_checks       evaluate  held-out log-likelihood vs an edgeless model; sampling accuracy
   W11   w11_freezing     learn     how long freezing precipitation (an approach ban) lasts, by spell age
+  W11   w11_blm_hazard   learn     how long below-minimums weather lasts given the conditions now
+                                   (covariate hazard; adopted only if it beats the age-only table)
   W12   w12_calibration  learn     recalibrate P(land | hold) on training replays (parallel workers)
   W11   w11_filters      learn     Kalman noise (q, r) by one-step prediction error; particle-filter
                                    accuracy vs number of particles
@@ -65,6 +67,7 @@ STAGES = [
     ("bn", "Bayes net CPTs", "W10", "learn", 76),
     ("w10_checks", "Bayes net held-out fit + sampling accuracy", "W10", "evaluate", 50),
     ("w11_freezing", "Freezing-precipitation persistence (approach-ban duration)", "W11", "learn", 1),
+    ("w11_blm_hazard", "Below-minimums hazard with covariates (time until landable)", "W11", "learn", 45),
     ("w11_filters", "Kalman noise + particle-filter accuracy", "W11", "learn", 5),
     ("w12_calibration", "Recalibrate P(land | hold) on training replays", "W12", "learn", 300),
     ("tuning", "Learning agent: five local-search algorithms", "W3", "learn", 45),
@@ -146,13 +149,15 @@ def run_training(rebuild_data: bool = False, tune: bool = True, n_train: int = 8
         art[stage] = W.stage_w10_checks(ctx, log)
         stage = "w11_freezing"
         art["w11_freezing"] = W.stage_w11_freezing(ctx, log)
+        stage = "w11_blm_hazard"
+        art["w11_blm_hazard"] = W.stage_w11_blm_hazard(ctx, log)
         stage = "w11_filters"
         art["w11_kalman"] = W.stage_w11_filters(ctx, log)
         if calibrate:
             stage = "w12_calibration"
             art["w12_calibration"] = W.stage_w12_calibration(ctx, log)
 
-        agent = FlightDecisionAgent(store, hmm=hmm, bn=bn)
+        agent = FlightDecisionAgent(store, hmm=hmm, bn=bn, blm_hazard=ctx["blm_hazard"])
         agent.freezing = ctx["freezing"]
         from ..w12_decisions.calibration import HoldCalibration
         agent.learned_hold_calibration = HoldCalibration.from_artifact(art.get("w12_calibration"))
@@ -190,6 +195,7 @@ def run_training(rebuild_data: bool = False, tune: bool = True, n_train: int = 8
         stage = "save"
         emit(log, "start", stage, total=3)
         hmm.save()
+        ctx["blm_hazard"].save()
         with open(C.MODEL_DIR / "approach_bn.pkl", "wb") as fh:
             pickle.dump(bn, fh)
         emit(log, "step", stage, done=1, total=3, item="models")

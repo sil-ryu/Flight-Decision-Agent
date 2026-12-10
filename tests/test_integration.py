@@ -1,5 +1,6 @@
 """End-to-end checks on the real dataset (uses the cached store / models)."""
 import numpy as np
+import pandas as pd
 import pytest
 
 from flight_agent import config as C
@@ -114,3 +115,19 @@ def test_oracle_tries_every_alternate_in_range(agent):
             ep = FlightEnvironment(store, Scenario("KORH", "2026-02-23 15:55", 45)).run(
                 Scripted(plan, store, cfg, alt))
             assert best["cost"] <= ep.cost + 1e-6
+
+
+def test_covariate_hazard_feeds_the_forecast(agent):
+    """The adopted below-minimums hazard replaces only the BLM row of the semi-Markov table, and only
+    while the destination is below minimums (KACK 07:38 BLM; KBDL 06:52 LIFR with freezing drizzle)."""
+    if not agent.use_covariate_hazard:
+        pytest.skip("covariate hazard not adopted for this split")
+    t = pd.Timestamp("2026-01-11 07:43")
+    d = agent.decide(FlightSituation("KACK", t, holding_fuel_min=45))
+    info = d.details["forecast"]["blm_hazard"]
+    assert info["model"] == "covariates"
+    table = agent.blm_hazard.hazard_table(agent.hmm.hazard, agent.store, "KACK", t)
+    blm = C.CATEGORIES.index("BLM")
+    assert np.allclose(np.delete(table, blm, axis=0), np.delete(agent.hmm.hazard, blm, axis=0))
+    assert not np.allclose(table[blm], agent.hmm.hazard[blm])
+    assert agent.blm_hazard.hazard_table(agent.hmm.hazard, agent.store, "KBDL", "2026-01-07 06:52") is None

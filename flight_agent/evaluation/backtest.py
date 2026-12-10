@@ -227,7 +227,8 @@ def run_backtest(store, decision_agent, n_test: int = 120, n_train: int = 100, s
     from ..w12_decisions.calibration import HoldCalibration
     learned = getattr(decision_agent, "learned_hold_calibration", decision_agent.hold_calibration)
     if decision_agent.hold_calibration.active or learned.active:
-        alt_da = FlightDecisionAgent(decision_agent.store, decision_agent.cfg, decision_agent.hmm, decision_agent.bn)
+        alt_da = FlightDecisionAgent(decision_agent.store, decision_agent.cfg, decision_agent.hmm, decision_agent.bn,
+                                     blm_hazard=decision_agent.blm_hazard)
         alt_da.freezing = decision_agent.freezing
         if decision_agent.hold_calibration.active:
             alt_da.hold_calibration, label = HoldCalibration(), "uncalibrated"
@@ -236,6 +237,16 @@ def run_backtest(store, decision_agent, n_test: int = 120, n_train: int = 100, s
         alt_agent = UtilityBasedAgent(alt_da)
         alt_agent.name = f"utility-based, {label} (ablation)"
         agents.append(alt_agent)
+    # W11 covariate hazard ablation: the same agent with the age-only hazard table
+    if getattr(decision_agent, "use_covariate_hazard", False):
+        age_da = FlightDecisionAgent(decision_agent.store, decision_agent.cfg, decision_agent.hmm, decision_agent.bn,
+                                     blm_hazard=decision_agent.blm_hazard)
+        age_da.freezing = decision_agent.freezing
+        age_da.hold_calibration = decision_agent.hold_calibration
+        age_da.use_covariate_hazard = False
+        age_agent = UtilityBasedAgent(age_da)
+        age_agent.name = "utility-based, age-only durations (ablation)"
+        agents.append(age_agent)
     agents.append(UtilityBasedAgent(decision_agent))
     results, frames = {}, []
     for ag in agents:

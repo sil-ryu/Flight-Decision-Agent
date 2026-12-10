@@ -146,6 +146,7 @@ class CategoryForecast:
     n_dwell: int = 1                          # chain state = cat * n_dwell + dwell
     joint_beliefs: Optional[np.ndarray] = None    # (H+1) x (5 * n_dwell)
     cat_transitions: Optional[List[np.ndarray]] = None   # H matrices 5 x 5 (dwell marginalised)
+    base_transition: Optional[np.ndarray] = None   # the chain used (beyond the TAF window: unconditioned)
 
     def dwell_posterior(self, step: int, cat: int) -> np.ndarray:
         """P(dwell | category, evidence) at a step, in 15-min steps."""
@@ -303,9 +304,13 @@ class WeatherHMM:
 
     def forecast(self, store, station: str, as_of, horizon_steps: int = 12,
                  history_h: float = 6.0, durations: str = "semi-markov",
-                 temper: Optional[float] = None) -> CategoryForecast:
+                 temper: Optional[float] = None, hazard: Optional[np.ndarray] = None) -> CategoryForecast:
+        """`hazard` (semi-Markov only) replaces the learned age-only hazard table for this forecast,
+        e.g. the covariate hazard of the below-minimums state (hazard.py)."""
         as_of = pd.Timestamp(as_of)
         hmm, K = self.chain(durations)
+        if hazard is not None and durations == "semi-markov":
+            hmm = HMM(expand_transitions(self.T15, hazard), np.full(N * K, 1 / (N * K)))
         w = self.temper_by_model.get(durations, self.temper) if temper is None else temper
         lift = (lambda like: like) if K == 1 else (lambda like: np.repeat(like, K))   # emissions ignore dwell
         # ---- filtering on recent METARs (15-minute grid); also infers how long the
@@ -356,7 +361,7 @@ class WeatherHMM:
         cat_trans = [_marginal_transition(M, joint[k], K) for k, M in enumerate(trans)] if K > 1 else trans
         return CategoryForecast(station, as_of, times, project(f_now, K), beliefs, pred, trans,
                                 taf_cats, vit, sources, durations=durations, n_dwell=K,
-                                joint_beliefs=joint, cat_transitions=cat_trans)
+                                joint_beliefs=joint, cat_transitions=cat_trans, base_transition=hmm.T)
 
     def clearing_curve(self, cat: int, durations: str = "semi-markov", dwell_steps: int = 0,
                        horizon_steps: int = 16, target: int = 3) -> np.ndarray:
