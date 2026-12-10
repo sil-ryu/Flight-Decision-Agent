@@ -95,3 +95,22 @@ def test_semi_markov_forecast_is_consistent(agent):
     # learned hazard of leaving BLM falls with the age of the spell (fog/snow persistence)
     hz = agent.hmm.hazard[4]
     assert hz[0] > hz[-1]
+
+
+def test_oracle_tries_every_alternate_in_range(agent):
+    """The hindsight oracle may divert to any airport in range, not only the nearest usable one.
+    KORH 2026-02-23 15:55: the nearest usable airport (KPVD) is below minimums on arrival
+    (second diversion, ~$96k) while KBDL is open; the oracle must find the cheap plan, or an
+    agent that picks KBDL scores negative regret."""
+    from flight_agent.evaluation.accuracy import Scripted, oracle, oracle_alternates
+    store, cfg = agent.store, C.AgentConfig()
+    sc = Scenario("KORH", "2026-02-23 15:55", 45)
+    best = oracle(store, sc, cfg)
+    nearest = FlightEnvironment(store, Scenario("KORH", "2026-02-23 15:55", 45)).run(
+        Scripted(["DIVERT"], store, cfg))
+    assert nearest.outcome == "DIVERTED2" and best["cost"] < nearest.cost - 50_000
+    for alt in oracle_alternates(store, sc, cfg):
+        for plan in (["DIVERT"], ["HOLD", "DIVERT"]):
+            ep = FlightEnvironment(store, Scenario("KORH", "2026-02-23 15:55", 45)).run(
+                Scripted(plan, store, cfg, alt))
+            assert best["cost"] <= ep.cost + 1e-6

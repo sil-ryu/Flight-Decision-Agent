@@ -2,101 +2,101 @@
   "decision": {
     "oracle_label_counts": {
       "APPROACH": 144,
-      "DIVERT": 35,
-      "HOLD": 21
+      "DIVERT": 38,
+      "HOLD": 18
     },
     "majority_class_accuracy_%": 72.0,
-    "oracle_mean_cost_usd": 7890,
+    "oracle_mean_cost_usd": 7377,
     "agents": [
       {
         "agent": "simple reflex",
         "n": 200,
-        "accuracy_%": 87.5,
-        "mean_regret_usd": 13573,
+        "accuracy_%": 88.5,
+        "mean_regret_usd": 14086,
         "median_regret_usd": 0,
-        "zero_regret_%": 87.5,
+        "zero_regret_%": 75.5,
         "per_class_recall_%": {
           "APPROACH": 100.0,
           "HOLD": 0.0,
-          "DIVERT": 88.6
+          "DIVERT": 86.8
         }
       },
       {
         "agent": "model-based reflex",
         "n": 200,
-        "accuracy_%": 87.5,
-        "mean_regret_usd": 13573,
+        "accuracy_%": 88.5,
+        "mean_regret_usd": 14086,
         "median_regret_usd": 0,
-        "zero_regret_%": 87.5,
+        "zero_regret_%": 75.5,
         "per_class_recall_%": {
           "APPROACH": 100.0,
           "HOLD": 0.0,
-          "DIVERT": 88.6
+          "DIVERT": 86.8
         }
       },
       {
         "agent": "goal-based (TAF)",
         "n": 200,
-        "accuracy_%": 87.0,
-        "mean_regret_usd": 12412,
+        "accuracy_%": 86.0,
+        "mean_regret_usd": 12925,
         "median_regret_usd": 0,
-        "zero_regret_%": 85.0,
+        "zero_regret_%": 80.0,
         "per_class_recall_%": {
           "APPROACH": 100.0,
-          "HOLD": 76.2,
-          "DIVERT": 40.0
+          "HOLD": 77.8,
+          "DIVERT": 36.8
         }
       },
       {
         "agent": "learning (tuned thresholds)",
         "n": 200,
-        "accuracy_%": 89.0,
-        "mean_regret_usd": 12825,
+        "accuracy_%": 90.0,
+        "mean_regret_usd": 13338,
         "median_regret_usd": 0,
-        "zero_regret_%": 87.5,
+        "zero_regret_%": 77.5,
         "per_class_recall_%": {
           "APPROACH": 100.0,
-          "HOLD": 42.9,
-          "DIVERT": 71.4
+          "HOLD": 50.0,
+          "DIVERT": 71.1
         }
       },
       {
         "agent": "utility-based, Markov durations (ablation)",
         "n": 200,
-        "accuracy_%": 88.0,
-        "mean_regret_usd": 1295,
+        "accuracy_%": 88.5,
+        "mean_regret_usd": 1808,
         "median_regret_usd": 0,
-        "zero_regret_%": 86.5,
+        "zero_regret_%": 80.5,
         "per_class_recall_%": {
           "APPROACH": 100.0,
-          "HOLD": 90.5,
-          "DIVERT": 37.1
+          "HOLD": 100.0,
+          "DIVERT": 39.5
         }
       },
       {
         "agent": "utility-based, uncalibrated (ablation)",
         "n": 200,
-        "accuracy_%": 91.0,
-        "mean_regret_usd": 1043,
+        "accuracy_%": 91.5,
+        "mean_regret_usd": 1557,
         "median_regret_usd": 0,
-        "zero_regret_%": 89.5,
+        "zero_regret_%": 80.5,
         "per_class_recall_%": {
           "APPROACH": 100.0,
-          "HOLD": 76.2,
-          "DIVERT": 62.9
+          "HOLD": 83.3,
+          "DIVERT": 63.2
         }
       },
       {
         "agent": "utility-based (full agent)",
         "n": 200,
-        "accuracy_%": 88.0,
-        "mean_regret_usd": 1294,
+        "accuracy_%": 88.5,
+        "mean_regret_usd": 1808,
         "median_regret_usd": 0,
-        "zero_regret_%": 86.5,
+        "zero_regret_%": 80.5,
         "per_class_recall_%": {
           "APPROACH": 100.0,
-          "HOLD": 90.5,
-          "DIVERT": 37.1
+          "HOLD": 100.0,
+          "DIVERT": 39.5
         }
       }
     ]

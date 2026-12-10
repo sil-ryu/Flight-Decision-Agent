@@ -2,101 +2,101 @@
   "decision": {
     "oracle_label_counts": {
       "APPROACH": 84,
-      "DIVERT": 31,
-      "HOLD": 5
+      "DIVERT": 32,
+      "HOLD": 4
     },
     "majority_class_accuracy_%": 70.0,
-    "oracle_mean_cost_usd": 10447,
+    "oracle_mean_cost_usd": 9782,
     "agents": [
       {
         "agent": "simple reflex",
         "n": 120,
-        "accuracy_%": 93.3,
-        "mean_regret_usd": 18288,
+        "accuracy_%": 94.2,
+        "mean_regret_usd": 18953,
         "median_regret_usd": 0,
-        "zero_regret_%": 93.3,
+        "zero_regret_%": 81.7,
         "per_class_recall_%": {
           "APPROACH": 100.0,
           "HOLD": 0.0,
-          "DIVERT": 90.3
+          "DIVERT": 90.6
         }
       },
       {
         "agent": "model-based reflex",
         "n": 120,
-        "accuracy_%": 93.3,
-        "mean_regret_usd": 18288,
+        "accuracy_%": 94.2,
+        "mean_regret_usd": 18953,
         "median_regret_usd": 0,
-        "zero_regret_%": 93.3,
+        "zero_regret_%": 81.7,
         "per_class_recall_%": {
           "APPROACH": 100.0,
           "HOLD": 0.0,
-          "DIVERT": 90.3
+          "DIVERT": 90.6
         }
       },
       {
         "agent": "goal-based (TAF)",
         "n": 120,
-        "accuracy_%": 82.5,
-        "mean_regret_usd": 18486,
+        "accuracy_%": 81.7,
+        "mean_regret_usd": 19151,
         "median_regret_usd": 0,
-        "zero_regret_%": 81.7,
+        "zero_regret_%": 77.5,
         "per_class_recall_%": {
           "APPROACH": 100.0,
-          "HOLD": 60.0,
-          "DIVERT": 38.7
+          "HOLD": 50.0,
+          "DIVERT": 37.5
         }
       },
       {
         "agent": "learning (tuned thresholds)",
         "n": 120,
-        "accuracy_%": 85.0,
-        "mean_regret_usd": 18828,
+        "accuracy_%": 84.2,
+        "mean_regret_usd": 19494,
         "median_regret_usd": 0,
-        "zero_regret_%": 83.3,
+        "zero_regret_%": 76.7,
         "per_class_recall_%": {
           "APPROACH": 100.0,
-          "HOLD": 60.0,
-          "DIVERT": 48.4
+          "HOLD": 50.0,
+          "DIVERT": 46.9
         }
       },
       {
         "agent": "utility-based, Markov durations (ablation)",
         "n": 120,
-        "accuracy_%": 81.7,
-        "mean_regret_usd": 1100,
+        "accuracy_%": 80.8,
+        "mean_regret_usd": 1766,
         "median_regret_usd": 0,
-        "zero_regret_%": 78.3,
+        "zero_regret_%": 75.0,
         "per_class_recall_%": {
           "APPROACH": 100.0,
           "HOLD": 100.0,
-          "DIVERT": 29.0
+          "DIVERT": 28.1
         }
       },
       {
         "agent": "utility-based, uncalibrated (ablation)",
         "n": 120,
-        "accuracy_%": 88.3,
-        "mean_regret_usd": 1079,
+        "accuracy_%": 87.5,
+        "mean_regret_usd": 1745,
         "median_regret_usd": 0,
-        "zero_regret_%": 80.8,
+        "zero_regret_%": 75.8,
         "per_class_recall_%": {
           "APPROACH": 100.0,
-          "HOLD": 60.0,
-          "DIVERT": 61.3
+          "HOLD": 50.0,
+          "DIVERT": 59.4
         }
       },
       {
         "agent": "utility-based (full agent)",
         "n": 120,
-        "accuracy_%": 81.7,
-        "mean_regret_usd": 1070,
+        "accuracy_%": 80.8,
+        "mean_regret_usd": 1736,
         "median_regret_usd": 0,
-        "zero_regret_%": 78.3,
+        "zero_regret_%": 75.0,
         "per_class_recall_%": {
           "APPROACH": 100.0,
           "HOLD": 100.0,
-          "DIVERT": 29.0
+          "DIVERT": 28.1
         }
       }
     ]
@@ -105,23 +105,23 @@
     "1 h": {
       "n": 400,
       "base_rate_landable_%": 77.5,
-      "persistence_category_acc_%": 61.3,
-      "persistence_landable_acc_%": 84.2,
-      "markov_category_acc_%": 59.5,
-      "markov_landable_acc_%": 84.0,
-      "semi-markov_category_acc_%": 59.0,
-      "semi-markov_landable_acc_%": 84.2,
+      "persistence_category_acc_%": 62.0,
+      "persistence_landable_acc_%": 85.0,
+      "markov_category_acc_%": 61.8,
+      "markov_landable_acc_%": 85.5,
+      "semi-markov_category_acc_%": 61.8,
+      "semi-markov_landable_acc_%": 86.2,
       "always_landable_acc_%": 77.5
     },
     "2 h": {
       "n": 398,
       "base_rate_landable_%": 78.9,
-      "persistence_category_acc_%": 49.2,
-      "persistence_landable_acc_%": 78.6,
-      "markov_category_acc_%": 50.0,
+      "persistence_category_acc_%": 51.0,
+      "persistence_landable_acc_%": 81.4,
+      "markov_category_acc_%": 52.5,
       "markov_landable_acc_%": 81.4,
-      "semi-markov_category_acc_%": 49.5,
-      "semi-markov_landable_acc_%": 80.9,
+      "semi-markov_category_acc_%": 51.3,
+      "semi-markov_landable_acc_%": 82.9,
       "always_landable_acc_%": 78.9
     }
   }

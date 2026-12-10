@@ -48,7 +48,7 @@ REPORTS = Path(os.getenv("FLIGHT_REPORTS_DIR", str(ROOT / "reports")))
 # W12 hold calibration: training still fits the map (course_artifacts.json), but the agent applies it only
 # when FLIGHT_HOLD_CALIBRATION=1.  Off by default: over five rolling-origin test winters the calibrated agent
 # was not cheaper (uncalibrated -$157 per flight, CI [-384, 77]) and agreed less often with the hindsight
-# oracle (-3.8 points, McNemar p < 0.001); see reports/rolling_origin/summary.md.
+# oracle (-4.2 points, McNemar p < 0.001); see reports/rolling_origin/summary.md.
 APPLY_HOLD_CALIBRATION = os.getenv("FLIGHT_HOLD_CALIBRATION", "0") == "1"
 
 # The archive holds winters only (Nov-Mar); April-October are gaps with no reports.

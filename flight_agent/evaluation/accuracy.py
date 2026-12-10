@@ -2,7 +2,8 @@
 
 1. Decision accuracy.  For every backtest flight, a hindsight oracle that knows the weather
    that actually happened tries every simple plan (hold k x 15 min then approach, diverting
-   if the approach is missed; or hold k x 15 min then divert) and keeps the cheapest.
+   if the approach is missed; or hold k x 15 min then divert), with every alternate airport
+   in diversion range, and keeps the cheapest.
    The oracle obeys the same regulations as the agents: it may not start an approach the
    rule book bans at that moment (below minimums, freezing precipitation, severe icing).  Its
    first action (APPROACH / HOLD / DIVERT) is the "correct label".  An agent's accuracy is
@@ -18,7 +19,7 @@
 from __future__ import annotations
 
 import json
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 import numpy as np
 import pandas as pd
@@ -41,32 +42,47 @@ def approach_banned(store, station: str, t, cfg: C.AgentConfig) -> bool:
 
 
 class Scripted:
-    def __init__(self, plan: List[str], store=None, cfg=None):
+    def __init__(self, plan: List[str], store=None, cfg=None, alternate: Optional[str] = None):
         self.plan, self.i, self.store, self.cfg, self.illegal = plan, 0, store, cfg, False
+        self.alternate = alternate          # None: the environment's nearest usable airport
 
     def act(self, p, env):
         a = self.plan[min(self.i, len(self.plan) - 1)]
         self.i += 1
         if a == "APPROACH" and self.store is not None and approach_banned(self.store, p.dest, p.time, self.cfg):
             self.illegal = True
-        return a, None
+        return a, (self.alternate if a == "DIVERT" else None)
+
+
+def oracle_alternates(store, sc: Scenario, cfg: C.AgentConfig) -> List[Optional[str]]:
+    """Airports the oracle may divert to: the environment's default (nearest usable), then every
+    airport within diversion range, the same range the utility-based agent searches."""
+    max_range = sc.alternate_fuel_min / 60 * cfg.cruise_speed_kt
+    return [None] + [s for s in C.STATIONS if s != sc.dest and store.distance_nm(sc.dest, s) <= max_range]
 
 
 def oracle(store, sc: Scenario, cfg: C.AgentConfig = None) -> Dict:
-    """Cheapest legal open-loop plan in hindsight."""
+    """Cheapest legal open-loop plan in hindsight: hold k x 15 min, then approach (diverting if it is
+    missed) or divert; a diversion may go to any airport in range, not only the nearest usable one.
+    Before 2026-12-10 it always diverted to the nearest usable airport, so an agent that chose a
+    better alternate could beat it (negative regret)."""
     cfg = cfg or C.AgentConfig()
+    alternates = oracle_alternates(store, sc, cfg)
     best = None
     for k in range(sc.holding_fuel_min // 15 + 1):
         for tail in (["APPROACH", "DIVERT"], ["DIVERT"]):
             plan = ["HOLD"] * k + tail
-            runner = Scripted(plan, store, cfg)
-            ep = FlightEnvironment(store, Scenario(sc.dest, sc.start, sc.holding_fuel_min,
-                                                   sc.alternate_fuel_min)).run(runner)
-            if runner.illegal:
-                continue
-            if best is None or ep.cost < best["cost"]:
-                best = {"cost": ep.cost, "first": plan[0], "plan": "-".join(a[0] for a in plan),
-                        "outcome": ep.outcome}
+            for alt in alternates:
+                runner = Scripted(plan, store, cfg, alt)
+                ep = FlightEnvironment(store, Scenario(sc.dest, sc.start, sc.holding_fuel_min,
+                                                       sc.alternate_fuel_min)).run(runner)
+                if runner.illegal:
+                    break                   # the approach ban does not depend on the alternate
+                if best is None or ep.cost < best["cost"]:
+                    best = {"cost": ep.cost, "first": plan[0], "plan": "-".join(a[0] for a in plan),
+                            "outcome": ep.outcome, "alternate": ep.alternate}
+                if ep.outcome not in ("DIVERTED", "DIVERTED2"):
+                    break                   # landed (or ran out of fuel) before diverting
     return best
 
 

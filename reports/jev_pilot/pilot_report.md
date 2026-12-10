@@ -62,3 +62,10 @@ expensive than the agent. JEV's weather probability adds a little information, b
 
 JEV stays an independent second opinion in the briefing. A dispatcher should know that, in practice, a JEV
 "disagreement" on a banned approach usually just means "divert".
+
+**Note (2026-12-10).** This pilot ran on 2026-12-09 with the single-winter models and the hindsight oracle of
+that time, which diverted only to the nearest usable airport. The oracle now also tries every other alternate in
+range (`flight_agent/evaluation/accuracy.py`). The pilot was not re-run, because a new run would draw from ten
+winters of training data and spend JEV calls on decisions that are not cached. The cost comparison (+$4,058 per
+hard flight for following JEV) does not use the oracle and is unaffected. The mean-regret column would shift by
+the same amount for all three policies, and a few accuracy labels could change.

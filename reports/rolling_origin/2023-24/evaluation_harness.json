@@ -6,17 +6,17 @@
     "DIVERT": 29,
     "HOLD": 14
   },
-  "oracle_mean_cost_usd": 5784,
+  "oracle_mean_cost_usd": 5466,
   "agents": [
     {
       "agent": "simple reflex",
       "n": 200,
       "agreement_%": 92.5,
       "mean_cost_usd": 8068,
-      "mean_regret_usd": 2283,
-      "cvar95_regret_usd": 32731,
+      "mean_regret_usd": 2601,
+      "cvar95_regret_usd": 36162,
       "emergencies": 0,
-      "mean_regret_excl_emergencies_usd": 2283,
+      "mean_regret_excl_emergencies_usd": 2601,
       "misses": [
         {
           "error": "diverted, holding would have landed",
@@ -26,7 +26,7 @@
         {
           "error": "approached, should have diverted",
           "n": 1,
-          "regret_usd": 8250
+          "regret_usd": 68309
         }
       ],
       "role": ""
@@ -36,10 +36,10 @@
       "n": 200,
       "agreement_%": 92.5,
       "mean_cost_usd": 8068,
-      "mean_regret_usd": 2283,
-      "cvar95_regret_usd": 32731,
+      "mean_regret_usd": 2601,
+      "cvar95_regret_usd": 36162,
       "emergencies": 0,
-      "mean_regret_excl_emergencies_usd": 2283,
+      "mean_regret_excl_emergencies_usd": 2601,
       "misses": [
         {
           "error": "diverted, holding would have landed",
@@ -49,7 +49,7 @@
         {
           "error": "approached, should have diverted",
           "n": 1,
-          "regret_usd": 8250
+          "regret_usd": 68309
         }
       ],
       "role": ""
@@ -59,10 +59,10 @@
       "n": 200,
       "agreement_%": 90.0,
       "mean_cost_usd": 7165,
-      "mean_regret_usd": 1381,
-      "cvar95_regret_usd": 20838,
+      "mean_regret_usd": 1699,
+      "cvar95_regret_usd": 26530,
       "emergencies": 0,
-      "mean_regret_excl_emergencies_usd": 1381,
+      "mean_regret_excl_emergencies_usd": 1699,
       "misses": [
         {
           "error": "diverted, holding would have landed",
@@ -72,12 +72,12 @@
         {
           "error": "held, should have diverted at once",
           "n": 14,
-          "regret_usd": 111696
+          "regret_usd": 114699
         },
         {
           "error": "approached, should have diverted",
           "n": 1,
-          "regret_usd": 8250
+          "regret_usd": 68309
         }
       ],
       "role": ""
@@ -87,10 +87,10 @@
       "n": 200,
       "agreement_%": 91.5,
       "mean_cost_usd": 7344,
-      "mean_regret_usd": 1560,
-      "cvar95_regret_usd": 24292,
+      "mean_regret_usd": 1878,
+      "cvar95_regret_usd": 29731,
       "emergencies": 0,
-      "mean_regret_excl_emergencies_usd": 1560,
+      "mean_regret_excl_emergencies_usd": 1878,
       "misses": [
         {
           "error": "diverted, holding would have landed",
@@ -100,12 +100,12 @@
         {
           "error": "held, should have diverted at once",
           "n": 10,
-          "regret_usd": 80476
+          "regret_usd": 83080
         },
         {
           "error": "approached, should have diverted",
           "n": 1,
-          "regret_usd": 8250
+          "regret_usd": 68309
         }
       ],
       "role": "non-clairvoyant benchmark"
@@ -115,15 +115,15 @@
       "n": 200,
       "agreement_%": 87.0,
       "mean_cost_usd": 6684,
-      "mean_regret_usd": 900,
-      "cvar95_regret_usd": 16364,
+      "mean_regret_usd": 1218,
+      "cvar95_regret_usd": 16596,
       "emergencies": 0,
-      "mean_regret_excl_emergencies_usd": 900,
+      "mean_regret_excl_emergencies_usd": 1218,
       "misses": [
         {
           "error": "held, should have diverted at once",
           "n": 24,
-          "regret_usd": 79224
+          "regret_usd": 142517
         },
         {
           "error": "diverted, holding would have landed",
@@ -138,10 +138,10 @@
       "n": 200,
       "agreement_%": 91.5,
       "mean_cost_usd": 6930,
-      "mean_regret_usd": 1146,
-      "cvar95_regret_usd": 23638,
+      "mean_regret_usd": 1464,
+      "cvar95_regret_usd": 23838,
       "emergencies": 0,
-      "mean_regret_excl_emergencies_usd": 1146,
+      "mean_regret_excl_emergencies_usd": 1464,
       "misses": [
         {
           "error": "diverted, holding would have landed",
@@ -151,7 +151,7 @@
         {
           "error": "held, should have diverted at once",
           "n": 10,
-          "regret_usd": 61856
+          "regret_usd": 64223
         }
       ],
       "role": ""
@@ -161,15 +161,15 @@
       "n": 200,
       "agreement_%": 87.0,
       "mean_cost_usd": 6684,
-      "mean_regret_usd": 900,
-      "cvar95_regret_usd": 16364,
+      "mean_regret_usd": 1218,
+      "cvar95_regret_usd": 16596,
       "emergencies": 0,
-      "mean_regret_excl_emergencies_usd": 900,
+      "mean_regret_excl_emergencies_usd": 1218,
       "misses": [
         {
           "error": "held, should have diverted at once",
           "n": 24,
-          "regret_usd": 79224
+          "regret_usd": 142517
         },
         {
           "error": "diverted, holding would have landed",

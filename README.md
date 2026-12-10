@@ -1,58 +1,127 @@
 # Flight Decision Agent — wait or reroute when the weather is uncertain
 
-An AI agent that sits at the approach fix of a US-Northeast airport in winter and decides,
-every 15 minutes, whether to **PROCEED** (fly the approach), **WAIT** (hold) or **REROUTE**
-(divert to an alternate). It uses real METAR, TAF, PIREP and OurAirports data for 12 airports
-(eleven winters, Nov–Mar 2015-16 to 2025-26), and applies every topic of the AI Principles course (weeks 1–12) inside
-the decision, not as separate demos.
+An AI agent for one of the hardest calls in winter flying. The aircraft is at the approach fix of a
+US-Northeast airport, the weather is at or below landing minimums, and every 15 minutes the agent decides:
+
+- **PROCEED**: fly the approach now;
+- **WAIT**: hold and hope the weather lifts;
+- **REROUTE**: divert to an alternate airport.
+
+The agent uses real weather reports, not simulated ones: METAR observations, TAF forecasts, pilot reports
+(PIREPs) and OurAirports runway data. They cover 12 airports over eleven winters (Nov–Mar, 2015-16 to 2025-26).
+It was built for the AI Principles course and uses every course topic (weeks 1–12) *inside* the decision, not
+as separate demos.
+
+## Results at a glance
+
+Agents are replayed against the weather that actually happened. Each flight's cost uses the cost model in
+`flight_agent/config.py` (minutes airborne, delay, diversion, missed approaches, second diversion, and a $2M
+placeholder for a fuel emergency). **Regret** is the extra cost compared with a hindsight oracle that knew the
+future weather.
+
+**Held-out test months, Feb–Mar 2026**: 120 flights on 24 storm days, models trained on Nov 2015 – Jan 2026:
+
+| agent | agreement with oracle % | mean cost $ | mean regret $ | CVaR95 regret $ | fuel emergencies |
+|---|---|---|---|---|---|
+| simple reflex (model-based reflex identical) | 93.3 | 11,467 | 2,670 | 39,878 | 0 |
+| goal-based (TAF) | 83.3 | 11,836 | 3,039 | 37,246 | 0 |
+| learning (tuned thresholds) | 85.0 | 11,899 | 3,103 | 38,085 | 0 |
+| utility-based, Markov durations (ablation) | 87.5 | 10,635 | 1,839 | 21,657 | 0 |
+| utility-based, calibrated (ablation) | 85.0 | 10,521 | 1,724 | 17,659 | 0 |
+| **utility-based (full agent)** | 88.3 | **10,578** | **1,781** | **21,657** | 0 |
+
+The utility-based agent has lower cost and tail regret than every baseline, but no flight in this sample ends
+in a fuel emergency, so its lead over the baselines is small ($889–1,322 per flight; the 95% CI excludes zero
+only against the learning agent). The reflex agents agree with the oracle most often
+because they never hold, but their misses are expensive. The rolling-origin evaluation below is the stronger test.
+
+**Rolling-origin evaluation**: train on every earlier winter, test on the next one. Five test winters, 1,000
+flights on 233 storm days:
+
+| test winter | utility-based regret $ | best baseline regret $ |
+|---|---|---|
+| 2020-21 | 2,203 | 11,222 |
+| 2021-22 | 1,557 | 12,925 |
+| 2022-23 | 1,146 | 21,778 |
+| 2023-24 | 1,464 | 1,699 |
+| 2024-25 | 1,823 | 12,555 |
+| pooled | 1,639 | 12,066 |
+
+"Utility-based" here is today's default agent (hold calibration off). The folds were trained with calibration
+on, and the uncalibrated agent was scored as an ablation on the same flights.
+
+The utility-based agent is cheaper than every baseline in every test winter. Pooled, it saves about $10k per
+flight, and the 95% confidence intervals exclude zero. The baselines ran into fuel emergencies on 5 of 1,000
+flights; the utility-based agent on none. Leaving emergencies out, its regret is still lower pooled ($1,639 vs
+$2,030–2,767) and in four of five winters; in 2020-21 the best baseline did better ($1,188 vs $2,203).
+
+What did **not** help, measured the same way:
+- Recalibrating the hold probability (Week 12 Platt scaling).
+- Semi-Markov weather durations instead of a plain Markov chain.
+- Training on more winters, for the weather forecast.
+
+Details are in [Evaluation](#evaluation).
 
 ## Quick start
 
+Requires Python 3.12.
+
 ```bash
-python -m venv .venv && .venv\Scripts\activate          # or: uv venv
+python -m venv .venv && .venv\Scripts\activate           # Windows; on Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-copy .env.example .env                                   # then paste your JEV key (see below)
+copy .env.example .env                                    # optional: paste a JEV key (see "JEV second opinion")
 
-python -m flight_agent build                             # one-time: cache data, fit HMM + BN (~5 min)
-python -m flight_agent train                             # course-wide training pipeline, W1-W12 (~10 min)
-streamlit run training_dashboard.py                      # watch training live (or start a run from it)
+python -m flight_agent.data.fetch_iem --winters 2015-2024 # optional: download the ten earlier winters (~320 MB)
+python -m flight_agent build                              # cache the data, fit the weather HMM and Bayes net
+python -m flight_agent train                              # course-wide training pipeline, W1-W12
 python -m flight_agent decide --dest KBOS --time "2026-02-07 17:30" --fuel 60 --full --brief
-python -m flight_agent backtest --n-test 120 --n-train 80
-streamlit run app.py                                     # interactive dashboard
-python -m flight_agent evaluate                          # paired statistics on the backtest episodes
-python -m pytest                                         # 113 tests (no network)
-python -m flight_agent course-map
+streamlit run app.py                                      # interactive dashboard (localhost only)
 ```
 
-## JEV (TypeSafe decision model)
+The repository holds the 2025-26 winter only. Without the download step the agent trains on Nov 2025 – Jan 2026
+and still runs; the published results use all eleven winters.
 
-Only the key is needed. Put it in `.env`:
+| command | what it does |
+|---|---|
+| `python -m flight_agent build` | Load the raw files, apply the METAR corrections, cache the store, fit the HMM and Bayes net |
+| `python -m flight_agent train` | Training pipeline over every course week, with a live progress log (`--rebuild-data`, `--workers`, `--no-tune`, `--no-calibrate`) |
+| `python -m flight_agent decide …` | One decision with its full reasoning (`--full` adds the teaching cross-checks, `--brief` the cited briefing) |
+| `python -m flight_agent backtest --n-test 120 --n-train 80` | Replay all agents on the test months |
+| `python -m flight_agent.evaluation.accuracy` | Score first actions against the hindsight oracle |
+| `python -m flight_agent evaluate` | Paired statistics on the backtest episodes |
+| `python -m flight_agent.evaluation.rolling env <k>` / `summarize` | Rolling-origin folds and their pooled summary |
+| `python -m flight_agent.evaluation.learning_curve` | Forecast quality against the number of training winters |
+| `python -m flight_agent.data.qc` | Data-quality tables per station and winter |
+| `python -m flight_agent llm-check` | Test the JEV connection |
+| `python -m flight_agent course-map` | Where each course topic lives in the code |
+| `streamlit run training_dashboard.py` | Watch a training run live, or start one |
+| `python -m pytest` | 115 tests, no network needed |
+
+## Repository layout
 
 ```
-JEV_API_KEY=...
+flight_agent/
+  agent.py              the decision pipeline (FlightDecisionAgent.decide)
+  config.py             stations, cost model, train/test split, switches (environment variables)
+  data/                 raw-file loaders, METAR corrections, IEM downloader, data-quality tables
+  w01_agents/ … w12_decisions/   one package per course week (see "Course coverage")
+  planning/             the flight decision model solved by expectimax
+  llm/                  JEV client and second-opinion advisor
+  training/             course-wide training pipeline and its stages
+  evaluation/           replay backtest, hindsight oracle, paired harness, rolling origin, learning curve
+app.py                  decision dashboard (Streamlit)
+training_dashboard.py   live training dashboard (Streamlit)
+tests/                  unit and integration tests, including the lecture examples
+hpc/                    Slurm scripts used for training and evaluation on a cluster
+dataset/
+  data/raw/             IEM and OurAirports files exactly as downloaded (README.md lists the queries)
+  data/interim/         notebook outputs: fixed and cleaned tables with change logs
+  data/processed/       ML-ready tables (tracked); agent caches and models (not tracked)
+  notebooks/            data story, errors, missing values and final table for each data source
+  reports/data_processing_log.md   every cleaning decision, with evidence
+reports/                backtest, accuracy, harness, rolling-origin, learning-curve and QC reports
+research_notes/         literature notes behind reports/Pattern learning for flight diversion decisions.md
 ```
-
-The base URL (`https://api.typesafe.ai`) and the model (`jev-latest`) are defaults. `JEV_BASE_URL`, `JEV_MODEL`
-and `JEV_TIMEOUT` are optional overrides, and the vendor's `TYPESAFE_API_KEY` name also works.
-`python -m flight_agent llm-check` lists the models and asks one test question.
-
-JEV is a *decision model*, not a text generator. The client (`flight_agent/llm/jev_client.py`) calls
-`POST /v1/systemone` with a `state` and typed questions (`noul` yes/no, `choice`, `score`), and gets back
-probabilities. `flight_agent/llm/jev_advisor.py` uses it as an **independent second opinion** (Week 9 RAG).
-JEV receives the evidence records retrieved from the knowledge graph (METAR, TAF, PIREP, runway facts) and
-the flight's situation. The agent's own computations are left out, so JEV's answer is not an echo of the
-agent. It is asked three questions:
-
-| Question | Type | Answer |
-|---|---|---|
-| What should the flight do: PROCEED, WAIT or REROUTE? | choice | probability of each option |
-| Will the destination be landable before the holding fuel runs out? | noul | P(yes) |
-| How risky is an approach right now (low .. very high)? | score | level + probabilities |
-
-The opinion is added to the briefing as one more cited record (`[S#]`). Disagreement with the agent is
-flagged ("strongly" if JEV gives the agent's action under 20%). **JEV never makes the decision.** The rule book
-stays a hard constraint (an approach ban overrides a PROCEED from JEV), and the expected-utility analysis
-has the final say. Without a key, or if the API fails, the cited briefing is produced without the opinion.
 
 ## How one decision is made
 
@@ -70,207 +139,227 @@ percepts (METAR, TAF, PIREP, fuel)
   -> W10 Bayesian network: P(missed approach | category, precipitation, crosswind, icing, runway, wind shear),
          CPTs learned from data + noisy-OR, variable elimination
   -> W4/W12 expectimax over HOLD/APPROACH/DIVERT vs nature with risk-averse exponential utility
-  -> W12 P(land | hold) calibration: Platt map learned on training replays; off by default
-         (FLIGHT_HOLD_CALIBRATION=1 applies it when the approach is banned)
+  -> W12 P(land | hold) calibration: learned on training replays; off by default (FLIGHT_HOLD_CALIBRATION=1)
   -> W3/W4 cross-checks: minimax + alpha-beta (nature as adversary), MCTS, AND-OR guaranteed-safe plan
   -> W12 dominance, risk premium, one-shot decision network, VPI of waiting, sensitivity analysis
   -> W9  cited briefing (every sentence cites a record) + JEV second opinion
 ```
 
+The rule book is a hard constraint. An approach that the rules ban is never chosen, whatever the expected
+utility or the JEV opinion says.
+
 ## Course coverage
 
 | Week | Topic | Where | How it is used in the decision |
 |---|---|---|---|
-| 1 | Intelligent agents | `w01_agents/` | PEAS + environment properties; simple-reflex, model-based, goal-based, utility-based and learning agents all run in a **replay environment** of the real winter, scored by one performance measure |
-| 2 | Search | `w02_search/` | BFS, DFS, IDS, UCS, greedy, A* (admissibility/consistency checks) find the diversion route; algorithm comparison table |
-| 3 | Beyond classical search | `w03_beyond/` | Hill climbing (+restarts), simulated annealing, local beam and a genetic algorithm tune the learning agent; AND-OR search builds the contingency plan; belief states model holding without reports; LRTA* for online re-routing; MCTS (UCT) |
+| 1 | Intelligent agents | `w01_agents/` | PEAS and environment properties. Simple-reflex, model-based, goal-based, utility-based and learning agents all run in a **replay environment** of the real winters, scored by one performance measure |
+| 2 | Search | `w02_search/` | BFS, DFS, IDS, UCS, greedy and A* (admissibility and consistency checked) find the diversion route; algorithm comparison table |
+| 3 | Beyond classical search | `w03_beyond/` | Hill climbing (with restarts), simulated annealing, local beam and a genetic algorithm tune the learning agent. AND-OR search builds the contingency plan; belief states model holding without reports; LRTA* for online re-routing; MCTS (UCT) |
 | 4 | Adversarial search | `w04_games/`, `planning/` | Expectiminimax with nature as the chance player (the main solver); minimax + alpha-beta with cutoff and evaluation function, nature as adversary (robust check); iterative deepening |
-| 6 | Propositional logic | `w06_logic/` | Flight-rule KB; forward/backward chaining, CNF, resolution refutation and truth-table entailment (three ways, same answer) |
-| 7 | First-order logic | `w07_fol/` | Unification, FOL forward/backward chaining, resolution; built-in predicates; proof tree for the chosen alternate |
-| 9 | Knowledge graphs + RAG | `w09_knowledge/`, `llm/` | Knowledge graph, ontology, provenance, default and nonmonotonic reasoning, local and global GraphRAG, cited briefing + JEV second opinion |
-| 10 | Bayesian networks | `w10_bayes/` | Approach-risk network; enumeration = variable elimination; rejection sampling, likelihood weighting, Gibbs; noisy-OR; Laplace-smoothed learning; fuzzy sets and Dempster-Shafer |
-| 11 | Temporal models | `w11_temporal/` | HMM filtering, prediction, smoothing, Viterbi; semi-Markov durations by state augmentation (category, dwell) with hazards learned from run lengths; conditioned transitions for the planner; Kalman trend with sensor-fault gate; particle filter |
-| 12 | Simple decisions | `w12_decisions/` | Expected utility / MEU; exponential utility, certainty equivalent, risk premium; multi-attribute utility and dominance; decision network; VPI; myopic information gathering; sensitivity; optimizer's curse |
+| 6 | Propositional logic | `w06_logic/` | Flight-rule KB; forward and backward chaining, CNF, resolution refutation and truth-table entailment (three ways, same answer) |
+| 7 | First-order logic | `w07_fol/` | Unification, FOL forward and backward chaining, resolution; built-in predicates; proof tree for the chosen alternate |
+| 9 | Knowledge graphs + RAG | `w09_knowledge/`, `llm/` | Knowledge graph, ontology, provenance, default and nonmonotonic reasoning, local and global GraphRAG, cited briefing and JEV second opinion |
+| 10 | Bayesian networks | `w10_bayes/` | Approach-risk network; enumeration and variable elimination; rejection sampling, likelihood weighting, Gibbs; noisy-OR; Laplace-smoothed learning; fuzzy sets and Dempster-Shafer |
+| 11 | Temporal models | `w11_temporal/` | HMM filtering, prediction, smoothing and Viterbi; semi-Markov durations by state augmentation (category, dwell) with hazards learned from run lengths; freezing-precipitation survival model; Kalman trend with sensor-fault gate; particle filter |
+| 12 | Simple decisions | `w12_decisions/` | Expected utility and MEU; exponential utility, certainty equivalent, risk premium; multi-attribute utility and dominance; decision network; VPI; myopic information gathering; sensitivity; optimizer's curse; probability calibration |
 
-The tests reproduce the lecture numbers. Examples: minimax tree value 3 with two leaves pruned,
-burglary 0.284, sprinkler 0.3, umbrella 0.818 / 0.883, fair EU 60 vs 65 and threshold 0.35,
-VPI 21 and 12.5, certainty equivalent 49 and risk premium 9, optimizer's curse 75, site survey 60.
+The tests reproduce the lecture numbers. Examples: minimax tree value 3 with two leaves pruned, burglary 0.284,
+sprinkler 0.3, umbrella 0.818 / 0.883, fair EU 60 vs 65 and threshold 0.35, VPI 21 and 12.5, certainty
+equivalent 49 and risk premium 9, optimizer's curse 75, site survey 60.
 
-## Data and honesty rules
+## Data
 
-* The agent reads only `dataset/data/raw`, exactly as downloaded (METAR, TAF, PIREP, OurAirports), and never
-  modifies it. The 25 METAR corrections found by the fix-errors notebook (typos such as 62 1/2SM -> 2 1/2SM and
-  101 kt -> 10 kt, a stray report) are applied in code (`flight_agent/data/metar_fixes.py`), together with
-  range checks that screen any raw file added later. Each change is logged to
-  `dataset/data/processed/metar_corrections_applied.csv`. Derived caches go to `dataset/data/processed`
-  (see `dataset/reports/data_processing_log.md`, section 3).
-* `python -m flight_agent.data.fetch_iem --winters 2015-2024` downloads the earlier winters with the same IEM
-  queries as `raw/README.md` (only the dates change) and logs each file in `raw/downloads_manifest.csv`.
-  These winters (about 320 MB) are gitignored; only 2025-26 is in the repository.
-  Then run `python -m flight_agent train --rebuild-data`. `python -m flight_agent.data.qc` writes per-winter
-  quality tables (`reports/data_qc_by_winter.md`).
-* Every query is **as of** a time: latest METAR / TAF / PIREP issued at or before it. There is no look-ahead.
-* The default models are learned on every winter before Feb 2026 (Nov 2015 – Jan 2026). The backtest scores
-  agents on Feb–Mar 2026, and outcomes come from the weather that was actually observed afterwards. The split is
-  set by `FLIGHT_TRAIN_END` / `FLIGHT_TEST_END` (see the rolling-origin section).
-* Cost figures (`config.CostModel`) and noisy-OR inhibitions are stated assumptions. Sensitivity
-  analysis shows where each decision flips.
+**Sources.**
+- METAR, TAF and PIREP archives of the Iowa Environmental Mesonet (IEM).
+- OurAirports runway data.
+- Exact queries and download times: `dataset/data/raw/README.md`. Each earlier-winter file is logged in
+  `dataset/data/raw/downloads_manifest.csv`.
 
-## Training pipeline (whole course) and the training dashboard
+Eleven winters give 579,077 METARs, 161,989 TAF products and 217,504 PIREPs for KACK, KALB, KBDL, KBOS, KEWR,
+KHPN, KISP, KJFK, KLGA, KMHT, KORH and KPVD.
 
-`python -m flight_agent train` runs one pipeline that covers every week of the course. It uses the
-training months only (before `TRAIN_END`). The only stage that touches Feb–Mar is the last check, and it
-never feeds a parameter. Each stage is labelled by what it does:
+**Cleaning.**
+- The agent reads only `dataset/data/raw`, exactly as downloaded, and never modifies it.
+- The 26 METAR corrections found in the data notebooks are applied in code (`flight_agent/data/metar_fixes.py`).
+  They include typos such as 62 1/2SM -> 2 1/2SM and 101 kt -> 10 kt, and two stray reports.
+- Range checks screen every winter: an impossible value becomes missing, never a guess.
+- On 2025-26 the result is identical, column by column, to the notebooks' `dataset/data/interim/metar_fixed.parquet`.
+- Every change is logged to `dataset/data/processed/metar_corrections_applied.csv`. Every decision and its
+  evidence is in `dataset/reports/data_processing_log.md`.
 
-- **Learn:** fit parameters to data.
-- **Build:** compile a knowledge structure.
-- **Verify:** check a property on every case.
-- **Evaluate:** score against data.
+**Quality by winter** (`reports/data_qc_by_winter.md`).
+- Coverage is 99.5–100% of hours in every station-winter.
+- Ten station-winters are flagged for a look, not excluded:
+  - eight category shifts that are consistent with year-to-year weather;
+  - KACK 2019-21, where 6–7% of reports lack visibility.
+- PIREP volume roughly triples from 2015-16 to 2025-26. That reflects reporting, not weather.
+
+**ML-ready tables.** The dataset notebooks (`dataset/notebooks/<source>_01_story` … `_04_final`) also build
+cleaned 2025-26 tables in `dataset/data/processed/`. The main one is `ml_dataset.parquet`: 217,440 rows that
+predict the flight category 1–5 h ahead, described in `ml_dataset_README.md`.
+
+**Honesty rules.**
+- Every query is *as of* a time: the latest METAR, TAF or PIREP issued at or before it. There is no look-ahead.
+- Models learn only from data before `FLIGHT_TRAIN_END` (default 2026-02-01). The test months never feed a
+  parameter.
+- Every look at test data is logged in `reports/test_set_looks.jsonl`.
+- Costs and noisy-OR inhibitions are stated assumptions; sensitivity analysis shows where each decision flips.
+
+## Training pipeline and dashboard
+
+`python -m flight_agent train` runs one pipeline that covers every course week on the training months. Each
+stage either **learns** parameters, **builds** a knowledge structure, **verifies** a property on every case or
+**evaluates** against data:
 
 | Week | Stage | Kind | What happens |
 |---|---|---|---|
-| W2 | Airway graph and routes | build + verify | A* routes for all 132 airport pairs. BFS, DFS, IDS, UCS, greedy and A* are compared on nodes expanded and optimality. The heuristic is checked admissible and consistent for every origin and goal. Records how often PIREP hazards penalise each airway leg |
-| W6 | Rule book | verify | Rules evaluated for all 256 combinations of percepts. Forward chaining, resolution and truth tables must agree on every one. Safety theorems are proved from the rules alone, plus one deliberate non-theorem that must fail |
-| W9 | GraphRAG index | build | Knowledge-graph snapshots every 18 h. Counts ontology classes, amended-TAF retractions and airport communities, and writes community reports |
-| W7 | FOL alternates | build + verify | `SuitableAlternate(x)` asked for every airport at every snapshot. Forward chaining must equal backward chaining. Records how often each airport qualifies and why rejected ones fail |
+| W2 | Airway graph and routes | build + verify | A* routes for all 132 airport pairs; search algorithms compared; heuristic checked admissible and consistent for every origin and goal |
+| W6 | Rule book | verify | Rules evaluated for all 256 percept combinations; forward chaining, resolution and truth tables must agree; safety theorems proved, plus one deliberate non-theorem that must fail |
+| W9 | GraphRAG index | build | Knowledge-graph snapshots every 18 h; ontology classes, amended-TAF retractions, airport communities and community reports |
+| W7 | FOL alternates | build + verify | `SuitableAlternate(x)` for every airport at every snapshot; forward chaining must equal backward chaining |
 | W11 | HMM | learn | Transition model, TAF sensor model, semi-Markov hazards, TAF weight |
-| W10 | Bayes net | learn + evaluate | Probability tables from about 27k hourly rows. Scored on unseen months against a network with no edges. Sampling algorithms checked against exact inference |
-| W11 | Freezing persistence | learn | Survival table P(still freezing | spell age, minutes ahead) from training-month freezing-precipitation spells |
-| W11 | Filters | learn | Kalman noise fitted by one-step prediction error and compared with persistence; adopted only if it beats persistence. Particle-filter error against the number of particles |
-| W12 | Hold calibration | learn | Replays about 1,100 training scenarios in parallel (`--workers`), records the planner's P(land if hold) against what happened, and picks none / Platt / beta by storm-day grouped 5-fold CV. Adopted only if CV log-loss is at least 2% better (`--no-calibrate`, `--calibration-n`). The agent applies it only with `FLIGHT_HOLD_CALIBRATION=1` |
+| W10 | Bayes net | learn + evaluate | Probability tables from hourly rows, scored on unseen months against a network with no edges; sampling checked against exact inference |
+| W11 | Freezing persistence | learn | Survival table P(still freezing \| spell age, minutes ahead) |
+| W11 | Filters | learn | Kalman noise fitted by one-step prediction error (adopted only if it beats persistence); particle-filter error against particle count |
+| W12 | Hold calibration | learn | Replays training scenarios in parallel, records the planner's P(land if hold) against what happened, picks none / Platt / beta by storm-day grouped CV |
 | W3 | Local search | learn | The learning agent's three thresholds, by five local-search algorithms |
-| W1 | Agent tournament | evaluate | Five agent programs scored by the same performance measure on held-out training scenarios |
-| W12 | Decision analysis | evaluate | How often risk aversion changes the choice. Dominated actions. Value of knowing the weather 30 min ahead against the cost of waiting for it. The optimizer's curse of the tuning stage, with its Bayesian shrinkage correction |
-| W4 | Evaluation function | learn | A linear evaluation function for depth-limited game search, fitted to exact expectimax values. Compared with the hand-written one on unseen situations |
-| W11 | Validation | evaluate | Forecast log-loss on the test months (held out) |
+| W1 | Agent tournament | evaluate | Five agent programs on held-out training scenarios |
+| W12 | Decision analysis | evaluate | Where risk aversion changes the choice, dominated actions, value of waiting for information, the optimizer's curse with Bayesian shrinkage |
+| W4 | Evaluation function | learn | Linear evaluation function for depth-limited search, fitted to exact expectimax values |
+| W11 | Validation | evaluate | Forecast log-loss on the held-out months |
 
-Models and `course_artifacts.json` are written to `dataset/data/processed/` only after every stage succeeds.
-At decision time the agent can reuse two results: the learned evaluation function, in the alpha-beta
-cross-check, and the learned Kalman noise. Each is adopted only if it beats what it would replace. In the
-current run neither does:
-- The best Kalman setting only matches persistence ("next visibility = last report").
-- The learned evaluation function fits values much better (R² 0.66 vs −0.28), but picks the optimal action
-  slightly less often in shallow search. At depth 2 it chooses the optimal action 67% of the time vs 75% for
-  the hand-written one; at depth 4, 94% vs 97%.
+Models and `course_artifacts.json` are written only after every stage succeeds. A learned component replaces
+a hand-written one only if it beats it. In the current run, neither the Kalman noise nor the learned
+evaluation function does.
 
-`streamlit run training_dashboard.py` shows a run live, refreshing every 2 s:
-- **Overview:** status, progress and time left for every stage, grouped by week, with each finished stage's
-  result and the log.
-- **One view per week:** that week's charts and tables.
+`streamlit run training_dashboard.py` shows a run live: progress and time left per stage, and one view per
+week with its charts and tables. Earlier runs (`reports/training/`) can be reopened from the sidebar.
 
-You can reopen earlier runs from the sidebar, or start a new one there. Options: `--no-tune`, `--rebuild-data`,
-`--n-train`, `--n-heldout`, `--n-decisions`, `--n-validation`.
+## Evaluation
 
-## Weather durations (semi-Markov)
+**Replay backtest** (`evaluation/backtest.py`).
+- A test flight starts at an airport whose latest report is LIFR or below minimums, with a random amount of
+  holding fuel.
+- Each agent flies it against the weather that actually followed.
+- The agents compared: simple reflex, model-based reflex, goal-based (TAF), learning (thresholds tuned by local
+  search), the full utility-based agent, and ablations of it.
 
-A first-order Markov chain gives every weather state the same chance of ending every 15 minutes. The
-data say otherwise: a below-minimums spell under 1 h old ends in the next 15 min with probability 0.18,
-one older than 4 h with probability 0.06. The default model therefore tracks (category, dwell). The hazard
-P(leave | dwell) is learned per dwell bucket from observed runs, and the planner's state carries the dwell,
-so a 4-hour fog is not expected to lift as fast as one that formed 15 minutes ago. To compare,
-`FlightDecisionAgent(durations="markov")` (or the dashboard's sidebar switch) gives the old first-order model.
+**Hindsight oracle** (`evaluation/accuracy.py`). It tries every legal plan (hold k × 15 min, then approach or
+divert to any alternate in range) against the observed weather and keeps the cheapest. Its first action is the
+label; regret is the cost above it. Because every agent is compared with the same oracle on the same flights,
+differences in regret between agents equal differences in cost.
 
-Result: it is **not cheaper**. On the Feb–Mar 2026 test flights both agents make the same first decision on 118
-of 120 ($11,526 vs $11,522 per flight; paired difference -$4, CI [-$81, $59]). Over the five rolling-origin test
-winters they differ on 6 of 1,000 flights ($37, CI [-$100, $219]).
-The TAF evidence already carries most of the persistence, so adding the duration model mainly double-counts
-it for old spells. See
-`reports/backtest_report.md` for the per-age calibration table and the episode-level comparison.
+**Harness** (`evaluation/harness.py`). Paired comparisons on the same flights:
+- mean cost and regret;
+- CVaR95 regret (the mean of the worst 5%);
+- a block bootstrap that resamples whole storm days;
+- an exact McNemar test for agreement.
 
-## Hold calibration and the evaluation harness (Week 12)
+**Rolling origin** (`evaluation/rolling.py`).
+- Expanding window: train on every winter before a test winter, test on that winter (2020-21 to 2024-25,
+  200 flights each).
+- Each fold writes to its own `dataset/data/processed/rolling_origin/<fold>/` and `reports/rolling_origin/<fold>/`.
+- The pooled harness is in `reports/rolling_origin/summary.md`.
 
-Trained on one winter, the planner's own P(land if hold) was overconfident when the approach is banned: it
-said 0-2% where 4-6% of holds actually landed, and 55% where 38% did. Its log-loss (0.477) was worse than always
-forecasting the base rate (0.468). `w12_decisions/calibration.py` chooses none / Platt / beta by storm-day
-grouped CV on approach-banned training decisions. When switched on (`FLIGHT_HOLD_CALIBRATION=1`), the agent
-re-scores HOLD with the calibrated probability. It is **off by default**, because it did not pay off over the
-rolling-origin test winters (next section). Training still fits the map and the backtest reports the calibrated
-agent as an ablation.
-Trained on ten winters, the raw probability is already much better than the base rate on 713 such decisions
-(CV log-loss 0.389 vs 0.462). Platt still wins, narrowly (0.378), with a milder map.
+### Findings
 
-`python -m flight_agent evaluate` (`evaluation/harness.py`) compares every agent with the full agent on the same
-flights: mean cost, regret against the hindsight oracle, CVaR95 regret, a block bootstrap over storm days and
-an exact McNemar test. Every look at the test months is logged in `reports/test_set_looks.jsonl`.
+- **The utility-based agent wins where it matters.** Most of the baselines' cost comes from rare, extreme
+  episodes. All five fuel emergencies in the rolling winters look the same: 20 min of holding fuel, a destination
+  below minimums, every baseline flies two missed approaches and runs out of fuel, while the utility-based agent
+  diverts at once (for example KORH 2022-11-16 and 2025-03-29, KALB 2021-01-16). Leaving emergencies out, the
+  utility-based agent is still ahead pooled ($400–1,100 per flight) and in four of five test winters, a far
+  smaller gap than with them. The Feb–Mar 2026 sample has no such flight, and there the gap is small.
+- **Hold calibration is off by default.**
+  - Trained on one winter, the planner's P(land if hold) was worse than a constant base rate (log-loss 0.477 vs
+    0.468), and Platt scaling fixed it.
+  - Trained on ten winters, the raw probability is already good (0.389 vs 0.462).
+  - Over the five rolling test winters, the calibrated agent was not cheaper. The uncalibrated agent was $157
+    per flight cheaper, 95% CI [−$384, +$77], and agreed with the oracle 4.2 points more often (McNemar
+    p < 0.001).
+  - The map is still learned and reported as an ablation; `FLIGHT_HOLD_CALIBRATION=1` switches it on.
+- **Semi-Markov durations change almost nothing.** A fog that has lasted 4 h really is less likely to lift (its
+  15-min ending probability is 0.06, against 0.18 for a new one). But the TAF already carries that persistence,
+  so the two duration models differ on 6 of 1,000 rolling-origin decisions ($37, CI [−$100, $219]).
+- **More winters barely improve the forecast** (`reports/learning_curve.md`). Log-loss on Feb–Mar 2026 goes
+  from 1.173 with one training winter to 1.170 with eleven. The limit seems to be the five-state weather model,
+  not the amount of data.
+- **Where the remaining regret is.** Most misses are "held, should have diverted at once": holds that were
+  rational bets (one 15-min hold costs about $2.6k, a diversion at least $35k) but lost.
 
-Test months Feb–Mar 2026, 120 flights on 23 storm days:
+Full tables: `reports/backtest_report.md`, `reports/evaluation_harness.md`, `reports/accuracy.json`,
+`reports/rolling_origin/summary.md`. The earlier Feb–Mar 2026 sample (drawn before the BOS METAR correction) is in
+`reports/rolling_origin/headline/`, and the single-winter run in `reports/single_winter_2025-26/`.
 
-| agent | training winters | agreement with oracle % | mean cost $ | mean regret $ | CVaR95 regret $ |
-|---|---|---|---|---|---|
-| calibrated (the default then) | 1 | 81.7 | 11,547 | 1,100 | 14,157 |
-| uncalibrated | 1 | 88.3 | 11,895 | 1,448 | 27,997 |
-| calibrated (ablation) | 10 | 81.7 | 11,517 | 1,070 | 14,157 |
-| uncalibrated, **default** | 10 | 88.3 | 11,526 | 1,079 | 19,908 |
-| best reflex agent | 10 | 93.3 | 28,735 | 18,288 | 312,324 |
+## JEV second opinion
 
-The calibrated agent holds more often. Most of those extra holds end in a diversion anyway, so agreement drops
-(McNemar p = 0.039). With one winter the cost gain looked large but was not significant (+$348 per flight for
-the uncalibrated agent, 95% CI [-$568, +$1,459]). With ten winters it is gone on these flights ($9, CI
-[-$656, +$579]), and over five more test winters the uncalibrated agent is slightly cheaper (next section).
-The single-winter run is archived in `reports/single_winter_2025-26/`.
+JEV (TypeSafe) is a decision model that returns probabilities for typed questions. The agent uses it as an
+**independent second opinion** (Week 9 RAG). JEV receives only the retrieved evidence (METAR, TAF, PIREP and
+runway records) and the flight's situation, not the agent's own computations. It is asked three questions:
 
-## More winters and rolling-origin evaluation
+| Question | Type | Answer |
+|---|---|---|
+| What should the flight do: PROCEED, WAIT or REROUTE? | choice | probability of each option |
+| Will the destination be landable before the holding fuel runs out? | noul | P(yes) |
+| How risky is an approach right now (low .. very high)? | score | level + probabilities |
 
-`dataset/data/raw` now holds eleven winters for the same 12 airports: 579,078 METARs, 161,989 TAFs and 217,504
-PIREPs. Coverage is 99.5–100% in every winter. Ten station-winters are flagged for a look, not excluded: eight
-category shifts that are plausible weather, and KACK 2019-21 with 6–7% of reports missing visibility. PIREP
-volume roughly triples from 2015-16 to 2025-26. See `reports/data_qc_by_winter.md` and
-`dataset/reports/data_processing_log.md` (section 5).
+The opinion is added to the briefing as one more cited record, and any disagreement is flagged. **JEV never
+makes the decision**: the rule book and the expected-utility analysis do.
 
-`flight_agent/evaluation/rolling.py` trains on every winter before a test winter and tests on that winter
-(expanding window), for test winters 2020-21 to 2024-25 (200 flights each) plus the headline split. Each fold
-writes its models to `dataset/data/processed/rolling_origin/<fold>/` and its reports to
-`reports/rolling_origin/<fold>/`. `python -m flight_agent.evaluation.rolling summarize` pools the five
-rolling winters into one paired harness: `reports/rolling_origin/summary.md`. The folds ran with calibration
-on, so the calibrated agent is the reference ("full agent") in those files.
+Only the key is needed, in `.env` (never committed):
 
-| test winter | calibrated regret $ | uncalibrated regret $ | best baseline regret $ | uncal − cal cost $ [95% CI] |
-|---|---|---|---|---|
-| 2020-21 | 2,329 | 2,069 | 11,088 | -260 [-586, -23] |
-| 2021-22 | 1,294 | 1,043 | 12,412 | -251 [-573, 135] |
-| 2022-23 | 1,306 | 1,025 | 21,656 | -281 [-763, 135] |
-| 2023-24 | 900 | 1,146 | 1,381 | 246 [-388, 883] |
-| 2024-25 | 1,550 | 1,312 | 12,044 | -238 [-910, 417] |
-| pooled (1,000 flights, 233 storm days) | 1,476 | 1,319 | 11,746 | -157 [-384, 77] |
-
-What this shows:
-
-* The utility-based agent beats every baseline in every winter. Pooled, it saves $10,270–11,007 per flight
-  (CIs exclude zero). Baselines reach fuel emergencies on 5 of 1,000 flights, the utility-based agents on none.
-* Calibration does **not** carry over. The uncalibrated agent is cheaper in four of five winters and agrees with
-  the oracle 3.8 points more often (McNemar p < 0.001). The pooled cost difference is not significant, and tail
-  regret is about the same (CVaR95 $24,864 vs $23,457). So the agent no longer applies it by default.
-* More winters barely improve the forecast (`reports/learning_curve.md`). On Feb–Mar 2026, semi-Markov log-loss
-  goes from 1.173 (1 winter) to 1.170 (11); on 2024-25 from 1.095 (1) to 1.092 (9). The TAF weight is 0.25 in
-  every case. This suggests the limit is the five-state model, not the amount of data.
-
-## Running on the ISU HPC
-
-Training and evaluation run on the cluster (Slurm, `compute` partition), not the laptop. From the cluster
-project folder:
-
-```bash
-bash hpc/setup_env.sh                 # once: conda-forge env pinned to the laptop's versions
-sbatch hpc/train_calibrate.slurm      # tests, train --rebuild-data, full tests, backtest, accuracy, evaluate
-
-# multi-winter run
-P=$(sbatch --parsable hpc/multi_winter_prep.slurm)                                # store, QC, tests, learning curve
-F=$(sbatch --parsable --dependency=afterok:$P --array=0-5%2 hpc/rolling_origin.slurm)
-sbatch --dependency=afterok:$F hpc/rolling_summary.slurm                           # pooled harness
+```
+JEV_API_KEY=...
 ```
 
-The single-winter job used 12 CPUs and took 19 min (job 65898). The multi-winter prep took 34 min (job 65911).
-Each rolling fold took 47–56 min on 4 CPUs, two at a time (array 65912), and the summary took 1 min. Copy `dataset/data/processed/` and `reports/` back to the
-laptop; the pickles load there because the versions match. Copy only the code, the raw data and the tests
-across, never `.env`. Logs go to `hpc/logs/`.
+`JEV_BASE_URL`, `JEV_MODEL` and `JEV_TIMEOUT` are optional overrides. Without a key, or if the API fails,
+everything runs and the briefing is produced without the opinion. A pilot comparison is in `reports/jev_pilot/`.
+
+## Configuration
+
+| variable | default | effect |
+|---|---|---|
+| `FLIGHT_TRAIN_END` | `2026-02-01 00:00` | end of training data, start of the test period |
+| `FLIGHT_TEST_END` | `2026-04-01 00:00` | end of the test period |
+| `FLIGHT_TRAIN_START` | all data | drop older data (learning curves) |
+| `FLIGHT_MODEL_DIR` | `dataset/data/processed` | where models and course artifacts are read and written |
+| `FLIGHT_REPORTS_DIR` | `reports` | where reports are written |
+| `FLIGHT_HOLD_CALIBRATION` | `0` | `1` applies the learned W12 hold calibration |
+| `JEV_API_KEY` | none | enables the JEV second opinion |
+
+## Running on a Slurm cluster
+
+Training and evaluation were run on the ISU HPC Slurm cluster (CPU `compute` partition), not on a laptop. The
+scripts in `hpc/` work on any Slurm cluster:
+
+```bash
+bash hpc/setup_env.sh                       # conda-forge environment pinned to the laptop's package versions
+sbatch hpc/train_calibrate.slurm            # tests, train --rebuild-data, backtest, accuracy, evaluate
+
+P=$(sbatch --parsable hpc/multi_winter_prep.slurm)                    # store, QC, tests, learning curve
+F=$(sbatch --parsable --dependency=afterok:$P --array=0-5%2 hpc/rolling_origin.slurm)
+sbatch --dependency=afterok:$F hpc/rolling_summary.slurm               # pooled rolling-origin harness
+sbatch hpc/headline_eval.slurm              # re-evaluate the default models without retraining
+```
+
+The package versions match the laptop's, so the pickled models load on either machine. Copy the code, the raw
+data and the tests to the cluster, never `.env`.
+
+Measured run times:
+- Each rolling-origin fold took about 50 min on 4 CPUs.
+- The multi-winter preparation took 34 min.
+- Re-scoring the default models without retraining (`hpc/headline_eval.slurm`) takes about 6 min, also on a laptop.
 
 ## Known limitations
 
-* Gibbs sampling mixes poorly in the approach network because `P(BelowMins | Category)` is
-  near-deterministic. Exact inference (variable elimination) is what the agent uses.
-* The TAF sensor model ignores how long the current spell has lasted, so with the semi-Markov chain the
-  forecast double-counts persistence for spells older than about 2 h (slightly pessimistic). The proper fix
-  is an age-dependent TAF verification matrix.
-* Holding and approach outcomes use 15-minute epochs and five weather states. ATC, traffic and
-  runway configuration are not modelled.
-* The network contains only the 12 airports that have weather data.
+- Holding and approach outcomes use 15-minute steps and five weather states. ATC, traffic and runway
+  configuration are not modelled.
+- The TAF sensor model ignores how long the current spell has lasted, so with semi-Markov durations it
+  double-counts persistence for spells older than about 2 h. The fix would be an age-dependent TAF
+  verification matrix.
+- Gibbs sampling mixes poorly in the approach network, because P(BelowMins | Category) is near-deterministic.
+  The agent uses exact inference.
+- The oracle obeys the rule book. A baseline that ignores an approach ban and happens to land beats it, so its
+  regret can be negative: four baselines approached KMHT on 2021-02-01 through a severe-icing PIREP ban and
+  landed. The utility-based agent never does this.
+- The network contains only the 12 airports with weather data, and costs are assumptions, not airline figures.
+- The ML-ready tables cover 2025-26 only. The agent itself reads all eleven winters from the raw files.
