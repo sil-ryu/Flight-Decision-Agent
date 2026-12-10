@@ -134,7 +134,8 @@ def run_training(rebuild_data: bool = False, tune: bool = True, n_train: int = 8
         t = time.time()
         hmm = WeatherHMM.fit(store, progress=log)
         ctx["hmm"] = hmm
-        art["w11_hmm"] = {"temper": hmm.temper_by_model, "hazard": hmm.hazard.round(4).tolist()}
+        art["w11_hmm"] = {"temper": hmm.temper_by_model, "hazard": hmm.hazard.round(4).tolist(),
+                          "pooling": getattr(hmm, "pooling", None)}
         say(f"HMM fitted in {time.time() - t:.0f} s; TAF weight {hmm.temper_by_model}", "hmm_calibration")
 
         stage = "bn"

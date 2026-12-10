@@ -247,6 +247,16 @@ def run_backtest(store, decision_agent, n_test: int = 120, n_train: int = 100, s
         age_agent = UtilityBasedAgent(age_da)
         age_agent.name = "utility-based, age-only durations (ablation)"
         agents.append(age_agent)
+    # W10-11 partial pooling ablation: the same agent with one weather model for all airports
+    if decision_agent.hmm.use_station_models():
+        pool_da = FlightDecisionAgent(decision_agent.store, decision_agent.cfg, decision_agent.hmm.without_station_models(),
+                                      decision_agent.bn, blm_hazard=decision_agent.blm_hazard)
+        pool_da.freezing = decision_agent.freezing
+        pool_da.hold_calibration = decision_agent.hold_calibration
+        pool_da.use_covariate_hazard = decision_agent.use_covariate_hazard
+        pool_agent = UtilityBasedAgent(pool_da)
+        pool_agent.name = "utility-based, pooled weather model (ablation)"
+        agents.append(pool_agent)
     agents.append(UtilityBasedAgent(decision_agent))
     results, frames = {}, []
     for ag in agents:

@@ -205,7 +205,7 @@ class FlightDecisionAgent:
         # ---- Week 11: HMM forecast of the destination
         t = time.perf_counter()
         horizon = eta_steps + sit.holding_fuel_min // cfg.hold_step_min + 6
-        hz = (self.blm_hazard.hazard_table(self.hmm.hazard, store, sit.dest, sit.time)
+        hz = (self.blm_hazard.hazard_table(self.hmm.hazard_for(sit.dest), store, sit.dest, sit.time)
               if self.use_covariate_hazard else None)
         fc = self.hmm.forecast(store, sit.dest, sit.time, horizon_steps=horizon, durations=self.durations,
                                hazard=hz)
@@ -225,8 +225,9 @@ class FlightDecisionAgent:
             det["forecast"]["blm_hazard"] = {
                 "model": "covariates" if hz is not None else "age only",
                 "p_ends_in_15_min_by_age": dict(zip(["<1 h", "1-2 h", "2-4 h", ">=4 h"],
-                                                    np.round((hz if hz is not None else self.hmm.hazard)[blm], 3).tolist())),
-                "age_only": dict(zip(["<1 h", "1-2 h", "2-4 h", ">=4 h"], np.round(self.hmm.hazard[blm], 3).tolist()))}
+                                                    np.round((hz if hz is not None else self.hmm.hazard_for(sit.dest))[blm], 3).tolist())),
+                "age_only": dict(zip(["<1 h", "1-2 h", "2-4 h", ">=4 h"], np.round(self.hmm.hazard_for(sit.dest)[blm], 3).tolist())),
+                "airport_model": self.hmm.use_station_models()}
             if hz is not None and self.blm_hazard.venn_abers:
                 # W12 Venn-Abers: how sure is the hazard model that the weather lifts before the fuel runs out?
                 from .w12_decisions.venn_abers import break_even_hold_probability, flag
@@ -369,7 +370,7 @@ class FlightDecisionAgent:
         base = fc.base_transition if fc.base_transition is not None else self.hmm.chain(fc.durations)[0].T
         # (beyond the TAF window: the unconditioned chain, with the covariate hazard if one was used)
         trans = list(fc.transitions[eta_steps:]) + [base]
-        cat_base = self.hmm.T15 if fc.n_dwell == 1 else fc.cat_transitions[-1]
+        cat_base = self.hmm.T15_for(sit.dest) if fc.n_dwell == 1 else fc.cat_transitions[-1]
         cat_trans = list(fc.cat_transitions[eta_steps:]) + [cat_base]
         return FlightDecisionModel(transitions=trans, p_land=p_land, initial_belief=fc.joint_beliefs[eta_steps],
                                    fuel0=int(sit.holding_fuel_min), divert_minutes=divert_minutes, p_alt=p_alt,

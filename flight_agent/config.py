@@ -54,6 +54,9 @@ APPLY_HOLD_CALIBRATION = os.getenv("FLIGHT_HOLD_CALIBRATION", "0") == "1"
 # when the model was adopted (held-out log-loss better than the age-only table); FLIGHT_COVARIATE_HAZARD=0
 # switches it off (the age-only ablation).
 APPLY_COVARIATE_HAZARD = os.getenv("FLIGHT_COVARIATE_HAZARD", "1") == "1"
+# W10-11 partial pooling: per-airport weather transitions and duration hazards shrunk toward the pooled
+# model (w11_temporal/pooling.py), used when fitted and adopted; FLIGHT_POOLING=0 = complete pooling.
+APPLY_POOLING = os.getenv("FLIGHT_POOLING", "1") == "1"
 
 # The archive holds winters only (Nov-Mar); April-October are gaps with no reports.
 SEASON_MONTHS = (11, 12, 1, 2, 3)

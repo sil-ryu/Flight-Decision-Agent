@@ -190,8 +190,45 @@ class WeatherHMM:
         self.hazard = hazard
         self.semi = HMM(expand_transitions(self.T15, hazard), np.full(N * (D_MAX + 1), 1 / (N * (D_MAX + 1))))
 
-    def chain(self, durations: str):
-        """(HMM, states per category) for a duration model."""
+    # ---------------------------------------------------------------- airport models (partial pooling)
+    def set_station_models(self, T_by: dict, hazard_by: dict, report: dict):
+        """Per-airport transition rows and duration hazards, shrunk toward the pooled ones (pooling.py)."""
+        self.station_T15, self.station_hazard, self.pooling = T_by, hazard_by, report
+        self._station_chains = {}
+
+    def use_station_models(self) -> bool:
+        return bool(getattr(self, "station_T15", None)) and C.APPLY_POOLING
+
+    def T15_for(self, station: Optional[str]) -> np.ndarray:
+        return self.station_T15[station] if self.use_station_models() and station in self.station_T15 else self.T15
+
+    def hazard_for(self, station: Optional[str]) -> np.ndarray:
+        return self.station_hazard[station] if self.use_station_models() and station in self.station_hazard else self.hazard
+
+    def without_station_models(self) -> "WeatherHMM":
+        """The same model with complete pooling (ablation)."""
+        import copy
+        twin = copy.copy(self)
+        twin.station_T15, twin.station_hazard, twin._station_chains = {}, {}, {}
+        return twin
+
+    def chain(self, durations: str, station: Optional[str] = None):
+        """(HMM, states per category) for a duration model (and an airport, if airport models exist)."""
+        if station is not None and self.use_station_models() and station in self.station_T15:
+            key = (durations, station)
+            cache = getattr(self, "_station_chains", None)
+            if cache is None:
+                cache = self._station_chains = {}
+            if key not in cache:
+                T = self.station_T15[station]
+                if durations == "markov":
+                    cache[key] = (HMM(T, np.full(N, 1 / N)), 1)
+                elif durations == "semi-markov":
+                    K = D_MAX + 1
+                    cache[key] = (HMM(expand_transitions(T, self.station_hazard[station]), np.full(N * K, 1 / (N * K))), K)
+                else:
+                    raise ValueError(f"durations must be one of {DURATION_MODELS}")
+            return cache[key]
         if durations == "markov":
             return self.hmm, 1
         if durations == "semi-markov":
@@ -247,6 +284,13 @@ class WeatherHMM:
         hazard, hcounts = count_dwell_hazard(seqs, T15)
         model = cls(T15, emission, temper=0.5, hazard=hazard)
         model.hazard_counts = hcounts
+        # Weeks 10-11: airport models by partial pooling (kept only if they beat complete pooling held out)
+        from .pooling import fit_station_models
+        T_by, h_by, pool_rep = fit_station_models(store, T15, hazard, train_end)
+        if pool_rep["adopted"]:
+            model.set_station_models(T_by, h_by, pool_rep)
+        else:
+            model.pooling = pool_rep
         emit(progress, "step", "hmm_durations", done=1, total=1)
         emit(progress, "metric", "hmm_durations", name="hazard", value=hazard,
              markov=model.markov_hazard(), categories=C.CATEGORIES,
@@ -308,9 +352,9 @@ class WeatherHMM:
         """`hazard` (semi-Markov only) replaces the learned age-only hazard table for this forecast,
         e.g. the covariate hazard of the below-minimums state (hazard.py)."""
         as_of = pd.Timestamp(as_of)
-        hmm, K = self.chain(durations)
+        hmm, K = self.chain(durations, station)
         if hazard is not None and durations == "semi-markov":
-            hmm = HMM(expand_transitions(self.T15, hazard), np.full(N * K, 1 / (N * K)))
+            hmm = HMM(expand_transitions(self.T15_for(station), hazard), np.full(N * K, 1 / (N * K)))
         w = self.temper_by_model.get(durations, self.temper) if temper is None else temper
         lift = (lambda like: like) if K == 1 else (lambda like: np.repeat(like, K))   # emissions ignore dwell
         # ---- filtering on recent METARs (15-minute grid); also infers how long the
@@ -382,6 +426,7 @@ class WeatherHMM:
     # ---------------------------------------------------------------- persistence
     def save(self, path=None):
         path = path or C.MODEL_DIR / "weather_hmm.pkl"
+        self._station_chains = {}                       # a cache, rebuilt on demand
         with open(path, "wb") as fh:
             pickle.dump(self, fh)
 
