@@ -32,8 +32,17 @@ agent = load_agent()
 with st.sidebar:
     st.header("Situation")
     dest = st.selectbox("Destination", C.STATIONS, index=C.STATIONS.index("KBOS"))
-    date = st.date_input("Date (UTC)", pd.Timestamp("2026-02-07").date(),
-                         min_value=pd.Timestamp("2025-11-01").date(), max_value=pd.Timestamp("2026-03-31").date())
+    # The archive holds winters only (Nov-Mar), so pick the winter first, then a date inside it.
+    first, last = agent.store.period
+    winters = list(range(C.winter_of(first), C.winter_of(last) + 1))
+    winter = st.selectbox("Winter", winters[::-1], format_func=lambda y: f"{y}-{(y + 1) % 100:02d}")
+    lo = max(pd.Timestamp(f"{winter}-11-01"), first.normalize()).date()
+    hi = min(pd.Timestamp(f"{winter + 1}-03-31"), last.normalize()).date()
+    date = st.date_input("Date (UTC)", min(max(pd.Timestamp(f"{winter + 1}-02-07").date(), lo), hi),
+                         min_value=lo, max_value=hi, key=f"date_{winter}")
+    if pd.Timestamp(date) < pd.Timestamp(C.TRAIN_END):
+        st.caption("Training period: the models have seen this weather. Held-out test months start "
+                   f"{pd.Timestamp(C.TRAIN_END):%d %b %Y}.")
     hhmm = st.text_input("Time (UTC, HH:MM)", "17:30")
     fuel = st.slider("Discretionary holding fuel (min)", 0, 120, 60, 5)
     alt_fuel = st.slider("Fuel to alternate (min)", 20, 90, 45, 5)

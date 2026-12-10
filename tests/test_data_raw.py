@@ -9,11 +9,12 @@ from flight_agent.data.store import load_raw_metar
 def test_raw_metar_is_cleaned_like_the_notebook():
     m, log = load_raw_metar()
     w26 = lambda d: d[(d["valid"] >= "2025-11-01") & (d["valid"] < "2026-04-01")]   # other winters may be present
-    assert len(w26(m)) == 52_119 and len(w26(log)) == len(KNOWN_FIXES)
+    assert len(w26(m)) == 52_118 and len(w26(log)) == len(KNOWN_FIXES)
     row = lambda st, t: m[(m["station"] == st) & (m["valid"] == t)]
     assert row("LGA", "2026-03-12 07:20")["vsby"].item() == 2.5          # 62 1/2SM typo
     assert row("ORH", "2026-03-21 16:54")["sknt"].item() == 10.0         # 101 kt typo
     assert row("ALB", "2026-03-01 12:54").empty                          # stray report dropped
+    assert row("BOS", "2026-03-16 22:46").empty                          # stray 0SM FG report dropped
     assert np.isnan(row("ORH", "2026-01-05 22:54")["drct"].item())       # VRB has no direction
 
 

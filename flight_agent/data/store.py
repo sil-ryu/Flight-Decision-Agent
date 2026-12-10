@@ -7,7 +7,7 @@ that moment (latest METAR issued <= as_of, latest TAF issued <= as_of, PIREPs re
 The only input is data/raw, read exactly as downloaded (never modified).  The METAR
 corrections documented by the fix-errors notebook are applied in code (data/metar_fixes.py),
 and every change is written to data/processed/metar_corrections_applied.csv.  Derived
-tables are cached in data/processed (see reports/data_processing_log.md, section 3).
+tables are cached in data/processed (see reports/data_processing_log.md, section 14).
 Files are found by pattern (<ICAO>_metar_*.csv, <ICAO>_taf_*.csv, pireps_*.csv), so more
 winters can be added by dropping their raw downloads into the same folders.
 """
@@ -28,7 +28,7 @@ from .. import config as C
 from .weather import (below_minimums, ceiling_ft, flight_category, haversine_nm, state_category,
                       meets_alternate_minimums, precip_class, severity)
 
-CACHE_VERSION = 6   # 6: several winters; 5: built from data/raw (METAR fixes applied in code)
+CACHE_VERSION = 7   # 7: BOS 2026-03-16 22:46 stray report dropped; 6: several winters; 5: built from data/raw
 
 
 # --------------------------------------------------------------------------- TAF model

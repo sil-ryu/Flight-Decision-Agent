@@ -1,6 +1,7 @@
 #!/bin/bash
 # Re-evaluate the default (headline) models without retraining: backtest, accuracy, harness on Feb-Mar 2026.
-# Used after switching the W12 hold calibration off by default (FLIGHT_HOLD_CALIBRATION unset).
+# Used after switching the W12 hold calibration off by default (FLIGHT_HOLD_CALIBRATION unset), and after the
+# BOS 2026-03-16 22:46 METAR correction (rebuilds the store cache and the QC tables first).
 #   sbatch hpc/headline_eval.slurm
 #SBATCH --job-name=fa-headline
 #SBATCH --partition=compute
@@ -21,8 +22,10 @@ mkdir -p "$FLIGHT_REPORTS_DIR"
 echo "node $(hostname), models $FLIGHT_MODEL_DIR, reports $FLIGHT_REPORTS_DIR, start $(date -u)"
 step() { echo; echo "===== $1  ($(date -u +%H:%M:%S))"; }
 
-step "tests";       $PY -m pytest -q tests/test_calibration_harness.py
+step "store";       $PY -c "from flight_agent.data.store import WeatherStore as W; s = W.load(); print(len(s.metar), 'METARs')"
+step "data QC";     $PY -m flight_agent.data.qc
+step "tests";       $PY -m pytest -q
 step "backtest";    $PY -m flight_agent backtest --n-test 120 --n-train 80
 step "accuracy";    $PY -m flight_agent.evaluation.accuracy
-step "harness";     $PY -m flight_agent evaluate --note "headline re-run, hold calibration off by default, job ${SLURM_JOB_ID}"
+step "harness";     $PY -m flight_agent evaluate --note "headline re-run after the BOS 2026-03-16 22:46 METAR correction (test sample redrawn), job ${SLURM_JOB_ID}"
 echo; echo "done $(date -u)"

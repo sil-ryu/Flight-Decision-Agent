@@ -3,7 +3,8 @@
 The agent reads the raw files directly.  Two layers of cleaning happen in code:
 
 1. KNOWN_FIXES - the report-by-report corrections found and documented by the notebook
-   `1.0-gs-metar-fix-errors.ipynb` (see dataset/reports/data_processing_log.md, section 1).
+   `metar_02_errors.ipynb` (earlier `1.0-gs-metar-fix-errors.ipynb`; see dataset/reports/data_processing_log.md,
+   section 1).
    Each one was checked against the raw METAR text.  Applying them to the raw files
    reproduces data/interim/metar_fixed.parquet exactly.
 2. plausibility_checks - generic range rules, so that raw files added later (more
@@ -40,6 +41,8 @@ KNOWN_FIXES: List[Tuple[str, str, str, object, str]] = [
     ("ISP", "2026-01-01 13:56", "feel", 12.86, "recalculated after tmpf/dwpf fix"),
     ("HPN", "2025-12-14 03:56", "dwpf", 24.8, "COR text 00/M04 -> -4 C"),
     ("ALB", "2026-03-01 12:54", "(row)", DROP, "stray report inconsistent with 12:51 and 13:07"),
+    ("BOS", "2026-03-16 22:46", "(row)", DROP,
+     "stray report: 0SM FG but RVR P6000FT; 22:10/22:48/22:54 reports 9SM (user decision 2026-12-09)"),
     ("ORH", "2026-01-05 22:54", "drct", NA, "VRB wind in COR report has no direction"),
     ("ORH", "2026-02-25 13:10", "drct", NA, "VRB wind in COR report has no direction"),
     ("ORH", "2026-03-03 19:01", "drct", NA, "VRB wind in COR report has no direction"),

@@ -597,8 +597,8 @@ Rows with label and TAF forecast: 215,208. Missing values in 53 of 90 columns; l
 _This section was written by the agent-code maintainers; on main it was section 3 and is referenced as such in README.md and flight_agent/data/store.py._
 
 - **Inputs (read-only, only `data/raw`):** `data/raw/metar/<ICAO>_metar_*.csv`, `data/raw/taf/<ICAO>_taf_*.csv`, `data/raw/pirep/pireps_*.csv`, `data/raw/ourairports/*.csv`.
-- **METAR corrections in code (since 2026-12-08):** the agent no longer reads `data/interim/metar_fixed.parquet`. The 25 corrections of section 1 are applied to the raw files by `flight_agent/data/metar_fixes.py` (`KNOWN_FIXES`). Duplicate (station, time) pairs are dropped, keeping the last. Range checks follow (visibility 0–15 SM, wind 0–120 kt, gust 0–150 kt, direction 0–360°, temperature −40–115 °F, dew point −60–90 °F, altimeter 27.5–31.5 inHg): a value outside its range is set to missing, never guessed. A VRB wind loses its direction. Every change is written to `data/processed/metar_corrections_applied.csv`. On the 2025-26 files the result is identical to `metar_fixed.parquet` in every column (checked column by column), and the range checks change nothing further. The range checks exist for raw files added later.
-- **Output:** cache `data/processed/store_v5.pkl` (plus fitted models `weather_hmm.pkl`, `approach_bn.pkl`). Delete the folder to rebuild.
+- **METAR corrections in code (since 2026-12-08):** the agent no longer reads `data/interim/metar_fixed.parquet`. The corrections of section 1 (26 since the BOS 2026-03-16 22:46 stray report was added on 2026-12-09) are applied to the raw files by `flight_agent/data/metar_fixes.py` (`KNOWN_FIXES`). Duplicate (station, time) pairs are dropped, keeping the last. Range checks follow (visibility 0–15 SM, wind 0–120 kt, gust 0–150 kt, direction 0–360°, temperature −40–115 °F, dew point −60–90 °F, altimeter 27.5–31.5 inHg): a value outside its range is set to missing, never guessed. A VRB wind loses its direction. Every change is written to `data/processed/metar_corrections_applied.csv`. On the 2025-26 files the result is identical to `metar_fixed.parquet` in every column (checked column by column), and the range checks change nothing further. The range checks exist for raw files added later.
+- **Output:** cache `data/processed/store_v7.pkl` (plus fitted models `weather_hmm.pkl`, `approach_bn.pkl`). Delete the cache to rebuild.
 - **Added columns (derived, METAR):** `ceiling` (lowest BKN/OVC/VV layer; 99,999 ft if none), `vis` (`vsby`, missing → 10 SM), `faa_category` (VFR/MVFR/IFR/LIFR per FAA AIM 7-1-7), `category` (same, plus 4 = BLM when below CAT I minimums 200 ft / ½ SM), `below_mins`, `alt_mins_ok` (600 ft / 2 SM), `precip` (none/rain/snow/freezing; BLSN and FZFG are not counted as precipitation), `gust_kt` (gust, else mean wind), `source_id` (provenance key).
 - **TAF:** rows grouped by `product_id`; base groups (`Observation`, `Forecast`/FM) end at the next base group or 30 h after issue; `TEMPO`/`PROB30/40` groups are kept as time-scoped exceptions, missing elements inherited from the prevailing base group; `visibility` 6.01 = P6SM.
 - **PIREP:** duplicate re-broadcasts dropped (same time, aircraft, position, level); icing/turbulence text mapped to 0–3 severity; LLWS / wind-shear / "loss on final" remarks flagged.
@@ -607,18 +607,18 @@ _This section was written by the agent-code maintainers; on main it was section 
 
 ---
 
-## 5. More winters: 2015-16 to 2024-25 (added 2026-12-09)
+## 15. More winters: 2015-16 to 2024-25 (added 2026-12-09)
 
 - **Source:** the same three IEM queries as for 2025-26 (see `data/raw/README.md`), one file per station and winter
   (Nov 1 – Apr 1), downloaded with `python -m flight_agent.data.fetch_iem --winters 2015-2024`. Files are stored exactly as
   returned; `data/raw/downloads_manifest.csv` records URL, rows, bytes and time of every download.
-- **Cleaning:** the 25 hand corrections of section 1 concern 2025-26 only. All other winters go through the automatic steps
-  of section 3: duplicate (station, time) pairs dropped, range checks (out-of-range value → missing, never guessed), VRB wind
+- **Cleaning:** the 26 hand corrections of section 1 concern 2025-26 only. All other winters go through the automatic steps
+  of section 14: duplicate (station, time) pairs dropped, range checks (out-of-range value → missing, never guessed), VRB wind
   → no direction. 12 range corrections in the ten new winters, all logged in `data/processed/metar_corrections_applied.csv`.
 - **PIREP files:** some report texts begin with a double quote (`"STILL IN THE SOUP" ...`). IEM never quotes fields, so the
   files are read with quoting switched off (`csv.QUOTE_NONE`); the 2025-26 file parses identically either way.
-- **Totals after loading:** 579,078 METARs, 161,989 TAF products and 217,504 PIREPs (after removing re-broadcasts), 2015-11-01 to
-  2026-03-31. Store cache `data/processed/store_v6.pkl`.
+- **Totals after loading:** 579,077 METARs (579,078 before the BOS correction), 161,989 TAF products and 217,504 PIREPs (after removing re-broadcasts), 2015-11-01 to
+  2026-03-31. Store cache `data/processed/store_v6.pkl` (`store_v7.pkl` after the BOS correction: one METAR fewer).
 - **Quality by winter** (`python -m flight_agent.data.qc`, full tables in `reports/data_qc_by_winter.md/.csv`):
   - Coverage (hours with a METAR at most 90 min old) is 99.5–100% for every station and winter.
   - The LIFR-or-below share per winter is 4.2–6.0% (12-station mean); no winter stands out as a break.
