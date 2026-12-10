@@ -63,18 +63,31 @@
       {
         "agent": "utility-based, Markov durations (ablation)",
         "n": 200,
-        "accuracy_%": 87.0,
-        "mean_regret_usd": 1218,
+        "accuracy_%": 91.0,
+        "mean_regret_usd": 1403,
         "median_regret_usd": 0,
-        "zero_regret_%": 85.5,
+        "zero_regret_%": 87.5,
         "per_class_recall_%": {
           "APPROACH": 100.0,
-          "HOLD": 85.7,
-          "DIVERT": 17.2
+          "HOLD": 57.1,
+          "DIVERT": 58.6
         }
       },
       {
-        "agent": "utility-based, uncalibrated (ablation)",
+        "agent": "utility-based, calibrated (ablation)",
+        "n": 200,
+        "accuracy_%": 87.5,
+        "mean_regret_usd": 1205,
+        "median_regret_usd": 0,
+        "zero_regret_%": 86.0,
+        "per_class_recall_%": {
+          "APPROACH": 100.0,
+          "HOLD": 85.7,
+          "DIVERT": 20.7
+        }
+      },
+      {
+        "agent": "utility-based, age-only durations (ablation)",
         "n": 200,
         "accuracy_%": 91.5,
         "mean_regret_usd": 1464,
@@ -87,16 +100,29 @@
         }
       },
       {
-        "agent": "utility-based (full agent)",
+        "agent": "utility-based, airport weather models (ablation)",
         "n": 200,
-        "accuracy_%": 87.0,
-        "mean_regret_usd": 1218,
+        "accuracy_%": 92.5,
+        "mean_regret_usd": 1285,
         "median_regret_usd": 0,
-        "zero_regret_%": 85.5,
+        "zero_regret_%": 88.0,
         "per_class_recall_%": {
           "APPROACH": 100.0,
-          "HOLD": 85.7,
-          "DIVERT": 17.2
+          "HOLD": 57.1,
+          "DIVERT": 69.0
+        }
+      },
+      {
+        "agent": "utility-based (full agent)",
+        "n": 200,
+        "accuracy_%": 92.5,
+        "mean_regret_usd": 1285,
+        "median_regret_usd": 0,
+        "zero_regret_%": 88.0,
+        "per_class_recall_%": {
+          "APPROACH": 100.0,
+          "HOLD": 57.1,
+          "DIVERT": 69.0
         }
       }
     ]

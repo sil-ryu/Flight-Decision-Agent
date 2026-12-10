@@ -11,9 +11,11 @@ Scenarios start at an airport whose latest report is LIFR or below minimums; out
 | model-based reflex | 28,533 | 0 | 77.0 | 22.0 | 0.0 | 1.0 | 0.05 | 0.8 |
 | goal-based (TAF) | 28,252 | 0 | 81.5 | 17.5 | 0.5 | 1.0 | 0.05 | 6.7 |
 | learning (tuned thresholds) | 28,101 | 0 | 79.0 | 20.0 | 0.0 | 1.0 | 0.05 | 2.4 |
-| utility-based, Markov durations (ablation) | 8,065 | 0 | 81.5 | 18.5 | 0.5 | 0.0 | 0.0 | 6.2 |
-| utility-based, uncalibrated (ablation) | 7,469 | 0 | 81.5 | 18.5 | 0.0 | 0.0 | 0.0 | 4.6 |
-| utility-based (full agent) | 7,750 | 0 | 81.0 | 19.0 | 0.0 | 0.0 | 0.0 | 5.0 |
+| utility-based, Markov durations (ablation) | 7,782 | 0 | 81.5 | 18.5 | 0.5 | 0.0 | 0.0 | 4.6 |
+| utility-based, calibrated (ablation) | 7,526 | 0 | 81.5 | 18.5 | 0.0 | 0.0 | 0.0 | 4.9 |
+| utility-based, age-only durations (ablation) | 7,469 | 0 | 81.5 | 18.5 | 0.0 | 0.0 | 0.0 | 4.6 |
+| utility-based, airport weather models (ablation) | 7,720 | 0 | 80.5 | 19.5 | 0.0 | 0.0 | 0.0 | 4.0 |
+| utility-based (full agent) | 7,530 | 0 | 81.0 | 19.0 | 0.0 | 0.0 | 0.0 | 3.9 |
 
 ## Hold-then-divert (holding that did not pay off)
 
@@ -23,9 +25,11 @@ Scenarios start at an airport whose latest report is LIFR or below minimums; out
 | learning (tuned thresholds) | 9.0 | 6.0 | 315 |
 | model-based reflex | 2.5 | 1.5 | 90 |
 | simple reflex | 2.5 | 1.5 | 90 |
-| utility-based (full agent) | 16.5 | 12.5 | 795 |
-| utility-based, Markov durations (ablation) | 18.5 | 14.0 | 1020 |
-| utility-based, uncalibrated (ablation) | 15.0 | 10.5 | 690 |
+| utility-based (full agent) | 14.0 | 10.0 | 570 |
+| utility-based, Markov durations (ablation) | 15.5 | 11.0 | 705 |
+| utility-based, age-only durations (ablation) | 15.0 | 10.5 | 690 |
+| utility-based, airport weather models (ablation) | 14.0 | 10.5 | 615 |
+| utility-based, calibrated (ablation) | 16.5 | 12.0 | 750 |
 
 ## Weather durations: semi-Markov vs first-order Markov
 
@@ -64,4 +68,4 @@ Overall: semi-markov: log-loss 1.1137, Brier 0.1131; markov: log-loss 1.123, Bri
 
 Selected: **hill_climbing** -> {'approach_min_p': 0.5, 'hold_min_p_improve': 0.3, 'max_hold_min': 45}
 
-Cost model (assumptions, USD): airborne_per_min=100, delay_per_min=75, diversion_fixed=35,000, missed_approach=1,500, second_diversion=60,000, emergency=2,000,000, risk_tolerance=150,000
+Cost model (assumptions, USD): airborne_per_min=100, delay_per_min=75, diversion_fixed=35,000, missed_approach=1,500, second_diversion=60,000, emergency=2,000,000, risk_tolerance=150,000, hold_penalty_per_min=0

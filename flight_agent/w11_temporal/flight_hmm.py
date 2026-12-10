@@ -197,7 +197,8 @@ class WeatherHMM:
         self._station_chains = {}
 
     def use_station_models(self) -> bool:
-        return bool(getattr(self, "station_T15", None)) and C.APPLY_POOLING
+        on = getattr(self, "station_models_on", None)          # per-instance override (ablations)
+        return bool(getattr(self, "station_T15", None)) and (C.APPLY_POOLING if on is None else on)
 
     def T15_for(self, station: Optional[str]) -> np.ndarray:
         return self.station_T15[station] if self.use_station_models() and station in self.station_T15 else self.T15
@@ -219,6 +220,13 @@ class WeatherHMM:
         import copy
         twin = copy.copy(self)
         twin.transition_model = None
+        return twin
+
+    def with_station_models(self) -> "WeatherHMM":
+        """The same model using its airport models whatever the switch says (ablation)."""
+        import copy
+        twin = copy.copy(self)
+        twin.station_models_on, twin._station_chains = True, {}
         return twin
 
     def without_station_models(self) -> "WeatherHMM":

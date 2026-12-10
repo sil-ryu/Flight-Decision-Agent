@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09 18:45:00.183343",
+  "generated": "2026-12-11 01:32:27.564359",
   "train_period": [
     "2015-11-01 00:51:00",
     "2022-11-01 00:00"
@@ -19,7 +19,7 @@
       "emergency_%": 1.0,
       "missed_approaches_per_flight": 0.05,
       "mean_hold_min": 0.8,
-      "seconds": 0.4
+      "seconds": 0.1
     },
     "model-based reflex": {
       "scenarios": 200,
@@ -31,7 +31,7 @@
       "emergency_%": 1.0,
       "missed_approaches_per_flight": 0.05,
       "mean_hold_min": 0.8,
-      "seconds": 0.4
+      "seconds": 0.1
     },
     "goal-based (TAF)": {
       "scenarios": 200,
@@ -43,7 +43,7 @@
       "emergency_%": 1.0,
       "missed_approaches_per_flight": 0.05,
       "mean_hold_min": 6.7,
-      "seconds": 0.3
+      "seconds": 0.1
     },
     "learning (tuned thresholds)": {
       "scenarios": 200,
@@ -55,21 +55,33 @@
       "emergency_%": 1.0,
       "missed_approaches_per_flight": 0.05,
       "mean_hold_min": 2.4,
-      "seconds": 16.0
+      "seconds": 7.6
     },
     "utility-based, Markov durations (ablation)": {
       "scenarios": 200,
-      "mean_cost_usd": 8065.0,
+      "mean_cost_usd": 7782.0,
       "median_cost_usd": 0.0,
       "landed_at_destination_%": 81.5,
       "diverted_%": 18.5,
       "second_diversion_%": 0.5,
       "emergency_%": 0.0,
       "missed_approaches_per_flight": 0.0,
-      "mean_hold_min": 6.2,
-      "seconds": 115.1
+      "mean_hold_min": 4.6,
+      "seconds": 52.4
     },
-    "utility-based, uncalibrated (ablation)": {
+    "utility-based, calibrated (ablation)": {
+      "scenarios": 200,
+      "mean_cost_usd": 7526.0,
+      "median_cost_usd": 0.0,
+      "landed_at_destination_%": 81.5,
+      "diverted_%": 18.5,
+      "second_diversion_%": 0.0,
+      "emergency_%": 0.0,
+      "missed_approaches_per_flight": 0.0,
+      "mean_hold_min": 4.9,
+      "seconds": 79.6
+    },
+    "utility-based, age-only durations (ablation)": {
       "scenarios": 200,
       "mean_cost_usd": 7469.0,
       "median_cost_usd": 0.0,
@@ -79,19 +91,31 @@
       "emergency_%": 0.0,
       "missed_approaches_per_flight": 0.0,
       "mean_hold_min": 4.6,
-      "seconds": 153.9
+      "seconds": 77.7
+    },
+    "utility-based, airport weather models (ablation)": {
+      "scenarios": 200,
+      "mean_cost_usd": 7720.0,
+      "median_cost_usd": 0.0,
+      "landed_at_destination_%": 80.5,
+      "diverted_%": 19.5,
+      "second_diversion_%": 0.0,
+      "emergency_%": 0.0,
+      "missed_approaches_per_flight": 0.0,
+      "mean_hold_min": 4.0,
+      "seconds": 76.5
     },
     "utility-based (full agent)": {
       "scenarios": 200,
-      "mean_cost_usd": 7750.0,
+      "mean_cost_usd": 7530.0,
       "median_cost_usd": 0.0,
       "landed_at_destination_%": 81.0,
       "diverted_%": 19.0,
       "second_diversion_%": 0.0,
       "emergency_%": 0.0,
       "missed_approaches_per_flight": 0.0,
-      "mean_hold_min": 5.0,
-      "seconds": 157.6
+      "mean_hold_min": 3.9,
+      "seconds": 74.8
     }
   },
   "tuning": {
@@ -154,7 +178,7 @@
       }
     ],
     "distinct_policies_evaluated": 145,
-    "seconds": 43.8,
+    "seconds": 17.0,
     "all_policy_costs": [
       12366.562739352277,
       12366.562739352277,
@@ -400,19 +424,29 @@
       "minutes_held_before_diverting": 90
     },
     "utility-based (full agent)": {
-      "held_%": 16.5,
-      "held_then_diverted_%": 12.5,
-      "minutes_held_before_diverting": 795
+      "held_%": 14.0,
+      "held_then_diverted_%": 10.0,
+      "minutes_held_before_diverting": 570
     },
     "utility-based, Markov durations (ablation)": {
-      "held_%": 18.5,
-      "held_then_diverted_%": 14.0,
-      "minutes_held_before_diverting": 1020
+      "held_%": 15.5,
+      "held_then_diverted_%": 11.0,
+      "minutes_held_before_diverting": 705
     },
-    "utility-based, uncalibrated (ablation)": {
+    "utility-based, age-only durations (ablation)": {
       "held_%": 15.0,
       "held_then_diverted_%": 10.5,
       "minutes_held_before_diverting": 690
+    },
+    "utility-based, airport weather models (ablation)": {
+      "held_%": 14.0,
+      "held_then_diverted_%": 10.5,
+      "minutes_held_before_diverting": 615
+    },
+    "utility-based, calibrated (ablation)": {
+      "held_%": 16.5,
+      "held_then_diverted_%": 12.0,
+      "minutes_held_before_diverting": 750
     }
   },
   "hazard": {
@@ -476,6 +510,7 @@
     "missed_approach": 1500.0,
     "second_diversion": 60000.0,
     "emergency": 2000000.0,
-    "risk_tolerance": 150000.0
+    "risk_tolerance": 150000.0,
+    "hold_penalty_per_min": 0.0
   }
 }

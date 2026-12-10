@@ -27,37 +27,49 @@ future weather.
 | goal-based (TAF) | 83.3 | 11,836 | 3,039 | 37,246 | 0 |
 | learning (tuned thresholds) | 85.0 | 11,899 | 3,103 | 38,085 | 0 |
 | utility-based, Markov durations (ablation) | 87.5 | 10,635 | 1,839 | 21,657 | 0 |
-| utility-based, calibrated (ablation) | 85.0 | 10,521 | 1,724 | 17,659 | 0 |
-| **utility-based (full agent)** | 88.3 | **10,578** | **1,781** | **21,657** | 0 |
+| utility-based, age-only durations (ablation) | 88.3 | 10,578 | 1,781 | 21,657 | 0 |
+| utility-based, calibrated (ablation) | 85.8 | 10,627 | 1,831 | 19,809 | 0 |
+| **utility-based (full agent)** | 90.8 | **10,151** | **1,354** | **17,672** | 0 |
 
-The utility-based agent has lower cost and tail regret than every baseline, but no flight in this sample ends
-in a fuel emergency, so its lead over the baselines is small ($889–1,322 per flight; the 95% CI excludes zero
-only against the learning agent). The reflex agents agree with the oracle most often
-because they never hold, but their misses are expensive. The rolling-origin evaluation below is the stronger test.
+The utility-based agent has the lowest cost and tail regret. No flight in this sample ends in a fuel emergency,
+so its lead over the baselines is modest ($1,316–1,749 per flight); the 95% CI excludes zero against the
+learning agent. The reflex agents agree with the oracle most often because they never hold, but their misses
+are expensive. The rolling-origin evaluation below is the stronger test.
 
 **Rolling-origin evaluation**: train on every earlier winter, test on the next one. Five test winters, 1,000
 flights on 233 storm days:
 
 | test winter | utility-based regret $ | best baseline regret $ |
 |---|---|---|
-| 2020-21 | 2,203 | 11,222 |
-| 2021-22 | 1,557 | 12,925 |
-| 2022-23 | 1,146 | 21,778 |
-| 2023-24 | 1,464 | 1,699 |
+| 2020-21 | 2,030 | 11,222 |
+| 2021-22 | 1,321 | 12,925 |
+| 2022-23 | 1,207 | 21,778 |
+| 2023-24 | 1,285 | 1,699 |
 | 2024-25 | 1,823 | 12,555 |
-| pooled | 1,639 | 12,066 |
+| pooled | 1,533 | 12,066 |
 
-"Utility-based" here is today's default agent (hold calibration off). The folds were trained with calibration
-on, and the uncalibrated agent was scored as an ablation on the same flights.
+"Utility-based" is today's default agent: semi-Markov durations with the covariate hazard for below-minimums
+weather (item 5), one weather model shared by all airports, hold calibration off, default risk settings. Both
+tables come from the same runs (`reports/rolling_origin/`, copied from `reports/final_eval/`).
 
-The utility-based agent is cheaper than every baseline in every test winter. Pooled, it saves about $10k per
+The utility-based agent is cheaper than every baseline in every test winter. Pooled, it saves about $10.5k per
 flight, and the 95% confidence intervals exclude zero. The baselines ran into fuel emergencies on 5 of 1,000
-flights; the utility-based agent on none. Leaving emergencies out, its regret is still lower pooled ($1,639 vs
-$2,030–2,767) and in four of five winters; in 2020-21 the best baseline did better ($1,188 vs $2,203).
+flights; the utility-based agent on none. Leaving emergencies out, its regret is still lower pooled ($1,533 vs
+$2,030–2,767) and in four of five winters; in 2020-21 the goal-based agent did better ($1,188 vs $2,030).
 
-What did **not** help, measured the same way:
-- Recalibrating the hold probability (Week 12 Platt scaling).
-- Semi-Markov weather durations instead of a plain Markov chain.
+What helped, measured the same way (cost of the agent without it, minus the full agent's):
+- A covariate model of how long below-minimums weather lasts (item 5): $105 per flight over the rolling folds
+  (CI [−$17, $234]) and $427 on the headline test (CI [$6, $823]); better forecasts in all 11 held-out winters.
+- Semi-Markov durations, once the hazard has covariates: $146 over the rolling folds (CI [$11, $312]) and $485 on
+  the headline test (CI [$80, $859]).
+
+What did **not** help:
+- Recalibrating the hold probability (Week 12 Platt scaling): $182 more per flight (CI [−$27, $382]) and 4.4
+  points less agreement with the oracle.
+- Per-airport weather models (item 4) and condition-dependent weather transitions (item 8): better forecasts in
+  isolation, no better decisions; both off by default.
+- Tuning the risk tolerance and a hold penalty (item 6): the defaults were within 0.14 SE of the best everywhere.
+- Stacking the HMM with the TAF and JEV (item 7), and an AggreVaTe-trained evaluation function (item 9).
 - Training on more winters, for the weather forecast.
 
 Details are in [Evaluation](#evaluation).
@@ -135,6 +147,10 @@ percepts (METAR, TAF, PIREP, fuel)
   -> W11 HMM over {VFR, MVFR, IFR, LIFR, BLM} x dwell (semi-Markov: how long the category has lasted
          changes how likely it is to end): filter recent METARs; TAF treated as a noisy sensor of
          the future (verification matrix per lead time, tempered); forward-backward + Viterbi
+  -> W10-11 per-airport transition rows and hazards, shrunk toward the pooled model (empirical Bayes; off by
+         default, FLIGHT_POOLING=1)
+  -> W11 below-minimums hazard with covariates (margins, trends, dew point, hour, TAF) replaces the age-only row;
+         Venn-Abers interval on P(landable before the fuel runs out)
   -> W11 freezing-precipitation survival model: P(still freezing | spell age) keeps the approach ban alive
   -> W10 Bayesian network: P(missed approach | category, precipitation, crosswind, icing, runway, wind shear),
          CPTs learned from data + noisy-OR, variable elimination
@@ -154,14 +170,14 @@ utility or the JEV opinion says.
 |---|---|---|---|
 | 1 | Intelligent agents | `w01_agents/` | PEAS and environment properties. Simple-reflex, model-based, goal-based, utility-based and learning agents all run in a **replay environment** of the real winters, scored by one performance measure |
 | 2 | Search | `w02_search/` | BFS, DFS, IDS, UCS, greedy and A* (admissibility and consistency checked) find the diversion route; algorithm comparison table |
-| 3 | Beyond classical search | `w03_beyond/` | Hill climbing (with restarts), simulated annealing, local beam and a genetic algorithm tune the learning agent. AND-OR search builds the contingency plan; belief states model holding without reports; LRTA* for online re-routing; MCTS (UCT) |
-| 4 | Adversarial search | `w04_games/`, `planning/` | Expectiminimax with nature as the chance player (the main solver); minimax + alpha-beta with cutoff and evaluation function, nature as adversary (robust check); iterative deepening |
+| 3 | Beyond classical search | `w03_beyond/` | Hill climbing (with restarts), simulated annealing, local beam and a genetic algorithm tune the learning agent; a grid search with a one-standard-error rule tunes the utility agent's risk settings on regret and CVaR95. AND-OR search builds the contingency plan; belief states model holding without reports; LRTA* for online re-routing; MCTS (UCT) |
+| 4 | Adversarial search | `w04_games/`, `planning/` | Expectiminimax with nature as the chance player (the main solver); minimax + alpha-beta with cutoff and evaluation function, nature as adversary (robust check); iterative deepening; evaluation function learned by least squares and AggreVaTe-style imitation of the exact solver |
 | 6 | Propositional logic | `w06_logic/` | Flight-rule KB; forward and backward chaining, CNF, resolution refutation and truth-table entailment (three ways, same answer) |
 | 7 | First-order logic | `w07_fol/` | Unification, FOL forward and backward chaining, resolution; built-in predicates; proof tree for the chosen alternate |
 | 9 | Knowledge graphs + RAG | `w09_knowledge/`, `llm/` | Knowledge graph, ontology, provenance, default and nonmonotonic reasoning, local and global GraphRAG, cited briefing and JEV second opinion |
 | 10 | Bayesian networks | `w10_bayes/` | Approach-risk network; enumeration and variable elimination; rejection sampling, likelihood weighting, Gibbs; noisy-OR; Laplace-smoothed learning; fuzzy sets and Dempster-Shafer |
-| 11 | Temporal models | `w11_temporal/` | HMM filtering, prediction, smoothing and Viterbi; semi-Markov durations by state augmentation (category, dwell) with hazards learned from run lengths; freezing-precipitation survival model; Kalman trend with sensor-fault gate; particle filter |
-| 12 | Simple decisions | `w12_decisions/` | Expected utility and MEU; exponential utility, certainty equivalent, risk premium; multi-attribute utility and dominance; decision network; VPI; myopic information gathering; sensitivity; optimizer's curse; probability calibration |
+| 11 | Temporal models | `w11_temporal/` | HMM filtering, prediction, smoothing and Viterbi; semi-Markov durations by state augmentation (category, dwell) with hazards learned from run lengths; covariate (discrete-time logistic) hazard of below-minimums spells; per-airport models by empirical-Bayes partial pooling; ordered-logit transitions (evaluated, off); freezing-precipitation survival model; Kalman trend with sensor-fault gate; particle filter |
+| 12 | Simple decisions | `w12_decisions/` | Expected utility and MEU; exponential utility, certainty equivalent, risk premium; multi-attribute utility and dominance; decision network; VPI; myopic information gathering; sensitivity; optimizer's curse; probability calibration; Venn-Abers intervals and a break-even low-confidence flag; stacking of the HMM, TAF and JEV probabilities |
 
 The tests reproduce the lecture numbers. Examples: minimax tree value 3 with two leaves pruned, burglary 0.284,
 sprinkler 0.3, umbrella 0.818 / 0.883, fair EU 60 vs 65 and threshold 0.35, VPI 21 and 12.5, certainty
@@ -267,19 +283,43 @@ differences in regret between agents equal differences in cost.
   episodes. All five fuel emergencies in the rolling winters look the same: 20 min of holding fuel, a destination
   below minimums, every baseline flies two missed approaches and runs out of fuel, while the utility-based agent
   diverts at once (for example KORH 2022-11-16 and 2025-03-29, KALB 2021-01-16). Leaving emergencies out, the
-  utility-based agent is still ahead pooled ($400–1,100 per flight) and in four of five test winters, a far
+  utility-based agent is still ahead pooled ($500–1,230 per flight) and in four of five test winters, a far
   smaller gap than with them. The Feb–Mar 2026 sample has no such flight, and there the gap is small.
 - **Hold calibration is off by default.**
   - Trained on one winter, the planner's P(land if hold) was worse than a constant base rate (log-loss 0.477 vs
     0.468), and Platt scaling fixed it.
   - Trained on ten winters, the raw probability is already good (0.389 vs 0.462).
-  - Over the five rolling test winters, the calibrated agent was not cheaper. The uncalibrated agent was $157
-    per flight cheaper, 95% CI [−$384, +$77], and agreed with the oracle 4.2 points more often (McNemar
+  - Over the five rolling test winters, the calibrated agent was not cheaper. The uncalibrated agent was $182
+    per flight cheaper, 95% CI [−$27, +$382], and agreed with the oracle 4.4 points more often (McNemar
     p < 0.001).
   - The map is still learned and reported as an ablation; `FLIGHT_HOLD_CALIBRATION=1` switches it on.
-- **Semi-Markov durations change almost nothing.** A fog that has lasted 4 h really is less likely to lift (its
-  15-min ending probability is 0.06, against 0.18 for a new one). But the TAF already carries that persistence,
-  so the two duration models differ on 6 of 1,000 rolling-origin decisions ($37, CI [−$100, $219]).
+- **How long bad weather lasts depends on more than its age** (item 5, `w11_temporal/hazard.py`). A
+  discrete-time logistic hazard for leaving below-minimums uses the spell's age plus the visibility and ceiling
+  margins, their trends, dew-point spread, wind, precipitation, hour and whether the TAF lifts it. It beats the
+  age-only table in all 11 held-out winters (log-loss 0.3435 -> 0.3285). In decisions it saves $105 per flight
+  over the rolling folds (CI [−$17, $234]) and $427 on the headline test (CI [$6, $823]); it is on by default. Venn-Abers
+  intervals on its "landable before the fuel runs out" probability (item 10) are narrow (mean width 0.002), so
+  their low-confidence flag almost never fires.
+- **Semi-Markov durations pay once the hazard has covariates.** A fog that has lasted 4 h really is less likely to
+  lift. With the age-only table the two duration models differed on 6 of 1,000 rolling decisions; with the
+  covariate hazard the Markov ablation costs $146 more over the rolling folds (CI [$11, $312], agreement 1.2
+  points lower, McNemar p = 0.01) and $485 more on the headline test (CI [$80, $859]).
+- **Better probabilities in isolation did not always pay** (one rule for all: a change counts if it improves
+  the agent's decisions on held-out winters, not only its probabilities):
+  - per-airport weather models by partial pooling (item 4, `w11_temporal/pooling.py`): forecasts slightly better,
+    3 of 1,000 decisions differ ($36 in favour of one shared model, CI [−$5, $107]), and at KBDL on 2026-01-07
+    they tip a freezing-drizzle case into a 15-minute hold; off by default (`FLIGHT_POOLING=1`);
+  - condition-dependent transitions by ordered logit (item 8, `w11_temporal/ordered_logit.py`): the 15-minute
+    forecast improves in every held-out winter, but the agent's 2-hour forecast gets worse in 4 of 6 test folds
+    and decisions do not improve; off by default (`FLIGHT_ORDERED_LOGIT=1`);
+  - stacking the HMM, the TAF and JEV (item 7, `evaluation/stacking.py`): recalibration does almost all the work,
+    the TAF adds too little, JEV a little on the 100 cached pilot decisions; nothing deployed.
+- **The default settings are as good as tuned ones** (item 6, `evaluation/policy_tuning.py`). Tuning the risk
+  tolerance and a planning-only hold penalty on each fold's training flights (mean regret + 0.1 CVaR95, one-SE
+  rule) never moved off the defaults: the best setting was within 0.14 SE and changed from fold to fold.
+- **A learned evaluation function still loses to "divert now"** (item 9, `w04_games/aggrevate.py`). Training it
+  AggreVaTe-style on the states the shallow search actually reaches lowers its depth-6 regret ($57 -> $45), but
+  the hand-written evaluation is nearly exact (96–100% agreement with the full solution).
 - **More winters barely improve the forecast** (`reports/learning_curve.md`). Log-loss on Feb–Mar 2026 goes
   from 1.173 with one training winter to 1.170 with eleven. The limit seems to be the five-state weather model,
   not the amount of data.
@@ -287,8 +327,11 @@ differences in regret between agents equal differences in cost.
   rational bets (one 15-min hold costs about $2.6k, a diversion at least $35k) but lost.
 
 Full tables: `reports/backtest_report.md`, `reports/evaluation_harness.md`, `reports/accuracy.json`,
-`reports/rolling_origin/summary.md`. The earlier Feb–Mar 2026 sample (drawn before the BOS METAR correction) is in
-`reports/rolling_origin/headline/`, and the single-winter run in `reports/single_winter_2025-26/`.
+`reports/rolling_origin/summary.md`. Each improvement has its own fold evaluation with an analysis at the end of
+its summary: `reports/hazard_eval/` (item 5), `reports/pooling_eval/` (item 4), `reports/tilt_eval/` (item 8),
+`reports/final_eval/` (the final defaults on every fold),
+`reports/policy_eval/` (item 6), `reports/stacking/` (item 7), `reports/aggrevate/` (item 9). The single-winter
+run is in `reports/single_winter_2025-26/`.
 
 ## JEV second opinion
 
@@ -325,7 +368,7 @@ everything runs and the briefing is produced without the opinion. A pilot compar
 | `FLIGHT_REPORTS_DIR` | `reports` | where reports are written |
 | `FLIGHT_HOLD_CALIBRATION` | `0` | `1` applies the learned W12 hold calibration |
 | `FLIGHT_COVARIATE_HAZARD` | `1` | `0` goes back to the age-only duration hazard for below-minimums weather (item 5) |
-| `FLIGHT_POOLING` | `1` | `0` uses one weather model for all airports instead of the per-airport models (item 4) |
+| `FLIGHT_POOLING` | `0` | `1` uses the per-airport weather models instead of one shared model (item 4; off because it did not pay) |
 | `FLIGHT_ORDERED_LOGIT` | `0` | `1` tilts the transition rows by the current conditions (item 8; off because it did not pay) |
 | `FLIGHT_POLICY_TUNING` | `1` | `0` ignores a tuned risk tolerance / hold penalty (item 6; only applied if the tuning adopted one) |
 | `JEV_API_KEY` | none | enables the JEV second opinion |
@@ -360,6 +403,9 @@ Measured run times:
 - The TAF sensor model ignores how long the current spell has lasted, so with semi-Markov durations it
   double-counts persistence for spells older than about 2 h. The fix would be an age-dependent TAF
   verification matrix.
+- Condition-dependent transitions (item 8) hold the conditions at decision time fixed over the whole forecast
+  horizon; that is why they help 15 minutes ahead but not 2 hours ahead. Forecasting the covariates too would be
+  the next step.
 - Gibbs sampling mixes poorly in the approach network, because P(BelowMins | Category) is near-deterministic.
   The agent uses exact inference.
 - The oracle obeys the rule book. A baseline that ignores an approach ban and happens to land beats it, so its

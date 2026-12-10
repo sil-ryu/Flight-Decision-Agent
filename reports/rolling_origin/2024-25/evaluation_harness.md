@@ -8,25 +8,29 @@ Hindsight-oracle labels: {'APPROACH': 156, 'DIVERT': 34, 'HOLD': 10}; oracle mea
 | model-based reflex | 93.0 | 19,654 | 13,239 | 225,751 | 3,202 | 1 |
 | goal-based (TAF) | 86.5 | 18,970 | 12,555 | 215,911 | 2,517 | 1 |
 | learning (tuned thresholds) (non-clairvoyant benchmark) | 83.5 | 19,452 | 13,037 | 219,569 | 3,000 | 1 |
-| utility-based, Markov durations (ablation) | 84.0 | 8,410 | 1,995 | 23,584 | 1,995 | 0 |
-| utility-based, uncalibrated (ablation) | 90.5 | 8,238 | 1,823 | 26,709 | 1,823 | 0 |
-| utility-based (full agent) (reference) | 83.5 | 8,476 | 2,061 | 23,983 | 2,061 | 0 |
+| utility-based, Markov durations (ablation) | 89.5 | 8,304 | 1,889 | 26,710 | 1,889 | 0 |
+| utility-based, calibrated (ablation) | 84.5 | 8,271 | 1,856 | 22,280 | 1,856 | 0 |
+| utility-based, age-only durations (ablation) | 90.5 | 8,238 | 1,823 | 26,709 | 1,823 | 0 |
+| utility-based, airport weather models (ablation) | 90.5 | 8,238 | 1,823 | 26,710 | 1,823 | 0 |
+| utility-based (full agent) (reference) | 90.5 | 8,238 | 1,823 | 26,710 | 1,823 | 0 |
 
 ## Paired comparisons against utility-based (full agent)
 Block bootstrap over storm days (10,000 resamples); exact McNemar test for agreement. Negative cost or regret differences favour the other agent.
 
 | agent | decisions differ | cost diff $ [95% CI] | regret diff $ [95% CI] | agreement diff pts [95% CI] | McNemar p |
 |---|---|---|---|---|---|
-| simple reflex | 35 | 11,178 [-30, 36,561] | 11,178 [-30, 36,561] | 9.5 [2.7, 16.3] | 0.0009 |
-| model-based reflex | 35 | 11,178 [-30, 36,561] | 11,178 [-30, 36,561] | 9.5 [2.7, 16.3] | 0.0009 |
-| goal-based (TAF) | 38 | 10,494 [-793, 35,573] | 10,494 [-793, 35,573] | 3.0 [-2.2, 7.9] | 0.2379 |
-| learning (tuned thresholds) | 27 | 10,976 [-30, 35,993] | 10,976 [-30, 35,993] | 0.0 [-3.3, 3.1] | 1.0 |
-| utility-based, Markov durations (ablation) | 1 | -66 [-221, 0] | -66 [-221, 0] | 0.5 [0.0, 1.7] | 1.0 |
-| utility-based, uncalibrated (ablation) | 18 | -238 [-910, 417] | -238 [-910, 417] | 7.0 [2.6, 11.5] | 0.0005 |
+| simple reflex | 24 | 11,416 [407, 36,907] | 11,416 [407, 36,907] | 2.5 [-2.2, 7.5] | 0.3833 |
+| model-based reflex | 24 | 11,416 [407, 36,907] | 11,416 [407, 36,907] | 2.5 [-2.2, 7.5] | 0.3833 |
+| goal-based (TAF) | 28 | 10,731 [-270, 35,949] | 10,731 [-270, 35,949] | -4.0 [-7.4, -0.6] | 0.0386 |
+| learning (tuned thresholds) | 32 | 11,214 [384, 36,338] | 11,214 [384, 36,338] | -7.0 [-11.2, -3.0] | 0.0013 |
+| utility-based, Markov durations (ablation) | 2 | 66 [-0, 169] | 66 [-0, 169] | -1.0 [-2.5, 0.0] | 0.5 |
+| utility-based, calibrated (ablation) | 17 | 33 [-578, 632] | 33 [-578, 632] | -6.0 [-11.2, -1.2] | 0.0018 |
+| utility-based, age-only durations (ablation) | 4 | 0 [-80, 71] | 0 [-80, 71] | 0.0 [-1.4, 1.5] | 1.0 |
+| utility-based, airport weather models (ablation) | 0 | 0 [0, 0] | 0 [0, 0] | 0.0 [0.0, 0.0] | 1.0 |
 
 ## Where the reference agent's regret comes from
 
 | miss type | n | regret $ |
 |---|---|---|
-| held, should have diverted at once | 28 | 193,360 |
-| diverted, holding would have landed | 5 | 144,879 |
+| diverted, holding would have landed | 4 | 122,226 |
+| held, should have diverted at once | 15 | 100,083 |

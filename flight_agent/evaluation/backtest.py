@@ -257,6 +257,16 @@ def run_backtest(store, decision_agent, n_test: int = 120, n_train: int = 100, s
         pool_agent = UtilityBasedAgent(pool_da)
         pool_agent.name = "utility-based, pooled weather model (ablation)"
         agents.append(pool_agent)
+    # W10-11 partial pooling, the other way: the airport models are fitted but switched off by default
+    elif getattr(decision_agent.hmm, "station_T15", None):
+        ap_da = FlightDecisionAgent(decision_agent.store, decision_agent.cfg, decision_agent.hmm.with_station_models(),
+                                    decision_agent.bn, blm_hazard=decision_agent.blm_hazard)
+        ap_da.freezing = decision_agent.freezing
+        ap_da.hold_calibration = decision_agent.hold_calibration
+        ap_da.use_covariate_hazard = decision_agent.use_covariate_hazard
+        ap_agent = UtilityBasedAgent(ap_da)
+        ap_agent.name = "utility-based, airport weather models (ablation)"
+        agents.append(ap_agent)
     # W10-11 conditioned transitions ablation: the same agent with rows that ignore the current conditions
     if decision_agent.hmm.use_transition_model():
         ut_da = FlightDecisionAgent(decision_agent.store, decision_agent.cfg, decision_agent.hmm.without_transition_model(),

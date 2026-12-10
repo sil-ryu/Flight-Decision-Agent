@@ -55,8 +55,10 @@ APPLY_HOLD_CALIBRATION = os.getenv("FLIGHT_HOLD_CALIBRATION", "0") == "1"
 # switches it off (the age-only ablation).
 APPLY_COVARIATE_HAZARD = os.getenv("FLIGHT_COVARIATE_HAZARD", "1") == "1"
 # W10-11 partial pooling: per-airport weather transitions and duration hazards shrunk toward the pooled
-# model (w11_temporal/pooling.py), used when fitted and adopted; FLIGHT_POOLING=0 = complete pooling.
-APPLY_POOLING = os.getenv("FLIGHT_POOLING", "1") == "1"
+# model (w11_temporal/pooling.py).  Off by default: the forecasts improve slightly held out, but decisions do
+# not (one shared model was $36 per flight cheaper over the rolling folds, reports/pooling_eval/summary.md).
+# FLIGHT_POOLING=1 uses the airport models when fitted and adopted.
+APPLY_POOLING = os.getenv("FLIGHT_POOLING", "0") == "1"
 
 # W10-11 conditioned transitions: the 15-min transition rows tilted by dew point, trends, precipitation
 # and hour (w11_temporal/ordered_logit.py).  Off by default: it predicts the next 15 minutes better in every

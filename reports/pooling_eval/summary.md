@@ -58,6 +58,8 @@ Block bootstrap over storm days (10,000 resamples); exact McNemar test for agree
   3 of 1,000 decisions different. Folds 2021-22, 2023-24 and 2024-25 make identical decisions; the difference comes
   from a few flights in 2022-23 (-$190, CI [-570, 0]). On the headline test the airport models are $4 cheaper.
 - **Check.** The shared-model ablation reproduces the item-5 agent's pooled cost ($7,996) exactly.
-- **Decision.** The airport models stay on (`FLIGHT_POOLING=1`): they are adopted by the pre-registered
-  held-out forecast rule, and the decision difference is not significant. The gain is too small to matter for
-  decisions, as expected with eleven winters of data per airport.
+- **Decision (revised).** Off by default (`FLIGHT_POOLING=0`). The project's rule is that a change counts only if
+  it improves decisions on held-out winters, and this one does not. A second sign: with the airport models the
+  agent holds 15 minutes into freezing drizzle at KBDL on 2026-01-07 (HOLD $40,007 vs DIVERT $40,033 certainty
+  equivalent, a near-tie) before diverting, $2,432 more than the shared model's immediate diversion, which is the
+  hindsight-best plan. The final defaults were re-scored on every fold in `reports/final_eval/`.

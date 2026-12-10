@@ -1,102 +1,128 @@
 {
   "decision": {
     "oracle_label_counts": {
-      "APPROACH": 84,
-      "DIVERT": 32,
-      "HOLD": 4
+      "APPROACH": 86,
+      "DIVERT": 28,
+      "HOLD": 6
     },
-    "majority_class_accuracy_%": 70.0,
-    "oracle_mean_cost_usd": 9782,
+    "majority_class_accuracy_%": 71.7,
+    "oracle_mean_cost_usd": 8797,
     "agents": [
       {
         "agent": "simple reflex",
         "n": 120,
-        "accuracy_%": 94.2,
-        "mean_regret_usd": 18953,
+        "accuracy_%": 93.3,
+        "mean_regret_usd": 2670,
         "median_regret_usd": 0,
-        "zero_regret_%": 81.7,
+        "zero_regret_%": 82.5,
         "per_class_recall_%": {
           "APPROACH": 100.0,
           "HOLD": 0.0,
-          "DIVERT": 90.6
+          "DIVERT": 92.9
         }
       },
       {
         "agent": "model-based reflex",
         "n": 120,
-        "accuracy_%": 94.2,
-        "mean_regret_usd": 18953,
+        "accuracy_%": 93.3,
+        "mean_regret_usd": 2670,
         "median_regret_usd": 0,
-        "zero_regret_%": 81.7,
+        "zero_regret_%": 82.5,
         "per_class_recall_%": {
           "APPROACH": 100.0,
           "HOLD": 0.0,
-          "DIVERT": 90.6
+          "DIVERT": 92.9
         }
       },
       {
         "agent": "goal-based (TAF)",
         "n": 120,
-        "accuracy_%": 81.7,
-        "mean_regret_usd": 19151,
+        "accuracy_%": 83.3,
+        "mean_regret_usd": 3039,
         "median_regret_usd": 0,
-        "zero_regret_%": 77.5,
+        "zero_regret_%": 79.2,
         "per_class_recall_%": {
           "APPROACH": 100.0,
           "HOLD": 50.0,
-          "DIVERT": 37.5
+          "DIVERT": 39.3
         }
       },
       {
         "agent": "learning (tuned thresholds)",
         "n": 120,
-        "accuracy_%": 84.2,
-        "mean_regret_usd": 19494,
+        "accuracy_%": 85.0,
+        "mean_regret_usd": 3103,
         "median_regret_usd": 0,
-        "zero_regret_%": 76.7,
+        "zero_regret_%": 77.5,
         "per_class_recall_%": {
           "APPROACH": 100.0,
-          "HOLD": 50.0,
-          "DIVERT": 46.9
+          "HOLD": 66.7,
+          "DIVERT": 42.9
         }
       },
       {
         "agent": "utility-based, Markov durations (ablation)",
         "n": 120,
-        "accuracy_%": 80.8,
-        "mean_regret_usd": 1766,
-        "median_regret_usd": 0,
-        "zero_regret_%": 75.0,
-        "per_class_recall_%": {
-          "APPROACH": 100.0,
-          "HOLD": 100.0,
-          "DIVERT": 28.1
-        }
-      },
-      {
-        "agent": "utility-based, uncalibrated (ablation)",
-        "n": 120,
         "accuracy_%": 87.5,
-        "mean_regret_usd": 1745,
+        "mean_regret_usd": 1839,
         "median_regret_usd": 0,
-        "zero_regret_%": 75.8,
+        "zero_regret_%": 77.5,
         "per_class_recall_%": {
           "APPROACH": 100.0,
           "HOLD": 50.0,
-          "DIVERT": 59.4
+          "DIVERT": 57.1
+        }
+      },
+      {
+        "agent": "utility-based, calibrated (ablation)",
+        "n": 120,
+        "accuracy_%": 85.8,
+        "mean_regret_usd": 1831,
+        "median_regret_usd": 0,
+        "zero_regret_%": 77.5,
+        "per_class_recall_%": {
+          "APPROACH": 100.0,
+          "HOLD": 66.7,
+          "DIVERT": 46.4
+        }
+      },
+      {
+        "agent": "utility-based, age-only durations (ablation)",
+        "n": 120,
+        "accuracy_%": 88.3,
+        "mean_regret_usd": 1781,
+        "median_regret_usd": 0,
+        "zero_regret_%": 77.5,
+        "per_class_recall_%": {
+          "APPROACH": 100.0,
+          "HOLD": 50.0,
+          "DIVERT": 60.7
+        }
+      },
+      {
+        "agent": "utility-based, airport weather models (ablation)",
+        "n": 120,
+        "accuracy_%": 90.8,
+        "mean_regret_usd": 1350,
+        "median_regret_usd": 0,
+        "zero_regret_%": 79.2,
+        "per_class_recall_%": {
+          "APPROACH": 100.0,
+          "HOLD": 66.7,
+          "DIVERT": 67.9
         }
       },
       {
         "agent": "utility-based (full agent)",
         "n": 120,
-        "accuracy_%": 80.8,
-        "mean_regret_usd": 1736,
+        "accuracy_%": 90.8,
+        "mean_regret_usd": 1354,
         "median_regret_usd": 0,
-        "zero_regret_%": 75.0,
+        "zero_regret_%": 79.2,
         "per_class_recall_%": {
           "APPROACH": 100.0,
-          "HOLD": 100.0,
-          "DIVERT": 28.1
+          "HOLD": 66.7,
+          "DIVERT": 67.9
         }
       }
     ]

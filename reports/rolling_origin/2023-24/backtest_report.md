@@ -11,9 +11,11 @@ Scenarios start at an airport whose latest report is LIFR or below minimums; out
 | model-based reflex | 8,068 | 0 | 78.5 | 21.5 | 0.5 | 0.0 | 0.01 | 0.2 |
 | goal-based (TAF) | 7,165 | 0 | 83.0 | 17.0 | 0.5 | 0.0 | 0.01 | 4.2 |
 | learning (tuned thresholds) | 7,344 | 0 | 82.0 | 18.0 | 0.5 | 0.0 | 0.01 | 3.2 |
-| utility-based, Markov durations (ablation) | 6,684 | 0 | 84.0 | 16.0 | 0.0 | 0.0 | 0.0 | 5.2 |
-| utility-based, uncalibrated (ablation) | 6,930 | 0 | 82.0 | 18.0 | 0.0 | 0.0 | 0.0 | 2.5 |
-| utility-based (full agent) | 6,684 | 0 | 84.0 | 16.0 | 0.0 | 0.0 | 0.0 | 5.2 |
+| utility-based, Markov durations (ablation) | 6,869 | 0 | 82.5 | 17.5 | 0.0 | 0.0 | 0.0 | 3.2 |
+| utility-based, calibrated (ablation) | 6,671 | 0 | 84.0 | 16.0 | 0.0 | 0.0 | 0.0 | 5.2 |
+| utility-based, age-only durations (ablation) | 6,930 | 0 | 82.0 | 18.0 | 0.0 | 0.0 | 0.0 | 2.5 |
+| utility-based, airport weather models (ablation) | 6,751 | 0 | 82.5 | 17.5 | 0.0 | 0.0 | 0.0 | 2.5 |
+| utility-based (full agent) | 6,751 | 0 | 82.5 | 17.5 | 0.0 | 0.0 | 0.0 | 2.5 |
 
 ## Hold-then-divert (holding that did not pay off)
 
@@ -23,9 +25,11 @@ Scenarios start at an airport whose latest report is LIFR or below minimums; out
 | learning (tuned thresholds) | 9.5 | 6.0 | 495 |
 | model-based reflex | 0.5 | 0.5 | 30 |
 | simple reflex | 0.5 | 0.5 | 30 |
-| utility-based (full agent) | 18.0 | 12.5 | 810 |
-| utility-based, Markov durations (ablation) | 18.0 | 12.5 | 810 |
-| utility-based, uncalibrated (ablation) | 8.5 | 5.0 | 345 |
+| utility-based (full agent) | 8.5 | 4.5 | 315 |
+| utility-based, Markov durations (ablation) | 10.0 | 6.0 | 450 |
+| utility-based, age-only durations (ablation) | 8.5 | 5.0 | 345 |
+| utility-based, airport weather models (ablation) | 8.5 | 4.5 | 315 |
+| utility-based, calibrated (ablation) | 17.5 | 12.0 | 795 |
 
 ## Weather durations: semi-Markov vs first-order Markov
 
@@ -64,4 +68,4 @@ Overall: semi-markov: log-loss 1.1805, Brier 0.1123; markov: log-loss 1.1765, Br
 
 Selected: **random_restart_hc** -> {'approach_min_p': 0.55, 'hold_min_p_improve': 0.2, 'max_hold_min': 60}
 
-Cost model (assumptions, USD): airborne_per_min=100, delay_per_min=75, diversion_fixed=35,000, missed_approach=1,500, second_diversion=60,000, emergency=2,000,000, risk_tolerance=150,000
+Cost model (assumptions, USD): airborne_per_min=100, delay_per_min=75, diversion_fixed=35,000, missed_approach=1,500, second_diversion=60,000, emergency=2,000,000, risk_tolerance=150,000, hold_penalty_per_min=0

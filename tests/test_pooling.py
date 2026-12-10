@@ -35,3 +35,13 @@ def test_station_chains_and_ablation_twin():
     twin = hmm.without_station_models()
     assert not twin.use_station_models() and np.allclose(twin.T15_for("KBOS"), T)
     assert hmm.station_T15                                              # the original keeps its airport models
+
+
+def test_airport_models_can_be_forced_on_for_the_ablation():
+    T = np.full((5, 5), 0.2)
+    hmm = WeatherHMM(T, np.full((4, 5, 5), 0.2), temper=0.5)
+    Ta = np.eye(5) * 0.5 + 0.1
+    hmm.set_station_models({"KBOS": Ta}, {"KBOS": hmm.hazard * 0.5}, {"adopted": True})
+    on = hmm.with_station_models()
+    assert on.use_station_models() and np.allclose(on.T15_for("KBOS"), Ta)
+    assert hmm.use_station_models() == C.APPLY_POOLING                 # the original follows the switch
