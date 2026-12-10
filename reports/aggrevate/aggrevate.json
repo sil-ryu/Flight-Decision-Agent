@@ -1,0 +1,201 @@
+{
+ "train_end": "2026-02-01 00:00:00",
+ "n_train": 218,
+ "n_test": 82,
+ "test_days": 62,
+ "history": [
+  {
+   "iteration": 0,
+   "new states": 60680,
+   "total states": 60680
+  },
+  {
+   "iteration": 1,
+   "new states": 25828,
+   "total states": 86508,
+   "mean stake of new states (utility)": 28861.9
+  },
+  {
+   "iteration": 2,
+   "new states": 23153,
+   "total states": 109661,
+   "mean stake of new states (utility)": 30023.0
+  },
+  {
+   "iteration": 3,
+   "new states": 22986,
+   "total states": 132647,
+   "mean stake of new states (utility)": 30490.4
+  },
+  {
+   "iteration": 4,
+   "new states": 22955,
+   "total states": 155602,
+   "mean stake of new states (utility)": 30118.4
+  }
+ ],
+ "table": [
+  {
+   "evaluation": "hand-written (divert now)",
+   "depth": 2,
+   "root states": 217,
+   "agrees with exact %": 96.3,
+   "mean regret $ (CE)": 190.0
+  },
+  {
+   "evaluation": "hand-written (divert now)",
+   "depth": 4,
+   "root states": 217,
+   "agrees with exact %": 99.5,
+   "mean regret $ (CE)": 4.0
+  },
+  {
+   "evaluation": "hand-written (divert now)",
+   "depth": 6,
+   "root states": 217,
+   "agrees with exact %": 100.0,
+   "mean regret $ (CE)": 0.0
+  },
+  {
+   "evaluation": "learned, W4 fit (all solved states)",
+   "depth": 2,
+   "root states": 217,
+   "agrees with exact %": 71.9,
+   "mean regret $ (CE)": 786.0
+  },
+  {
+   "evaluation": "learned, W4 fit (all solved states)",
+   "depth": 4,
+   "root states": 217,
+   "agrees with exact %": 92.2,
+   "mean regret $ (CE)": 83.0
+  },
+  {
+   "evaluation": "learned, W4 fit (all solved states)",
+   "depth": 6,
+   "root states": 217,
+   "agrees with exact %": 93.5,
+   "mean regret $ (CE)": 57.0
+  },
+  {
+   "evaluation": "AggreVaTe, iteration 1",
+   "depth": 2,
+   "root states": 217,
+   "agrees with exact %": 73.7,
+   "mean regret $ (CE)": 840.0
+  },
+  {
+   "evaluation": "AggreVaTe, iteration 1",
+   "depth": 4,
+   "root states": 217,
+   "agrees with exact %": 93.5,
+   "mean regret $ (CE)": 57.0
+  },
+  {
+   "evaluation": "AggreVaTe, iteration 1",
+   "depth": 6,
+   "root states": 217,
+   "agrees with exact %": 95.4,
+   "mean regret $ (CE)": 45.0
+  },
+  {
+   "evaluation": "AggreVaTe, iteration 2",
+   "depth": 2,
+   "root states": 217,
+   "agrees with exact %": 73.7,
+   "mean regret $ (CE)": 840.0
+  },
+  {
+   "evaluation": "AggreVaTe, iteration 2",
+   "depth": 4,
+   "root states": 217,
+   "agrees with exact %": 92.6,
+   "mean regret $ (CE)": 81.0
+  },
+  {
+   "evaluation": "AggreVaTe, iteration 2",
+   "depth": 6,
+   "root states": 217,
+   "agrees with exact %": 95.4,
+   "mean regret $ (CE)": 45.0
+  },
+  {
+   "evaluation": "AggreVaTe, iteration 3",
+   "depth": 2,
+   "root states": 217,
+   "agrees with exact %": 73.7,
+   "mean regret $ (CE)": 840.0
+  },
+  {
+   "evaluation": "AggreVaTe, iteration 3",
+   "depth": 4,
+   "root states": 217,
+   "agrees with exact %": 92.6,
+   "mean regret $ (CE)": 81.0
+  },
+  {
+   "evaluation": "AggreVaTe, iteration 3",
+   "depth": 6,
+   "root states": 217,
+   "agrees with exact %": 95.4,
+   "mean regret $ (CE)": 45.0
+  },
+  {
+   "evaluation": "AggreVaTe, iteration 4",
+   "depth": 2,
+   "root states": 217,
+   "agrees with exact %": 73.7,
+   "mean regret $ (CE)": 840.0
+  },
+  {
+   "evaluation": "AggreVaTe, iteration 4",
+   "depth": 4,
+   "root states": 217,
+   "agrees with exact %": 92.6,
+   "mean regret $ (CE)": 81.0
+  },
+  {
+   "evaluation": "AggreVaTe, iteration 4",
+   "depth": 6,
+   "root states": 217,
+   "agrees with exact %": 95.4,
+   "mean regret $ (CE)": 45.0
+  }
+ ],
+ "weights": {
+  "features": [
+   "bias",
+   "p_land_now",
+   "u_land_now",
+   "u_divert_now",
+   "mix_land_or_divert",
+   "fuel_h",
+   "missed",
+   "is_below_minimums",
+   "steps_held"
+  ],
+  "w4": [
+   -91974.69634314482,
+   123031.98473581583,
+   11.935473190378454,
+   1.1641368755609565,
+   -1.940518776820635,
+   26936.671445196873,
+   5813.849154929064,
+   2989.778861931126,
+   27978.26053668881
+  ],
+  "aggrevate": [
+   -30346.484244386036,
+   448.95533599978324,
+   23.976810987815586,
+   -0.09203227011327167,
+   0.5508548360989332,
+   26206.57437189201,
+   31797.41244213501,
+   -6797.091747019428,
+   63724.37455229582
+  ]
+ },
+ "adopted": false
+}
