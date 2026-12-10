@@ -33,6 +33,16 @@ Covariate model (airport L2 10) better than age only in 11 of 11 held-out groups
 | 4 | 5023 | 0.417 | 0.396 |
 | 5 | 5023 | 0.59 | 0.539 |
 
+## Venn-Abers intervals on P(landable within ...), leave one group out (W12)
+
+Raw = the hazard model's held-out probability; Venn-Abers = the merged probability p1 / (1 - p0 + p1). Width = p1 - p0, the model's own uncertainty about the number.
+
+| within | n | brier_raw | brier_venn_abers | log_loss_raw | log_loss_venn_abers | mean_width | max_width | quintiles_inside_interval |
+|---|---|---|---|---|---|---|---|---|
+| 30 min | 25136 | 0.1519 | 0.1517 | 0.4766 | 0.4754 | 0.0015 | 0.3966 | 5 of 5 |
+| 60 min | 25114 | 0.2139 | 0.213 | 0.6198 | 0.6155 | 0.0018 | 0.2283 | 5 of 5 |
+| 90 min | 25094 | 0.2374 | 0.2347 | 0.6711 | 0.6617 | 0.0018 | 0.2353 | 5 of 5 |
+
 ## Coefficients (final fit on all training rows)
 
 | term | coef | odds ratio | 15-min hazard at mean conditions |

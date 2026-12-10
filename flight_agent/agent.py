@@ -227,6 +227,16 @@ class FlightDecisionAgent:
                 "p_ends_in_15_min_by_age": dict(zip(["<1 h", "1-2 h", "2-4 h", ">=4 h"],
                                                     np.round((hz if hz is not None else self.hmm.hazard)[blm], 3).tolist())),
                 "age_only": dict(zip(["<1 h", "1-2 h", "2-4 h", ">=4 h"], np.round(self.hmm.hazard[blm], 3).tolist()))}
+            if hz is not None and self.blm_hazard.venn_abers:
+                # W12 Venn-Abers: how sure is the hazard model that the weather lifts before the fuel runs out?
+                from .w12_decisions.venn_abers import break_even_hold_probability, flag
+                dwell = int(fc.expected_dwell_min(0, blm) // cfg.hold_step_min)
+                lw = self.blm_hazard.landable_within(store, sit.dest, sit.time, dwell,
+                                                     sit.holding_fuel_min // cfg.hold_step_min)
+                p_star = break_even_hold_probability(lw["within_min"], cfg.costs, divert_minutes)
+                lw.update(break_even_p=round(p_star, 4),
+                          low_confidence=bool("interval" in lw and flag(tuple(lw["interval"]), p_star)))
+                det["forecast"]["blm_hazard"]["landable_before_fuel_runs_out"] = lw
         timings["hmm"] = time.perf_counter() - t
 
         # ---- Week 10: Bayesian network approach risk

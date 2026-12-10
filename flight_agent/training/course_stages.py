@@ -396,6 +396,9 @@ def stage_w11_blm_hazard(ctx, log) -> Dict:
           caption="Standardised covariates; airport effects are shrunk toward 0 (partial pooling).")
     chart(log, S, "Reliability of P(landable within 60 min)", rep["reliability_60min"], x="predicted", y="observed",
           kind="line", fmt=".2f")
+    if rep.get("venn_abers"):
+        table(log, S, "W12 Venn-Abers intervals on P(landable within ...), leave one group out", rep["venn_abers"],
+              caption="Width = p1 - p0: the model's own uncertainty about its probability.")
     cv = rep["cv_log_loss"]
     best = min((v for k, v in cv.items() if k.startswith("covariates")))
     headline(log, S, f"{rep['spells']:,} below-minimums spells: held-out log-loss {best:.4f} with covariates vs "

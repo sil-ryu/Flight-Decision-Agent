@@ -69,3 +69,26 @@ def test_round_trip_and_only_the_blm_row_changes():
     out = model.hazard_table(base, None, "KBOS", "2026-01-01")
     assert np.allclose(out[Hz.BLM], [0.3, 0.2, 0.15, 0.1])
     assert np.allclose(np.delete(out, Hz.BLM, axis=0), 0.1)
+
+
+def test_pava_is_isotonic_and_weighted():
+    from flight_agent.w12_decisions.venn_abers import pava
+    fit = pava(np.array([0.1, 0.5, 0.3, 0.9]), np.array([1.0, 1.0, 3.0, 1.0]))
+    assert np.all(np.diff(fit) >= 0)
+    assert np.allclose(fit[1:3], (0.5 + 3 * 0.3) / 4)
+
+
+def test_venn_abers_interval_brackets_and_narrows_with_data():
+    from flight_agent.w12_decisions.venn_abers import VennAbers, break_even_hold_probability, flag
+    rng = np.random.default_rng(0)
+    p = rng.random(5000)
+    y = (rng.random(5000) < p).astype(float)
+    big, small = VennAbers.from_pairs(p, y), VennAbers.from_pairs(p[:60], y[:60])
+    lo, hi = big.interval(0.4)
+    assert lo <= hi and abs(VennAbers.merge(lo, hi) - 0.4) < 0.08
+    s_lo, s_hi = small.interval(0.4)
+    assert (s_hi - s_lo) > (hi - lo)                      # thin calibration data -> wider interval
+    back = VennAbers.from_dict(big.to_dict())
+    assert np.allclose(back.interval(0.4), (lo, hi))
+    p_star = break_even_hold_probability(30, C.CostModel(), 20)
+    assert 0 < p_star < 1 and flag((p_star - 0.1, p_star + 0.1), p_star) and not flag((0.9, 0.95), p_star)

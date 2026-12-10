@@ -54,6 +54,7 @@ FILE = "blm_hazard.json"
 AIRPORT_L2_GRID = (1.0, 10.0, 100.0, 1e4)       # 1e4 ~ complete pooling (no airport effects)
 FEATURE_L2 = 1.0                                # on standardised features
 CLEAR_STEPS = (2, 4, 6)                         # P(clear within 30 / 60 / 90 min) checks
+VA_STEPS = 8                                    # Venn-Abers tables for "landable within 15 .. 120 min" (W12)
 EPS = 1e-6
 
 
@@ -251,8 +252,10 @@ def _groups(rows: pd.DataFrame) -> np.ndarray:
 
 # --------------------------------------------------------------------------- the model
 class BLMHazard:
-    def __init__(self, design: Optional[_Design], w: Optional[np.ndarray], adopted: bool, report: Dict):
+    def __init__(self, design: Optional[_Design], w: Optional[np.ndarray], adopted: bool, report: Dict,
+                 venn_abers: Optional[Dict] = None):
         self.design, self.w, self.adopted, self.report = design, w, adopted, report
+        self.venn_abers = venn_abers or {}          # k -> VennAbers for P(landable within k x 15 min)
 
     # ------------------------------------------------------------------ learning
     @classmethod
@@ -301,6 +304,17 @@ class BLMHazard:
         bins = np.clip(np.searchsorted(edges, p60, side="right") - 1, 0, 4)
         reliability = [{"quintile": q + 1, "n": int((bins == q).sum()), "predicted": round(float(p60[bins == q].mean()), 3),
                         "observed": round(float(o60[bins == q].mean()), 3)} for q in range(5) if (bins == q).any()]
+        # W12 Venn-Abers: calibration tables from the held-out predictions, and a leave-one-group-out check
+        from ..w12_decisions.venn_abers import VennAbers, evaluate_held_out
+        va_tables, va_eval = {}, []
+        dwell = rows["dwell"].to_numpy()
+        for k in range(1, VA_STEPS + 1):
+            cl, kn = observed_clear_within(rows, k)
+            pk = p_clear_within(oof_hb[best], dwell, k)
+            va_tables[k] = VennAbers.from_pairs(pk[kn], cl[kn])
+            if k in CLEAR_STEPS:
+                va_eval.append({"within": f"{15 * k} min",
+                                **evaluate_held_out(pk[kn], cl[kn].astype(float), groups[kn])})
         des, w = _fit("covariates", rows, best[1])
         coefs = [{"term": f"age {BUCKET_NAMES[b]} (intercept)", "coef": round(float(w[b]), 3),
                   "odds ratio": "-", "15-min hazard at mean conditions": round(float(_sigmoid(w[b])), 3)} for b in range(NB)]
@@ -318,11 +332,12 @@ class BLMHazard:
                                       "covariates": {g: round(x, 5) for g, x in cv[best]["per_group"].items()}},
             "clear_within": clear, "reliability_60min": reliability,
             "coefficients": coefs, "airport_effects": airports, "adopted": bool(adopted),
+            "venn_abers": va_eval,
         }
         echo(f"held-out log-loss: Markov {cv[('markov', None)]['pooled']:.4f}, age only {cv[age]['pooled']:.4f}, "
              f"covariates {cv[best]['pooled']:.4f} (better in {wins} of {n_groups} groups) -> "
              f"{'adopted' if adopted else 'not adopted'}")
-        return cls(des, w, adopted, report)
+        return cls(des, w, adopted, report, va_tables)
 
     # ------------------------------------------------------------------ use
     def bucket_hazards(self, store, station: str, as_of) -> np.ndarray:
@@ -330,6 +345,18 @@ class BLMHazard:
         X = features(store, station, [pd.Timestamp(as_of)])
         h = np.array([_sigmoid(float(self.design.matrix(np.array([b]), X, [station])[0] @ self.w)) for b in range(NB)])
         return np.clip(h, 1e-3, 0.999)
+
+    def landable_within(self, store, station: str, as_of, dwell_steps: int, steps: int) -> Dict:
+        """P(below minimums ends within `steps` x 15 min) from the conditions now, with its Venn-Abers
+        interval (W12): how sure the model is about this number."""
+        hb = self.bucket_hazards(store, station, as_of)[None, :]
+        k = int(max(1, min(steps, VA_STEPS)))
+        p = float(p_clear_within(hb, np.array([dwell_steps]), k)[0])
+        out = {"within_min": 15 * k, "p": round(p, 4)}
+        if k in self.venn_abers:
+            p0, p1 = self.venn_abers[k].interval(p)
+            out.update(interval=[round(p0, 4), round(p1, 4)], width=round(p1 - p0, 4))
+        return out
 
     @staticmethod
     def applies(store, station: str, as_of) -> bool:
@@ -351,7 +378,8 @@ class BLMHazard:
     def to_dict(self) -> Dict:
         d = self.design
         return {"w": self.w.tolist(), "mean": d.mean.tolist(), "sd": d.sd.tolist(), "airports": d.airports,
-                "airport_l2": d.airport_l2, "features": FEATURES, "adopted": self.adopted, "report": self.report}
+                "airport_l2": d.airport_l2, "features": FEATURES, "adopted": self.adopted, "report": self.report,
+                "venn_abers": {str(k): v.to_dict() for k, v in self.venn_abers.items()}}
 
     @classmethod
     def from_dict(cls, data: Dict) -> "BLMHazard":
@@ -360,7 +388,11 @@ class BLMHazard:
         des = _Design.__new__(_Design)
         des.kind, des.airports, des.airport_l2 = "covariates", data["airports"], data["airport_l2"]
         des.mean, des.sd = np.array(data["mean"]), np.array(data["sd"])
-        return cls(des, np.array(data["w"]), bool(data["adopted"]), data["report"])
+        if "venn_abers" not in data:
+            raise ValueError("saved hazard model has no Venn-Abers tables")
+        from ..w12_decisions.venn_abers import VennAbers
+        va = {int(k): VennAbers.from_dict(v) for k, v in data["venn_abers"].items()}
+        return cls(des, np.array(data["w"]), bool(data["adopted"]), data["report"], va)
 
     def save(self, path=None):
         path = path or C.MODEL_DIR / FILE
@@ -398,6 +430,11 @@ def to_markdown(rep: Dict) -> str:
     L += tbl(rep["clear_within"])
     L += ["", "## Reliability of the covariate model's P(landable within 60 min), held-out quintiles", ""]
     L += tbl(rep["reliability_60min"])
+    if rep.get("venn_abers"):
+        L += ["", "## Venn-Abers intervals on P(landable within ...), leave one group out (W12)", "",
+              "Raw = the hazard model's held-out probability; Venn-Abers = the merged probability p1 / (1 - p0 + p1). "
+              "Width = p1 - p0, the model's own uncertainty about the number.", ""]
+        L += tbl(rep["venn_abers"])
     L += ["", "## Coefficients (final fit on all training rows)", ""]
     L += tbl(rep["coefficients"])
     L += ["", "Airport effects (log-odds, shrunk toward 0): " +
