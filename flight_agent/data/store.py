@@ -16,6 +16,7 @@ from __future__ import annotations
 import ast
 import bisect
 import csv
+import os
 import pickle
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -177,7 +178,7 @@ class WeatherStore:
         pireps = load_pireps()
         airports = load_airports()
         C.PROCESSED.mkdir(parents=True, exist_ok=True)
-        tmp = cache.with_suffix(".tmp")
+        tmp = cache.with_suffix(f".{os.getpid()}.tmp")   # one per process: parallel builders do not collide
         with open(tmp, "wb") as fh:
             pickle.dump((metar, tafs, pireps, airports), fh)
         tmp.replace(cache)                       # atomic: parallel readers never see half a file

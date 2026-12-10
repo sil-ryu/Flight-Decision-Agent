@@ -1,0 +1,523 @@
+{
+  "n_flights": 200,
+  "n_storm_days": 42,
+  "oracle_labels": {
+    "APPROACH": 156,
+    "DIVERT": 34,
+    "HOLD": 10
+  },
+  "oracle_mean_cost_usd": 6415,
+  "agents": [
+    {
+      "agent": "simple reflex",
+      "n": 200,
+      "agreement_%": 93.0,
+      "mean_cost_usd": 19654,
+      "mean_regret_usd": 13239,
+      "cvar95_regret_usd": 225751,
+      "emergencies": 1,
+      "mean_regret_excl_emergencies_usd": 3202,
+      "misses": [
+        {
+          "error": "approached, should have diverted",
+          "n": 4,
+          "regret_usd": 2093541
+        },
+        {
+          "error": "diverted, holding would have landed",
+          "n": 9,
+          "regret_usd": 265666
+        },
+        {
+          "error": "approached, should have held",
+          "n": 1,
+          "regret_usd": 38765
+        }
+      ],
+      "role": ""
+    },
+    {
+      "agent": "model-based reflex",
+      "n": 200,
+      "agreement_%": 93.0,
+      "mean_cost_usd": 19654,
+      "mean_regret_usd": 13239,
+      "cvar95_regret_usd": 225751,
+      "emergencies": 1,
+      "mean_regret_excl_emergencies_usd": 3202,
+      "misses": [
+        {
+          "error": "approached, should have diverted",
+          "n": 4,
+          "regret_usd": 2093541
+        },
+        {
+          "error": "diverted, holding would have landed",
+          "n": 9,
+          "regret_usd": 265666
+        },
+        {
+          "error": "approached, should have held",
+          "n": 1,
+          "regret_usd": 38765
+        }
+      ],
+      "role": ""
+    },
+    {
+      "agent": "goal-based (TAF)",
+      "n": 200,
+      "agreement_%": 86.5,
+      "mean_cost_usd": 18970,
+      "mean_regret_usd": 12555,
+      "cvar95_regret_usd": 215911,
+      "emergencies": 1,
+      "mean_regret_excl_emergencies_usd": 2517,
+      "misses": [
+        {
+          "error": "approached, should have diverted",
+          "n": 4,
+          "regret_usd": 2093541
+        },
+        {
+          "error": "held, should have diverted at once",
+          "n": 21,
+          "regret_usd": 170277
+        },
+        {
+          "error": "approached, should have held",
+          "n": 1,
+          "regret_usd": 38765
+        },
+        {
+          "error": "diverted, holding would have landed",
+          "n": 1,
+          "regret_usd": 26702
+        }
+      ],
+      "role": ""
+    },
+    {
+      "agent": "learning (tuned thresholds)",
+      "n": 200,
+      "agreement_%": 91.0,
+      "mean_cost_usd": 18997,
+      "mean_regret_usd": 12581,
+      "cvar95_regret_usd": 220153,
+      "emergencies": 1,
+      "mean_regret_excl_emergencies_usd": 2544,
+      "misses": [
+        {
+          "error": "approached, should have diverted",
+          "n": 4,
+          "regret_usd": 2093541
+        },
+        {
+          "error": "diverted, holding would have landed",
+          "n": 3,
+          "regret_usd": 85784
+        },
+        {
+          "error": "held, should have diverted at once",
+          "n": 10,
+          "regret_usd": 77597
+        },
+        {
+          "error": "approached, should have held",
+          "n": 1,
+          "regret_usd": 38765
+        }
+      ],
+      "role": "non-clairvoyant benchmark"
+    },
+    {
+      "agent": "utility-based, Markov durations (ablation)",
+      "n": 200,
+      "agreement_%": 90.5,
+      "mean_cost_usd": 8238,
+      "mean_regret_usd": 1823,
+      "cvar95_regret_usd": 26710,
+      "emergencies": 0,
+      "mean_regret_excl_emergencies_usd": 1823,
+      "misses": [
+        {
+          "error": "diverted, holding would have landed",
+          "n": 4,
+          "regret_usd": 122226
+        },
+        {
+          "error": "held, should have diverted at once",
+          "n": 15,
+          "regret_usd": 100077
+        }
+      ],
+      "role": ""
+    },
+    {
+      "agent": "utility-based, calibrated (ablation)",
+      "n": 200,
+      "agreement_%": 84.5,
+      "mean_cost_usd": 8271,
+      "mean_regret_usd": 1856,
+      "cvar95_regret_usd": 22280,
+      "emergencies": 0,
+      "mean_regret_excl_emergencies_usd": 1856,
+      "misses": [
+        {
+          "error": "held, should have diverted at once",
+          "n": 27,
+          "regret_usd": 174985
+        },
+        {
+          "error": "diverted, holding would have landed",
+          "n": 4,
+          "regret_usd": 122221
+        }
+      ],
+      "role": ""
+    },
+    {
+      "agent": "utility-based, age-only durations (ablation)",
+      "n": 200,
+      "agreement_%": 91.0,
+      "mean_cost_usd": 8212,
+      "mean_regret_usd": 1797,
+      "cvar95_regret_usd": 26709,
+      "emergencies": 0,
+      "mean_regret_excl_emergencies_usd": 1797,
+      "misses": [
+        {
+          "error": "diverted, holding would have landed",
+          "n": 4,
+          "regret_usd": 122226
+        },
+        {
+          "error": "held, should have diverted at once",
+          "n": 14,
+          "regret_usd": 94819
+        }
+      ],
+      "role": ""
+    },
+    {
+      "agent": "utility-based, pooled weather model (ablation)",
+      "n": 200,
+      "agreement_%": 90.5,
+      "mean_cost_usd": 8238,
+      "mean_regret_usd": 1823,
+      "cvar95_regret_usd": 26710,
+      "emergencies": 0,
+      "mean_regret_excl_emergencies_usd": 1823,
+      "misses": [
+        {
+          "error": "diverted, holding would have landed",
+          "n": 4,
+          "regret_usd": 122226
+        },
+        {
+          "error": "held, should have diverted at once",
+          "n": 15,
+          "regret_usd": 100083
+        }
+      ],
+      "role": ""
+    },
+    {
+      "agent": "utility-based (full agent)",
+      "n": 200,
+      "agreement_%": 90.5,
+      "mean_cost_usd": 8238,
+      "mean_regret_usd": 1823,
+      "cvar95_regret_usd": 26710,
+      "emergencies": 0,
+      "mean_regret_excl_emergencies_usd": 1823,
+      "misses": [
+        {
+          "error": "diverted, holding would have landed",
+          "n": 4,
+          "regret_usd": 122226
+        },
+        {
+          "error": "held, should have diverted at once",
+          "n": 15,
+          "regret_usd": 100083
+        }
+      ],
+      "role": "reference"
+    }
+  ],
+  "paired_vs_reference": [
+    {
+      "agent": "simple reflex",
+      "vs": "utility-based (full agent)",
+      "cost_diff_usd (agent - reference)": {
+        "mean": 11415.957,
+        "ci95": [
+          406.642,
+          36907.112
+        ],
+        "p_bootstrap": 0.0084
+      },
+      "regret_diff_usd": {
+        "mean": 11415.957,
+        "ci95": [
+          406.642,
+          36907.112
+        ],
+        "p_bootstrap": 0.0084
+      },
+      "agreement_diff_points": {
+        "mean": 2.5,
+        "ci95": [
+          -2.162,
+          7.487
+        ],
+        "p_bootstrap": 0.3496
+      },
+      "mcnemar": {
+        "reference_right_only": 8,
+        "agent_right_only": 13,
+        "p_exact": 0.3833
+      },
+      "decisions_that_differ": 24
+    },
+    {
+      "agent": "model-based reflex",
+      "vs": "utility-based (full agent)",
+      "cost_diff_usd (agent - reference)": {
+        "mean": 11415.957,
+        "ci95": [
+          406.642,
+          36907.112
+        ],
+        "p_bootstrap": 0.0084
+      },
+      "regret_diff_usd": {
+        "mean": 11415.957,
+        "ci95": [
+          406.642,
+          36907.112
+        ],
+        "p_bootstrap": 0.0084
+      },
+      "agreement_diff_points": {
+        "mean": 2.5,
+        "ci95": [
+          -2.162,
+          7.487
+        ],
+        "p_bootstrap": 0.3496
+      },
+      "mcnemar": {
+        "reference_right_only": 8,
+        "agent_right_only": 13,
+        "p_exact": 0.3833
+      },
+      "decisions_that_differ": 24
+    },
+    {
+      "agent": "goal-based (TAF)",
+      "vs": "utility-based (full agent)",
+      "cost_diff_usd (agent - reference)": {
+        "mean": 10731.498,
+        "ci95": [
+          -269.5,
+          35948.61
+        ],
+        "p_bootstrap": 0.1052
+      },
+      "regret_diff_usd": {
+        "mean": 10731.498,
+        "ci95": [
+          -269.5,
+          35948.61
+        ],
+        "p_bootstrap": 0.1052
+      },
+      "agreement_diff_points": {
+        "mean": -4.0,
+        "ci95": [
+          -7.369,
+          -0.613
+        ],
+        "p_bootstrap": 0.0266
+      },
+      "mcnemar": {
+        "reference_right_only": 10,
+        "agent_right_only": 2,
+        "p_exact": 0.0386
+      },
+      "decisions_that_differ": 28
+    },
+    {
+      "agent": "learning (tuned thresholds)",
+      "vs": "utility-based (full agent)",
+      "cost_diff_usd (agent - reference)": {
+        "mean": 10758.274,
+        "ci95": [
+          -166.744,
+          35987.165
+        ],
+        "p_bootstrap": 0.0828
+      },
+      "regret_diff_usd": {
+        "mean": 10758.274,
+        "ci95": [
+          -166.744,
+          35987.165
+        ],
+        "p_bootstrap": 0.0828
+      },
+      "agreement_diff_points": {
+        "mean": 0.5,
+        "ci95": [
+          -2.326,
+          3.804
+        ],
+        "p_bootstrap": 0.8474
+      },
+      "mcnemar": {
+        "reference_right_only": 5,
+        "agent_right_only": 6,
+        "p_exact": 1.0
+      },
+      "decisions_that_differ": 20
+    },
+    {
+      "agent": "utility-based, Markov durations (ablation)",
+      "vs": "utility-based (full agent)",
+      "cost_diff_usd (agent - reference)": {
+        "mean": -0.031,
+        "ci95": [
+          -0.11,
+          0.0
+        ],
+        "p_bootstrap": 0.7294
+      },
+      "regret_diff_usd": {
+        "mean": -0.031,
+        "ci95": [
+          -0.11,
+          0.0
+        ],
+        "p_bootstrap": 0.7294
+      },
+      "agreement_diff_points": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p_bootstrap": 1.0
+      },
+      "mcnemar": {
+        "reference_right_only": 0,
+        "agent_right_only": 0,
+        "p_exact": 1.0
+      },
+      "decisions_that_differ": 0
+    },
+    {
+      "agent": "utility-based, calibrated (ablation)",
+      "vs": "utility-based (full agent)",
+      "cost_diff_usd (agent - reference)": {
+        "mean": 32.65,
+        "ci95": [
+          -577.832,
+          631.588
+        ],
+        "p_bootstrap": 0.861
+      },
+      "regret_diff_usd": {
+        "mean": 32.65,
+        "ci95": [
+          -577.832,
+          631.588
+        ],
+        "p_bootstrap": 0.861
+      },
+      "agreement_diff_points": {
+        "mean": -6.0,
+        "ci95": [
+          -11.161,
+          -1.156
+        ],
+        "p_bootstrap": 0.014
+      },
+      "mcnemar": {
+        "reference_right_only": 13,
+        "agent_right_only": 1,
+        "p_exact": 0.0018
+      },
+      "decisions_that_differ": 17
+    },
+    {
+      "agent": "utility-based, age-only durations (ablation)",
+      "vs": "utility-based (full agent)",
+      "cost_diff_usd (agent - reference)": {
+        "mean": -26.25,
+        "ci95": [
+          -92.115,
+          0.0
+        ],
+        "p_bootstrap": 0.726
+      },
+      "regret_diff_usd": {
+        "mean": -26.25,
+        "ci95": [
+          -92.115,
+          0.0
+        ],
+        "p_bootstrap": 0.726
+      },
+      "agreement_diff_points": {
+        "mean": 0.5,
+        "ci95": [
+          0.0,
+          1.755
+        ],
+        "p_bootstrap": 0.726
+      },
+      "mcnemar": {
+        "reference_right_only": 1,
+        "agent_right_only": 2,
+        "p_exact": 1.0
+      },
+      "decisions_that_differ": 3
+    },
+    {
+      "agent": "utility-based, pooled weather model (ablation)",
+      "vs": "utility-based (full agent)",
+      "cost_diff_usd (agent - reference)": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p_bootstrap": 1.0
+      },
+      "regret_diff_usd": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p_bootstrap": 1.0
+      },
+      "agreement_diff_points": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p_bootstrap": 1.0
+      },
+      "mcnemar": {
+        "reference_right_only": 0,
+        "agent_right_only": 0,
+        "p_exact": 1.0
+      },
+      "decisions_that_differ": 0
+    }
+  ]
+}

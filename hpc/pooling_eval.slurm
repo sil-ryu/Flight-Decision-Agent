@@ -7,6 +7,7 @@
 #   sbatch --array=0-5 hpc/pooling_eval.slurm
 #SBATCH --job-name=fa-pool
 #SBATCH --partition=gpu
+#SBATCH --qos=ai
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=2
