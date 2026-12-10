@@ -1,0 +1,6 @@
+station,valid,column,old,new,reason
+ISP,2026-01-11 21:56:00+00:00,ceiling_ft,99999.0,25000.0,ceiling from the raw text (5th layer not stored by IEM / COR layers not updated)
+LGA,2025-11-16 13:51:00+00:00,ceiling_ft,99999.0,25000.0,ceiling from the raw text (5th layer not stored by IEM / COR layers not updated)
+LGA,2025-12-25 20:26:00+00:00,ceiling_ft,99999.0,25000.0,ceiling from the raw text (5th layer not stored by IEM / COR layers not updated)
+PVD,2025-11-17 13:51:00+00:00,ceiling_ft,99999.0,25000.0,ceiling from the raw text (5th layer not stored by IEM / COR layers not updated)
+PVD,2026-02-26 16:51:00+00:00,ceiling_ft,25000.0,99999.0,ceiling from the raw text (5th layer not stored by IEM / COR layers not updated)

@@ -21,6 +21,7 @@ ISP,2026-01-01 13:56,relh,81.54,57.53,recalculated after tmpf/dwpf fix
 ISP,2026-01-01 13:56,feel,22.47,12.86,recalculated after tmpf/dwpf fix
 HPN,2025-12-14 03:56,dwpf,27.0,24.8,COR text 00/M04 -> -4 C
 ALB,2026-03-01 12:54,(row),row present,row dropped,stray report inconsistent with 12:51 and 13:07
+BOS,2026-03-16 22:46,(row),row present,row dropped,stray report: 0SM FG but RVR P6000FT; 22:10/22:48/22:54 reports 9SM (user decision 2026-12-09)
 ORH,2026-01-05 22:54,drct,160.0,,VRB wind in COR report has no direction
 ORH,2026-02-25 13:10,drct,170.0,,VRB wind in COR report has no direction
 ORH,2026-03-03 19:01,drct,180.0,,VRB wind in COR report has no direction

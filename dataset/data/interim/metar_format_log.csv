@@ -1,0 +1,5 @@
+step,column,rows,old,new,reason
+VV,skyc1,2161,'VV ','VV',trailing space removed; vertical visibility (sky obscured)
+trace,p01i,7558,'T',0.001,trace = precipitation below 0.01 in; kept above 0 so the report is not recorded as dry
+type,p01i,52118,text,float64,numbers stored as text converted to numbers (values unchanged)
+type,valid,52118,text 'YYYY-MM-DD HH:MM',"datetime64[ns, UTC]",date-time type for time-based work; values unchanged

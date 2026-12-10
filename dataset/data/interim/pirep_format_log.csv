@@ -1,0 +1,8 @@
+column,from,to,note
+ic_intensity / tb_intensity,free text,ordered category NEG<TRC<LGT<LGT-MOD<MOD<MOD-SEV<SEV<EXTRM,+ integer code 0..7 in ic_level / tb_level; NaN = not reported or no intensity word
+ic_reported / tb_reported,'None' / empty,bool,False = field absent = not reported (not 'none')
+ic_type / tb_type,free text,"category RIME/CLR/MX/MULTI, CHOP/CAT/LLWS/MWAVE/MULTI",NaN = no type word
+ic_alt_*_ft / tb_alt_*_ft,3-digit groups in the field,float feet,NaN = at the aircraft level
+llws,"/TB, /RM text",bool,"LLWS, +/-nKT, GAIN/LOSS"
+fl_ft,decoded in 02,float feet,NaN kept; phase in fl_note
+categorical text columns,object,category,"report_location, aircraft, artcc, fl_note, types"
