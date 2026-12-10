@@ -170,8 +170,8 @@ P(leave | dwell) is learned per dwell bucket from observed runs, and the planner
 so a 4-hour fog is not expected to lift as fast as one that formed 15 minutes ago. To compare,
 `FlightDecisionAgent(durations="markov")` (or the dashboard's sidebar switch) gives the old first-order model.
 
-Result: it is **not cheaper**. On the Feb–Mar 2026 test flights both agents make the same first decision on 119
-of 120 ($11,517 vs $11,547 per flight; paired difference $30, CI [$0, $76]). Over the five rolling-origin test
+Result: it is **not cheaper**. On the Feb–Mar 2026 test flights both agents make the same first decision on 118
+of 120 ($11,526 vs $11,522 per flight; paired difference -$4, CI [-$81, $59]). Over the five rolling-origin test
 winters they differ on 6 of 1,000 flights ($37, CI [-$100, $219]).
 The TAF evidence already carries most of the persistence, so adding the duration model mainly double-counts
 it for old spells. See

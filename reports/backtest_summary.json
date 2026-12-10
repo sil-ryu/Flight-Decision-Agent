@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09 17:52:59.920352",
+  "generated": "2026-12-10 01:50:41.029496",
   "train_period": [
     "2015-11-01 00:51:00",
     "2026-02-01 00:00"
@@ -19,7 +19,7 @@
       "emergency_%": 0.83,
       "missed_approaches_per_flight": 0.05,
       "mean_hold_min": 0.8,
-      "seconds": 0.3
+      "seconds": 0.2
     },
     "model-based reflex": {
       "scenarios": 120,
@@ -55,23 +55,11 @@
       "emergency_%": 0.83,
       "missed_approaches_per_flight": 0.05,
       "mean_hold_min": 5.6,
-      "seconds": 11.8
+      "seconds": 11.1
     },
     "utility-based, Markov durations (ablation)": {
       "scenarios": 120,
-      "mean_cost_usd": 11547.0,
-      "median_cost_usd": 0.0,
-      "landed_at_destination_%": 72.5,
-      "diverted_%": 27.5,
-      "second_diversion_%": 0.0,
-      "emergency_%": 0.0,
-      "missed_approaches_per_flight": 0.0,
-      "mean_hold_min": 8.6,
-      "seconds": 81.3
-    },
-    "utility-based, uncalibrated (ablation)": {
-      "scenarios": 120,
-      "mean_cost_usd": 11526.0,
+      "mean_cost_usd": 11522.0,
       "median_cost_usd": 0.0,
       "landed_at_destination_%": 70.8,
       "diverted_%": 29.2,
@@ -79,9 +67,9 @@
       "emergency_%": 0.0,
       "missed_approaches_per_flight": 0.0,
       "mean_hold_min": 5.0,
-      "seconds": 98.6
+      "seconds": 69.7
     },
-    "utility-based (full agent)": {
+    "utility-based, calibrated (ablation)": {
       "scenarios": 120,
       "mean_cost_usd": 11517.0,
       "median_cost_usd": 0.0,
@@ -91,7 +79,19 @@
       "emergency_%": 0.0,
       "missed_approaches_per_flight": 0.0,
       "mean_hold_min": 8.5,
-      "seconds": 114.5
+      "seconds": 114.7
+    },
+    "utility-based (full agent)": {
+      "scenarios": 120,
+      "mean_cost_usd": 11526.0,
+      "median_cost_usd": 0.0,
+      "landed_at_destination_%": 70.8,
+      "diverted_%": 29.2,
+      "second_diversion_%": 0.0,
+      "emergency_%": 0.0,
+      "missed_approaches_per_flight": 0.0,
+      "mean_hold_min": 5.0,
+      "seconds": 98.9
     }
   },
   "tuning": {
@@ -154,7 +154,7 @@
       }
     ],
     "distinct_policies_evaluated": 172,
-    "seconds": 40.9,
+    "seconds": 40.8,
     "all_policy_costs": [
       8779.278744739397,
       8779.278744739397,
@@ -427,19 +427,19 @@
       "minutes_held_before_diverting": 60
     },
     "utility-based (full agent)": {
-      "held_%": 22.5,
-      "held_then_diverted_%": 20.0,
-      "minutes_held_before_diverting": 930
-    },
-    "utility-based, Markov durations (ablation)": {
-      "held_%": 22.5,
-      "held_then_diverted_%": 20.0,
-      "minutes_held_before_diverting": 945
-    },
-    "utility-based, uncalibrated (ablation)": {
       "held_%": 12.5,
       "held_then_diverted_%": 11.7,
       "minutes_held_before_diverting": 585
+    },
+    "utility-based, Markov durations (ablation)": {
+      "held_%": 13.3,
+      "held_then_diverted_%": 12.5,
+      "minutes_held_before_diverting": 585
+    },
+    "utility-based, calibrated (ablation)": {
+      "held_%": 22.5,
+      "held_then_diverted_%": 20.0,
+      "minutes_held_before_diverting": 930
     }
   },
   "hazard": {

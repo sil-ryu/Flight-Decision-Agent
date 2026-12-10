@@ -11,9 +11,9 @@ Scenarios start at an airport whose latest report is LIFR or below minimums; out
 | model-based reflex | 28,735 | 0 | 70.0 | 29.2 | 1.7 | 0.83 | 0.05 | 0.8 |
 | goal-based (TAF) | 28,933 | 0 | 71.7 | 27.5 | 0.8 | 0.83 | 0.05 | 8.2 |
 | learning (tuned thresholds) | 29,275 | 0 | 70.8 | 28.3 | 1.7 | 0.83 | 0.05 | 5.6 |
-| utility-based, Markov durations (ablation) | 11,547 | 0 | 72.5 | 27.5 | 0.0 | 0.0 | 0.0 | 8.6 |
-| utility-based, uncalibrated (ablation) | 11,526 | 0 | 70.8 | 29.2 | 0.0 | 0.0 | 0.0 | 5.0 |
-| utility-based (full agent) | 11,517 | 0 | 72.5 | 27.5 | 0.0 | 0.0 | 0.0 | 8.5 |
+| utility-based, Markov durations (ablation) | 11,522 | 0 | 70.8 | 29.2 | 0.0 | 0.0 | 0.0 | 5.0 |
+| utility-based, calibrated (ablation) | 11,517 | 0 | 72.5 | 27.5 | 0.0 | 0.0 | 0.0 | 8.5 |
+| utility-based (full agent) | 11,526 | 0 | 70.8 | 29.2 | 0.0 | 0.0 | 0.0 | 5.0 |
 
 ## Hold-then-divert (holding that did not pay off)
 
@@ -23,9 +23,9 @@ Scenarios start at an airport whose latest report is LIFR or below minimums; out
 | learning (tuned thresholds) | 15.8 | 14.2 | 630 |
 | model-based reflex | 2.5 | 1.7 | 60 |
 | simple reflex | 2.5 | 1.7 | 60 |
-| utility-based (full agent) | 22.5 | 20.0 | 930 |
-| utility-based, Markov durations (ablation) | 22.5 | 20.0 | 945 |
-| utility-based, uncalibrated (ablation) | 12.5 | 11.7 | 585 |
+| utility-based (full agent) | 12.5 | 11.7 | 585 |
+| utility-based, Markov durations (ablation) | 13.3 | 12.5 | 585 |
+| utility-based, calibrated (ablation) | 22.5 | 20.0 | 930 |
 
 ## Weather durations: semi-Markov vs first-order Markov
 
@@ -79,39 +79,36 @@ approach the rule book bans. Its first action is the label. Details: `flight_age
 | simple reflex | 93.3 | 18,288 | 312,324 | 100 / 0 / 90.3 |
 | learning (tuned thresholds) | 85.0 | 18,828 | 311,127 | 100 / 60 / 48.4 |
 | goal-based (TAF) | 82.5 | 18,486 | 304,254 | 100 / 60 / 38.7 |
-| utility-based, Markov durations (ablation) | 81.7 | 1,100 | 14,157 | 100 / 100 / 29.0 |
-| utility-based, uncalibrated (ablation) | 88.3 | 1,079 | 19,908 | 100 / 60 / 61.3 |
-| utility-based (full agent) | 81.7 | 1,070 | 14,157 | 100 / 100 / 29.0 |
+| utility-based, Markov durations (ablation) | 87.5 | 1,075 | 19,908 | 100 / 60 / 58.1 |
+| utility-based, calibrated (ablation) | 81.7 | 1,070 | 14,157 | 100 / 100 / 29.0 |
+| utility-based (full agent) | 88.3 | 1,079 | 19,908 | 100 / 60 / 61.3 |
 
 Labels on the 120 test flights (23 storm days): APPROACH 84, DIVERT 31, HOLD 5.
 
 ## Reading the results (honest analysis)
 
-* **This run trains on ten winters (Nov 2015 - Jan 2026)**, not one. The test flights are the same 120 as in
-  the single-winter run, which is archived with its analysis in `reports/single_winter_2025-26/` (models in
-  `dataset/data/processed/single_winter_2025-26/`). Training and evaluation ran on the ISU HPC as the `headline`
-  fold of the rolling-origin array (Slurm job 65912_0, 4 CPUs, 56 min).
-* **More data fixed most of what calibration was fixing.** With one winter the planner's raw P(land | hold) on
-  approach-banned decisions was worse than the base rate (log-loss 0.477 vs 0.468). With ten winters, on 713 such
-  decisions (base rate 0.17), it is clearly better: CV log-loss 0.389 vs 0.462. Platt scaling still wins the
-  grouped CV, but only just (0.378), and it is a milder map (0.1% -> 1.1%, 1% -> 4.4%, 50% -> 41%).
-* **On the headline flights calibration no longer changes the cost.** The uncalibrated agent's regret fell from
-  $1,448 (one winter) to $1,079 (ten winters), and the calibrated agent's from $1,100 to $1,070. Paired difference
-  $9 per flight, 95% CI [-$656, +$579]. Calibration still costs agreement (88.3% -> 81.7%, McNemar p = 0.039) and
-  still lowers tail regret (CVaR95 $19,908 -> $14,157).
-* **Over five more test winters calibration does not pay** (`reports/rolling_origin/summary.md`, 1,000 flights on
-  233 storm days). The uncalibrated agent is cheaper in four of five winters, by $157 per flight pooled, CI
-  [-$384, +$77]; agreement is 3.8 points higher without calibration (CI [2.0, 5.7], McNemar p < 0.001). Tail regret
-  is about the same (CVaR95 $24,864 vs $23,457). The single-winter benefit of calibration was mostly a small-data
-  effect.
-* **The utility-based agent's advantage over the baselines does hold across winters.** Pooled over the five rolling
-  winters it saves $10,270-11,007 per flight against every baseline (CIs exclude zero). The baselines reach
-  fuel emergencies on 5 of 1,000 flights; the utility-based agents on none. Without emergencies baseline regret is
-  $1,710-2,447 per flight vs $1,476 for the full agent. In 2023-24, a winter with no baseline emergency, the gap
-  shrinks to $1,381 vs $900.
-* **Semi-Markov vs Markov durations: still no difference.** On the headline flights they differ on 1 of 120
-  decisions ($30, CI [$0, $76]); pooled, on 6 of 1,000 ($37, CI [-$100, $219]).
-* **Where regret comes from.** Pooled, 119 misses are "held, should have diverted at once" ($709k in total) and
-  12 are "diverted, holding would have landed" ($257k). On the headline flights all 22 misses are the first kind
-  ($90k).
-* Every look at test data, including the rolling folds, is logged in `reports/test_set_looks.jsonl`.
+* **Models are trained on ten winters (Nov 2015 - Jan 2026)**; the test flights are the same 120 as in the
+  single-winter run, which is archived with its analysis in `reports/single_winter_2025-26/`. Models come from the
+  `headline` rolling-origin fold (Slurm job 65912_0). This evaluation (job 65920, no retraining) re-ran the
+  backtest after the change below.
+* **The W12 hold calibration is now off by default** (`FLIGHT_HOLD_CALIBRATION=1` switches it on). Training still
+  fits it: with ten winters the raw P(land | hold) on 713 approach-banned decisions is already much better than the
+  base rate (CV log-loss 0.389 vs 0.462), and Platt scaling improves it only to 0.378. In decisions it did not pay:
+  over five rolling-origin test winters (`reports/rolling_origin/summary.md`, 1,000 flights on 233 storm days)
+  the uncalibrated agent was cheaper in four of five winters, by $157 per flight pooled, CI [-$384, +$77], and
+  agreed with the oracle 3.8 points more often (McNemar p < 0.001). Tail regret was about the same
+  (CVaR95 $24,864 uncalibrated vs $23,457).
+* **On these 120 flights the two are tied on cost.** The calibrated ablation is $9 per flight cheaper, CI
+  [-$579, +$656]; it holds more (22.5% of flights vs 12.5%) and agrees with the oracle 6.7 points less
+  (McNemar p = 0.039). Its tail regret is lower here (CVaR95 $14,157 vs $19,908), but that did not hold across
+  winters.
+* **The utility-based agent's advantage over the baselines holds across winters.** Here it saves $17.2k-17.7k per
+  flight; most of that is one episode (KORH, 2026-03-05 23:52, 20 min of holding fuel), where every baseline flew
+  two missed approaches and ended in a fuel EMERGENCY ($2M safety placeholder) while the utility-based agents
+  diverted at once. Excluding emergencies baseline regret is $1,559-2,099 vs $1,079. Pooled over the five rolling
+  winters the saving is $10.3k-11.0k per flight with CIs excluding zero; baselines had 5 emergencies in 1,000
+  flights, the utility-based agents none.
+* **Semi-Markov vs Markov durations: still no difference** (2 of 120 first decisions differ, -$4, CI [-$81, $59]).
+* **Where regret comes from.** 12 misses are "held, should have diverted at once" ($86k in total) and 2 are
+  "diverted, holding would have landed" ($62k).
+* Every look at test data, including the rolling folds and this re-run, is logged in `reports/test_set_looks.jsonl`.

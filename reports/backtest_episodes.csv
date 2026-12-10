@@ -489,7 +489,7 @@ KACK,2026-03-05 23:17:00,90,A,LANDED,,0,0,0.0,"utility-based, Markov durations (
 KACK,2026-03-07 02:30:00,45,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KACK,2026-03-07 15:58:00,45,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KACK,2026-03-08 21:58:00,20,D,DIVERTED,KPVD,0,0,36352.6541854277,"utility-based, Markov durations (ablation)"
-KACK,2026-03-09 08:37:00,60,H-H-H-D,DIVERTED,KPVD,45,0,44227.6541854277,"utility-based, Markov durations (ablation)"
+KACK,2026-03-09 08:37:00,60,D,DIVERTED,KBOS,0,0,36578.749174350596,"utility-based, Markov durations (ablation)"
 KACK,2026-03-09 10:02:00,20,D,DIVERTED,KPVD,0,0,36352.6541854277,"utility-based, Markov durations (ablation)"
 KACK,2026-03-10 13:20:00,20,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KACK,2026-03-10 19:31:00,30,H-D,DIVERTED,KPVD,15,0,38977.6541854277,"utility-based, Markov durations (ablation)"
@@ -517,7 +517,7 @@ KBOS,2026-02-23 09:24:00,90,A,LANDED,,0,0,0.0,"utility-based, Markov durations (
 KBOS,2026-02-23 17:47:00,20,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KBOS,2026-03-07 02:04:00,45,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KEWR,2026-02-22 21:52:00,90,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
-KEWR,2026-02-22 23:40:00,90,H-H-H-H-H-D,DIVERTED,KALB,75,0,50619.34287409026,"utility-based, Markov durations (ablation)"
+KEWR,2026-02-22 23:40:00,90,H-D,DIVERTED,KBDL,15,0,39634.39156993033,"utility-based, Markov durations (ablation)"
 KEWR,2026-02-23 02:01:00,90,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KEWR,2026-02-23 08:08:00,90,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KEWR,2026-02-25 11:14:00,45,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
@@ -543,9 +543,9 @@ KISP,2026-03-01 05:11:00,90,H-H-H-H-H-D,DIVERTED,KHPN,75,0,48763.57947602277,"ut
 KISP,2026-03-05 18:01:00,90,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KISP,2026-03-10 14:28:00,45,H-A,LANDED,,15,0,2625.0,"utility-based, Markov durations (ablation)"
 KISP,2026-03-16 10:13:00,90,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
-KISP,2026-03-16 13:06:00,45,H-A,LANDED,,15,0,2625.0,"utility-based, Markov durations (ablation)"
+KISP,2026-03-16 13:06:00,45,D,DIVERTED,KALB,0,0,37426.305058631464,"utility-based, Markov durations (ablation)"
 KISP,2026-03-16 14:10:00,60,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
-KJFK,2026-02-18 10:52:00,60,H-H-H-D,DIVERTED,KLGA,45,0,43060.933587494896,"utility-based, Markov durations (ablation)"
+KJFK,2026-02-18 10:52:00,60,D,DIVERTED,KLGA,0,0,35185.933587494896,"utility-based, Markov durations (ablation)"
 KJFK,2026-02-18 13:01:00,90,H-H-H-H-H-D,DIVERTED,KORH,75,0,50724.129178185896,"utility-based, Markov durations (ablation)"
 KJFK,2026-02-18 13:52:00,45,H-H-D,DIVERTED,KORH,30,0,42849.129178185896,"utility-based, Markov durations (ablation)"
 KJFK,2026-02-25 11:43:00,20,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
@@ -554,9 +554,9 @@ KJFK,2026-03-07 10:52:00,20,A,LANDED,,0,0,0.0,"utility-based, Markov durations (
 KJFK,2026-03-07 12:46:00,45,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KJFK,2026-03-07 19:56:00,45,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KJFK,2026-03-07 23:01:00,45,H-H-D,DIVERTED,KALB,30,0,42782.408392246485,"utility-based, Markov durations (ablation)"
-KJFK,2026-03-08 10:56:00,60,H-H-H-D,DIVERTED,KLGA,45,0,43060.933587494896,"utility-based, Markov durations (ablation)"
+KJFK,2026-03-08 10:56:00,60,D,DIVERTED,KMHT,0,0,38461.72622441251,"utility-based, Markov durations (ablation)"
 KJFK,2026-03-12 11:17:00,45,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
-KJFK,2026-03-16 20:10:00,30,H-D,DIVERTED,KBOS,15,0,40863.61071903677,"utility-based, Markov durations (ablation)"
+KJFK,2026-03-16 20:10:00,30,D,DIVERTED,KEWR,0,0,35361.36709935712,"utility-based, Markov durations (ablation)"
 KLGA,2026-02-18 18:04:00,60,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KLGA,2026-02-20 16:46:00,30,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KLGA,2026-02-23 00:01:00,90,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
@@ -569,7 +569,7 @@ KLGA,2026-03-07 12:52:00,30,A,LANDED,,0,0,0.0,"utility-based, Markov durations (
 KLGA,2026-03-16 20:48:00,90,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KMHT,2026-02-21 00:49:00,45,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KMHT,2026-02-23 13:22:00,20,D,DIVERTED,KALB,0,0,37094.89637821648,"utility-based, Markov durations (ablation)"
-KMHT,2026-03-04 00:31:00,60,H-H-H-D,DIVERTED,KPVD,45,0,44325.07651509816,"utility-based, Markov durations (ablation)"
+KMHT,2026-03-04 00:31:00,60,H-H-D,DIVERTED,KPVD,30,0,41700.07651509816,"utility-based, Markov durations (ablation)"
 KMHT,2026-03-06 07:14:00,45,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KMHT,2026-03-07 08:03:00,20,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KMHT,2026-03-22 22:54:00,90,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
@@ -579,146 +579,146 @@ KORH,2026-02-20 21:55:00,30,A,LANDED,,0,0,0.0,"utility-based, Markov durations (
 KORH,2026-02-21 21:04:00,45,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KORH,2026-02-22 02:11:00,30,H-D,DIVERTED,KBOS,15,0,38403.90109949957,"utility-based, Markov durations (ablation)"
 KORH,2026-02-23 06:54:00,20,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
-KORH,2026-02-23 12:11:00,45,H-H-D,DIVERTED,KALB,30,0,42050.055568403164,"utility-based, Markov durations (ablation)"
-KORH,2026-02-23 14:09:00,45,H-H-D,DIVERTED,KALB,30,0,42050.055568403164,"utility-based, Markov durations (ablation)"
+KORH,2026-02-23 12:11:00,45,D,DIVERTED,KMHT,0,0,35888.53280549982,"utility-based, Markov durations (ablation)"
+KORH,2026-02-23 14:09:00,45,D,DIVERTED,KBDL,0,0,35824.372606148754,"utility-based, Markov durations (ablation)"
 KORH,2026-02-23 19:11:00,45,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KORH,2026-03-04 04:20:00,20,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KORH,2026-03-05 23:52:00,20,D,DIVERTED,KBDL,0,0,35824.372606148754,"utility-based, Markov durations (ablation)"
-KORH,2026-03-06 00:48:00,90,H-D,DIVERTED,KBDL,15,0,38449.372606148754,"utility-based, Markov durations (ablation)"
+KORH,2026-03-06 00:48:00,90,D,DIVERTED,KBDL,0,0,35824.372606148754,"utility-based, Markov durations (ablation)"
 KORH,2026-03-06 16:59:00,60,H-H-H-D,DIVERTED,KBDL,45,0,43699.372606148754,"utility-based, Markov durations (ablation)"
-KORH,2026-03-06 23:55:00,30,H-D,DIVERTED,KBDL,15,0,38449.372606148754,"utility-based, Markov durations (ablation)"
+KORH,2026-03-06 23:55:00,30,D,DIVERTED,KBDL,0,0,35824.372606148754,"utility-based, Markov durations (ablation)"
 KORH,2026-03-07 15:10:00,60,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
-KORH,2026-03-08 02:10:00,60,H-H-H-D,DIVERTED,KMHT,45,0,43763.53280549982,"utility-based, Markov durations (ablation)"
+KORH,2026-03-08 02:10:00,60,D,DIVERTED,KMHT,0,0,35888.53280549982,"utility-based, Markov durations (ablation)"
 KORH,2026-03-16 19:04:00,20,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KORH,2026-03-23 03:27:00,90,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KORH,2026-03-23 15:55:00,20,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KPVD,2026-02-07 15:45:00,30,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KPVD,2026-02-23 06:56:00,30,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KPVD,2026-02-23 11:52:00,20,D,DIVERTED,KMHT,0,0,36450.07651509816,"utility-based, Markov durations (ablation)"
-KPVD,2026-02-23 17:52:00,90,H-H-H-H-A,LANDED,,60,0,10500.0,"utility-based, Markov durations (ablation)"
+KPVD,2026-02-23 17:52:00,90,D,DIVERTED,KALB,0,0,37443.63662795502,"utility-based, Markov durations (ablation)"
 KPVD,2026-02-26 12:12:00,30,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KPVD,2026-03-08 09:14:00,90,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
 KPVD,2026-03-12 09:22:00,45,A,LANDED,,0,0,0.0,"utility-based, Markov durations (ablation)"
-KACK,2026-02-21 02:26:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KACK,2026-02-21 09:54:00,90,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KACK,2026-02-23 18:28:00,30,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-04 03:03:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-05 07:19:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-05 22:54:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-05 23:17:00,90,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-07 02:30:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-07 15:58:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-08 21:58:00,20,D,DIVERTED,KPVD,0,0,36352.6541854277,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-09 08:37:00,60,D,DIVERTED,KBOS,0,0,36578.749174350596,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-09 10:02:00,20,D,DIVERTED,KPVD,0,0,36352.6541854277,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-10 13:20:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-10 19:31:00,30,H-D,DIVERTED,KPVD,15,0,38977.6541854277,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-12 08:28:00,45,H-H-D,DIVERTED,KBOS,30,0,41828.749174350596,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-16 16:58:00,60,H-H-H-D,DIVERTED,KBOS,45,0,44453.749174350596,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-16 18:54:00,20,D,DIVERTED,KALB,0,0,38790.39978450876,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-17 04:22:00,90,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-23 03:56:00,60,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-23 08:21:00,30,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KACK,2026-03-23 09:58:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KALB,2026-03-03 18:18:00,90,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KALB,2026-03-03 21:12:00,60,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KALB,2026-03-06 08:23:00,30,D,DIVERTED,KBDL,0,0,36386.50758576613,"utility-based, uncalibrated (ablation)"
-KALB,2026-03-08 09:19:00,60,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KBDL,2026-02-23 05:01:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KBDL,2026-03-04 07:29:00,60,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KBDL,2026-03-04 11:40:00,60,H-H-H-D,DIVERTED,KORH,45,0,43699.372606148754,"utility-based, uncalibrated (ablation)"
-KBDL,2026-03-04 15:38:00,60,H-H-H-D,DIVERTED,KORH,45,0,43699.372606148754,"utility-based, uncalibrated (ablation)"
-KBDL,2026-03-07 10:52:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KBDL,2026-03-08 06:27:00,20,D,DIVERTED,KMHT,0,0,36629.865460401044,"utility-based, uncalibrated (ablation)"
-KBDL,2026-03-08 10:56:00,20,D,DIVERTED,KMHT,0,0,36629.865460401044,"utility-based, uncalibrated (ablation)"
-KBDL,2026-03-16 15:52:00,30,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KBOS,2026-02-07 14:04:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KBOS,2026-02-23 09:24:00,90,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KBOS,2026-02-23 17:47:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KBOS,2026-03-07 02:04:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KEWR,2026-02-22 21:52:00,90,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KEWR,2026-02-22 23:40:00,90,H-H-D,DIVERTED,KALB,30,0,42744.34287409026,"utility-based, uncalibrated (ablation)"
-KEWR,2026-02-23 02:01:00,90,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KEWR,2026-02-23 08:08:00,90,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KEWR,2026-02-25 11:14:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KEWR,2026-03-04 05:01:00,60,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KEWR,2026-03-05 15:16:00,90,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KEWR,2026-03-16 14:01:00,30,D,DIVERTED,KALB,0,0,37494.34287409026,"utility-based, uncalibrated (ablation)"
-KHPN,2026-02-20 14:31:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KHPN,2026-02-22 12:06:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KHPN,2026-02-23 01:18:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KHPN,2026-02-23 03:01:00,30,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KHPN,2026-02-25 13:06:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KHPN,2026-03-04 02:57:00,90,H-H-H-H-H-D,DIVERTED,KLGA,75,0,48503.83144491404,"utility-based, uncalibrated (ablation)"
-KHPN,2026-03-07 07:45:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KHPN,2026-03-07 16:06:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KHPN,2026-03-12 07:06:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KHPN,2026-03-22 17:06:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KISP,2026-02-17 16:27:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KISP,2026-02-18 09:14:00,60,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KISP,2026-02-22 23:01:00,60,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KISP,2026-02-23 05:06:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KISP,2026-02-23 08:15:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KISP,2026-03-01 05:11:00,90,H-H-H-H-H-D,DIVERTED,KHPN,75,0,48763.57947602277,"utility-based, uncalibrated (ablation)"
-KISP,2026-03-05 18:01:00,90,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KISP,2026-03-10 14:28:00,45,H-A,LANDED,,15,0,2625.0,"utility-based, uncalibrated (ablation)"
-KISP,2026-03-16 10:13:00,90,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KISP,2026-03-16 13:06:00,45,D,DIVERTED,KALB,0,0,37426.305058631464,"utility-based, uncalibrated (ablation)"
-KISP,2026-03-16 14:10:00,60,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KJFK,2026-02-18 10:52:00,60,D,DIVERTED,KLGA,0,0,35185.933587494896,"utility-based, uncalibrated (ablation)"
-KJFK,2026-02-18 13:01:00,90,H-H-H-H-H-D,DIVERTED,KORH,75,0,50724.129178185896,"utility-based, uncalibrated (ablation)"
-KJFK,2026-02-18 13:52:00,45,H-H-D,DIVERTED,KORH,30,0,42849.129178185896,"utility-based, uncalibrated (ablation)"
-KJFK,2026-02-25 11:43:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KJFK,2026-03-05 17:56:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KJFK,2026-03-07 10:52:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KJFK,2026-03-07 12:46:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KJFK,2026-03-07 19:56:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KJFK,2026-03-07 23:01:00,45,H-H-D,DIVERTED,KALB,30,0,42782.408392246485,"utility-based, uncalibrated (ablation)"
-KJFK,2026-03-08 10:56:00,60,D,DIVERTED,KMHT,0,0,38461.72622441251,"utility-based, uncalibrated (ablation)"
-KJFK,2026-03-12 11:17:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KJFK,2026-03-16 20:10:00,30,D,DIVERTED,KEWR,0,0,35361.36709935712,"utility-based, uncalibrated (ablation)"
-KLGA,2026-02-18 18:04:00,60,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KLGA,2026-02-20 16:46:00,30,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KLGA,2026-02-23 00:01:00,90,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KLGA,2026-02-23 00:11:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KLGA,2026-02-23 05:56:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KLGA,2026-02-23 19:20:00,60,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KLGA,2026-02-25 12:01:00,30,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KLGA,2026-03-06 01:01:00,60,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KLGA,2026-03-07 12:52:00,30,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KLGA,2026-03-16 20:48:00,90,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KMHT,2026-02-21 00:49:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KMHT,2026-02-23 13:22:00,20,D,DIVERTED,KALB,0,0,37094.89637821648,"utility-based, uncalibrated (ablation)"
-KMHT,2026-03-04 00:31:00,60,H-H-D,DIVERTED,KPVD,30,0,41700.07651509816,"utility-based, uncalibrated (ablation)"
-KMHT,2026-03-06 07:14:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KMHT,2026-03-07 08:03:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KMHT,2026-03-22 22:54:00,90,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KORH,2026-02-07 17:59:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KORH,2026-02-20 19:05:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KORH,2026-02-20 21:55:00,30,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KORH,2026-02-21 21:04:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KORH,2026-02-22 02:11:00,30,H-D,DIVERTED,KBOS,15,0,38403.90109949957,"utility-based, uncalibrated (ablation)"
-KORH,2026-02-23 06:54:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KORH,2026-02-23 12:11:00,45,D,DIVERTED,KMHT,0,0,35888.53280549982,"utility-based, uncalibrated (ablation)"
-KORH,2026-02-23 14:09:00,45,D,DIVERTED,KBDL,0,0,35824.372606148754,"utility-based, uncalibrated (ablation)"
-KORH,2026-02-23 19:11:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KORH,2026-03-04 04:20:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KORH,2026-03-05 23:52:00,20,D,DIVERTED,KBDL,0,0,35824.372606148754,"utility-based, uncalibrated (ablation)"
-KORH,2026-03-06 00:48:00,90,D,DIVERTED,KBDL,0,0,35824.372606148754,"utility-based, uncalibrated (ablation)"
-KORH,2026-03-06 16:59:00,60,H-H-H-D,DIVERTED,KBDL,45,0,43699.372606148754,"utility-based, uncalibrated (ablation)"
-KORH,2026-03-06 23:55:00,30,D,DIVERTED,KBDL,0,0,35824.372606148754,"utility-based, uncalibrated (ablation)"
-KORH,2026-03-07 15:10:00,60,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KORH,2026-03-08 02:10:00,60,D,DIVERTED,KMHT,0,0,35888.53280549982,"utility-based, uncalibrated (ablation)"
-KORH,2026-03-16 19:04:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KORH,2026-03-23 03:27:00,90,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KORH,2026-03-23 15:55:00,20,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KPVD,2026-02-07 15:45:00,30,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KPVD,2026-02-23 06:56:00,30,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KPVD,2026-02-23 11:52:00,20,D,DIVERTED,KMHT,0,0,36450.07651509816,"utility-based, uncalibrated (ablation)"
-KPVD,2026-02-23 17:52:00,90,D,DIVERTED,KALB,0,0,37443.63662795502,"utility-based, uncalibrated (ablation)"
-KPVD,2026-02-26 12:12:00,30,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KPVD,2026-03-08 09:14:00,90,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
-KPVD,2026-03-12 09:22:00,45,A,LANDED,,0,0,0.0,"utility-based, uncalibrated (ablation)"
+KACK,2026-02-21 02:26:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KACK,2026-02-21 09:54:00,90,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KACK,2026-02-23 18:28:00,30,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KACK,2026-03-04 03:03:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KACK,2026-03-05 07:19:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KACK,2026-03-05 22:54:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KACK,2026-03-05 23:17:00,90,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KACK,2026-03-07 02:30:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KACK,2026-03-07 15:58:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KACK,2026-03-08 21:58:00,20,D,DIVERTED,KPVD,0,0,36352.6541854277,"utility-based, calibrated (ablation)"
+KACK,2026-03-09 08:37:00,60,H-H-H-D,DIVERTED,KPVD,45,0,44227.6541854277,"utility-based, calibrated (ablation)"
+KACK,2026-03-09 10:02:00,20,D,DIVERTED,KPVD,0,0,36352.6541854277,"utility-based, calibrated (ablation)"
+KACK,2026-03-10 13:20:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KACK,2026-03-10 19:31:00,30,H-D,DIVERTED,KPVD,15,0,38977.6541854277,"utility-based, calibrated (ablation)"
+KACK,2026-03-12 08:28:00,45,H-H-D,DIVERTED,KBOS,30,0,41828.749174350596,"utility-based, calibrated (ablation)"
+KACK,2026-03-16 16:58:00,60,H-H-H-D,DIVERTED,KBOS,45,0,44453.749174350596,"utility-based, calibrated (ablation)"
+KACK,2026-03-16 18:54:00,20,D,DIVERTED,KALB,0,0,38790.39978450876,"utility-based, calibrated (ablation)"
+KACK,2026-03-17 04:22:00,90,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KACK,2026-03-23 03:56:00,60,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KACK,2026-03-23 08:21:00,30,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KACK,2026-03-23 09:58:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KALB,2026-03-03 18:18:00,90,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KALB,2026-03-03 21:12:00,60,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KALB,2026-03-06 08:23:00,30,D,DIVERTED,KBDL,0,0,36386.50758576613,"utility-based, calibrated (ablation)"
+KALB,2026-03-08 09:19:00,60,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KBDL,2026-02-23 05:01:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KBDL,2026-03-04 07:29:00,60,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KBDL,2026-03-04 11:40:00,60,H-H-H-D,DIVERTED,KORH,45,0,43699.372606148754,"utility-based, calibrated (ablation)"
+KBDL,2026-03-04 15:38:00,60,H-H-H-D,DIVERTED,KORH,45,0,43699.372606148754,"utility-based, calibrated (ablation)"
+KBDL,2026-03-07 10:52:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KBDL,2026-03-08 06:27:00,20,D,DIVERTED,KMHT,0,0,36629.865460401044,"utility-based, calibrated (ablation)"
+KBDL,2026-03-08 10:56:00,20,D,DIVERTED,KMHT,0,0,36629.865460401044,"utility-based, calibrated (ablation)"
+KBDL,2026-03-16 15:52:00,30,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KBOS,2026-02-07 14:04:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KBOS,2026-02-23 09:24:00,90,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KBOS,2026-02-23 17:47:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KBOS,2026-03-07 02:04:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KEWR,2026-02-22 21:52:00,90,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KEWR,2026-02-22 23:40:00,90,H-H-H-H-H-D,DIVERTED,KALB,75,0,50619.34287409026,"utility-based, calibrated (ablation)"
+KEWR,2026-02-23 02:01:00,90,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KEWR,2026-02-23 08:08:00,90,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KEWR,2026-02-25 11:14:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KEWR,2026-03-04 05:01:00,60,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KEWR,2026-03-05 15:16:00,90,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KEWR,2026-03-16 14:01:00,30,H-D,DIVERTED,KALB,15,0,40119.34287409026,"utility-based, calibrated (ablation)"
+KHPN,2026-02-20 14:31:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KHPN,2026-02-22 12:06:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KHPN,2026-02-23 01:18:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KHPN,2026-02-23 03:01:00,30,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KHPN,2026-02-25 13:06:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KHPN,2026-03-04 02:57:00,90,H-H-H-H-H-D,DIVERTED,KLGA,75,0,48503.83144491404,"utility-based, calibrated (ablation)"
+KHPN,2026-03-07 07:45:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KHPN,2026-03-07 16:06:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KHPN,2026-03-12 07:06:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KHPN,2026-03-22 17:06:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KISP,2026-02-17 16:27:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KISP,2026-02-18 09:14:00,60,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KISP,2026-02-22 23:01:00,60,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KISP,2026-02-23 05:06:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KISP,2026-02-23 08:15:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KISP,2026-03-01 05:11:00,90,H-H-H-H-H-D,DIVERTED,KHPN,75,0,48763.57947602277,"utility-based, calibrated (ablation)"
+KISP,2026-03-05 18:01:00,90,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KISP,2026-03-10 14:28:00,45,H-A,LANDED,,15,0,2625.0,"utility-based, calibrated (ablation)"
+KISP,2026-03-16 10:13:00,90,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KISP,2026-03-16 13:06:00,45,H-A,LANDED,,15,0,2625.0,"utility-based, calibrated (ablation)"
+KISP,2026-03-16 14:10:00,60,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KJFK,2026-02-18 10:52:00,60,H-H-H-D,DIVERTED,KLGA,45,0,43060.933587494896,"utility-based, calibrated (ablation)"
+KJFK,2026-02-18 13:01:00,90,H-H-H-H-H-D,DIVERTED,KORH,75,0,50724.129178185896,"utility-based, calibrated (ablation)"
+KJFK,2026-02-18 13:52:00,45,H-H-D,DIVERTED,KORH,30,0,42849.129178185896,"utility-based, calibrated (ablation)"
+KJFK,2026-02-25 11:43:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KJFK,2026-03-05 17:56:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KJFK,2026-03-07 10:52:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KJFK,2026-03-07 12:46:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KJFK,2026-03-07 19:56:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KJFK,2026-03-07 23:01:00,45,H-H-D,DIVERTED,KALB,30,0,42782.408392246485,"utility-based, calibrated (ablation)"
+KJFK,2026-03-08 10:56:00,60,H-H-H-D,DIVERTED,KLGA,45,0,43060.933587494896,"utility-based, calibrated (ablation)"
+KJFK,2026-03-12 11:17:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KJFK,2026-03-16 20:10:00,30,H-D,DIVERTED,KBOS,15,0,40863.61071903677,"utility-based, calibrated (ablation)"
+KLGA,2026-02-18 18:04:00,60,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KLGA,2026-02-20 16:46:00,30,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KLGA,2026-02-23 00:01:00,90,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KLGA,2026-02-23 00:11:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KLGA,2026-02-23 05:56:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KLGA,2026-02-23 19:20:00,60,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KLGA,2026-02-25 12:01:00,30,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KLGA,2026-03-06 01:01:00,60,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KLGA,2026-03-07 12:52:00,30,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KLGA,2026-03-16 20:48:00,90,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KMHT,2026-02-21 00:49:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KMHT,2026-02-23 13:22:00,20,D,DIVERTED,KALB,0,0,37094.89637821648,"utility-based, calibrated (ablation)"
+KMHT,2026-03-04 00:31:00,60,H-H-H-D,DIVERTED,KPVD,45,0,44325.07651509816,"utility-based, calibrated (ablation)"
+KMHT,2026-03-06 07:14:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KMHT,2026-03-07 08:03:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KMHT,2026-03-22 22:54:00,90,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KORH,2026-02-07 17:59:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KORH,2026-02-20 19:05:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KORH,2026-02-20 21:55:00,30,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KORH,2026-02-21 21:04:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KORH,2026-02-22 02:11:00,30,H-D,DIVERTED,KBOS,15,0,38403.90109949957,"utility-based, calibrated (ablation)"
+KORH,2026-02-23 06:54:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KORH,2026-02-23 12:11:00,45,H-H-D,DIVERTED,KALB,30,0,42050.055568403164,"utility-based, calibrated (ablation)"
+KORH,2026-02-23 14:09:00,45,H-D,DIVERTED,KBDL,15,0,38449.372606148754,"utility-based, calibrated (ablation)"
+KORH,2026-02-23 19:11:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KORH,2026-03-04 04:20:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KORH,2026-03-05 23:52:00,20,D,DIVERTED,KBDL,0,0,35824.372606148754,"utility-based, calibrated (ablation)"
+KORH,2026-03-06 00:48:00,90,H-D,DIVERTED,KBDL,15,0,38449.372606148754,"utility-based, calibrated (ablation)"
+KORH,2026-03-06 16:59:00,60,H-H-H-D,DIVERTED,KBDL,45,0,43699.372606148754,"utility-based, calibrated (ablation)"
+KORH,2026-03-06 23:55:00,30,H-D,DIVERTED,KBDL,15,0,38449.372606148754,"utility-based, calibrated (ablation)"
+KORH,2026-03-07 15:10:00,60,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KORH,2026-03-08 02:10:00,60,H-H-H-D,DIVERTED,KMHT,45,0,43763.53280549982,"utility-based, calibrated (ablation)"
+KORH,2026-03-16 19:04:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KORH,2026-03-23 03:27:00,90,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KORH,2026-03-23 15:55:00,20,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KPVD,2026-02-07 15:45:00,30,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KPVD,2026-02-23 06:56:00,30,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KPVD,2026-02-23 11:52:00,20,D,DIVERTED,KMHT,0,0,36450.07651509816,"utility-based, calibrated (ablation)"
+KPVD,2026-02-23 17:52:00,90,H-H-H-H-A,LANDED,,60,0,10500.0,"utility-based, calibrated (ablation)"
+KPVD,2026-02-26 12:12:00,30,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KPVD,2026-03-08 09:14:00,90,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
+KPVD,2026-03-12 09:22:00,45,A,LANDED,,0,0,0.0,"utility-based, calibrated (ablation)"
 KACK,2026-02-21 02:26:00,45,A,LANDED,,0,0,0.0,utility-based (full agent)
 KACK,2026-02-21 09:54:00,90,A,LANDED,,0,0,0.0,utility-based (full agent)
 KACK,2026-02-23 18:28:00,30,A,LANDED,,0,0,0.0,utility-based (full agent)
@@ -729,7 +729,7 @@ KACK,2026-03-05 23:17:00,90,A,LANDED,,0,0,0.0,utility-based (full agent)
 KACK,2026-03-07 02:30:00,45,A,LANDED,,0,0,0.0,utility-based (full agent)
 KACK,2026-03-07 15:58:00,45,A,LANDED,,0,0,0.0,utility-based (full agent)
 KACK,2026-03-08 21:58:00,20,D,DIVERTED,KPVD,0,0,36352.6541854277,utility-based (full agent)
-KACK,2026-03-09 08:37:00,60,H-H-H-D,DIVERTED,KPVD,45,0,44227.6541854277,utility-based (full agent)
+KACK,2026-03-09 08:37:00,60,D,DIVERTED,KBOS,0,0,36578.749174350596,utility-based (full agent)
 KACK,2026-03-09 10:02:00,20,D,DIVERTED,KPVD,0,0,36352.6541854277,utility-based (full agent)
 KACK,2026-03-10 13:20:00,20,A,LANDED,,0,0,0.0,utility-based (full agent)
 KACK,2026-03-10 19:31:00,30,H-D,DIVERTED,KPVD,15,0,38977.6541854277,utility-based (full agent)
@@ -757,13 +757,13 @@ KBOS,2026-02-23 09:24:00,90,A,LANDED,,0,0,0.0,utility-based (full agent)
 KBOS,2026-02-23 17:47:00,20,A,LANDED,,0,0,0.0,utility-based (full agent)
 KBOS,2026-03-07 02:04:00,45,A,LANDED,,0,0,0.0,utility-based (full agent)
 KEWR,2026-02-22 21:52:00,90,A,LANDED,,0,0,0.0,utility-based (full agent)
-KEWR,2026-02-22 23:40:00,90,H-H-H-H-H-D,DIVERTED,KALB,75,0,50619.34287409026,utility-based (full agent)
+KEWR,2026-02-22 23:40:00,90,H-H-D,DIVERTED,KALB,30,0,42744.34287409026,utility-based (full agent)
 KEWR,2026-02-23 02:01:00,90,A,LANDED,,0,0,0.0,utility-based (full agent)
 KEWR,2026-02-23 08:08:00,90,A,LANDED,,0,0,0.0,utility-based (full agent)
 KEWR,2026-02-25 11:14:00,45,A,LANDED,,0,0,0.0,utility-based (full agent)
 KEWR,2026-03-04 05:01:00,60,A,LANDED,,0,0,0.0,utility-based (full agent)
 KEWR,2026-03-05 15:16:00,90,A,LANDED,,0,0,0.0,utility-based (full agent)
-KEWR,2026-03-16 14:01:00,30,H-D,DIVERTED,KALB,15,0,40119.34287409026,utility-based (full agent)
+KEWR,2026-03-16 14:01:00,30,D,DIVERTED,KALB,0,0,37494.34287409026,utility-based (full agent)
 KHPN,2026-02-20 14:31:00,45,A,LANDED,,0,0,0.0,utility-based (full agent)
 KHPN,2026-02-22 12:06:00,45,A,LANDED,,0,0,0.0,utility-based (full agent)
 KHPN,2026-02-23 01:18:00,45,A,LANDED,,0,0,0.0,utility-based (full agent)
@@ -783,9 +783,9 @@ KISP,2026-03-01 05:11:00,90,H-H-H-H-H-D,DIVERTED,KHPN,75,0,48763.57947602277,uti
 KISP,2026-03-05 18:01:00,90,A,LANDED,,0,0,0.0,utility-based (full agent)
 KISP,2026-03-10 14:28:00,45,H-A,LANDED,,15,0,2625.0,utility-based (full agent)
 KISP,2026-03-16 10:13:00,90,A,LANDED,,0,0,0.0,utility-based (full agent)
-KISP,2026-03-16 13:06:00,45,H-A,LANDED,,15,0,2625.0,utility-based (full agent)
+KISP,2026-03-16 13:06:00,45,D,DIVERTED,KALB,0,0,37426.305058631464,utility-based (full agent)
 KISP,2026-03-16 14:10:00,60,A,LANDED,,0,0,0.0,utility-based (full agent)
-KJFK,2026-02-18 10:52:00,60,H-H-H-D,DIVERTED,KLGA,45,0,43060.933587494896,utility-based (full agent)
+KJFK,2026-02-18 10:52:00,60,D,DIVERTED,KLGA,0,0,35185.933587494896,utility-based (full agent)
 KJFK,2026-02-18 13:01:00,90,H-H-H-H-H-D,DIVERTED,KORH,75,0,50724.129178185896,utility-based (full agent)
 KJFK,2026-02-18 13:52:00,45,H-H-D,DIVERTED,KORH,30,0,42849.129178185896,utility-based (full agent)
 KJFK,2026-02-25 11:43:00,20,A,LANDED,,0,0,0.0,utility-based (full agent)
@@ -794,9 +794,9 @@ KJFK,2026-03-07 10:52:00,20,A,LANDED,,0,0,0.0,utility-based (full agent)
 KJFK,2026-03-07 12:46:00,45,A,LANDED,,0,0,0.0,utility-based (full agent)
 KJFK,2026-03-07 19:56:00,45,A,LANDED,,0,0,0.0,utility-based (full agent)
 KJFK,2026-03-07 23:01:00,45,H-H-D,DIVERTED,KALB,30,0,42782.408392246485,utility-based (full agent)
-KJFK,2026-03-08 10:56:00,60,H-H-H-D,DIVERTED,KLGA,45,0,43060.933587494896,utility-based (full agent)
+KJFK,2026-03-08 10:56:00,60,D,DIVERTED,KMHT,0,0,38461.72622441251,utility-based (full agent)
 KJFK,2026-03-12 11:17:00,45,A,LANDED,,0,0,0.0,utility-based (full agent)
-KJFK,2026-03-16 20:10:00,30,H-D,DIVERTED,KBOS,15,0,40863.61071903677,utility-based (full agent)
+KJFK,2026-03-16 20:10:00,30,D,DIVERTED,KEWR,0,0,35361.36709935712,utility-based (full agent)
 KLGA,2026-02-18 18:04:00,60,A,LANDED,,0,0,0.0,utility-based (full agent)
 KLGA,2026-02-20 16:46:00,30,A,LANDED,,0,0,0.0,utility-based (full agent)
 KLGA,2026-02-23 00:01:00,90,A,LANDED,,0,0,0.0,utility-based (full agent)
@@ -809,7 +809,7 @@ KLGA,2026-03-07 12:52:00,30,A,LANDED,,0,0,0.0,utility-based (full agent)
 KLGA,2026-03-16 20:48:00,90,A,LANDED,,0,0,0.0,utility-based (full agent)
 KMHT,2026-02-21 00:49:00,45,A,LANDED,,0,0,0.0,utility-based (full agent)
 KMHT,2026-02-23 13:22:00,20,D,DIVERTED,KALB,0,0,37094.89637821648,utility-based (full agent)
-KMHT,2026-03-04 00:31:00,60,H-H-H-D,DIVERTED,KPVD,45,0,44325.07651509816,utility-based (full agent)
+KMHT,2026-03-04 00:31:00,60,H-H-D,DIVERTED,KPVD,30,0,41700.07651509816,utility-based (full agent)
 KMHT,2026-03-06 07:14:00,45,A,LANDED,,0,0,0.0,utility-based (full agent)
 KMHT,2026-03-07 08:03:00,20,A,LANDED,,0,0,0.0,utility-based (full agent)
 KMHT,2026-03-22 22:54:00,90,A,LANDED,,0,0,0.0,utility-based (full agent)
@@ -819,23 +819,23 @@ KORH,2026-02-20 21:55:00,30,A,LANDED,,0,0,0.0,utility-based (full agent)
 KORH,2026-02-21 21:04:00,45,A,LANDED,,0,0,0.0,utility-based (full agent)
 KORH,2026-02-22 02:11:00,30,H-D,DIVERTED,KBOS,15,0,38403.90109949957,utility-based (full agent)
 KORH,2026-02-23 06:54:00,20,A,LANDED,,0,0,0.0,utility-based (full agent)
-KORH,2026-02-23 12:11:00,45,H-H-D,DIVERTED,KALB,30,0,42050.055568403164,utility-based (full agent)
-KORH,2026-02-23 14:09:00,45,H-D,DIVERTED,KBDL,15,0,38449.372606148754,utility-based (full agent)
+KORH,2026-02-23 12:11:00,45,D,DIVERTED,KMHT,0,0,35888.53280549982,utility-based (full agent)
+KORH,2026-02-23 14:09:00,45,D,DIVERTED,KBDL,0,0,35824.372606148754,utility-based (full agent)
 KORH,2026-02-23 19:11:00,45,A,LANDED,,0,0,0.0,utility-based (full agent)
 KORH,2026-03-04 04:20:00,20,A,LANDED,,0,0,0.0,utility-based (full agent)
 KORH,2026-03-05 23:52:00,20,D,DIVERTED,KBDL,0,0,35824.372606148754,utility-based (full agent)
-KORH,2026-03-06 00:48:00,90,H-D,DIVERTED,KBDL,15,0,38449.372606148754,utility-based (full agent)
+KORH,2026-03-06 00:48:00,90,D,DIVERTED,KBDL,0,0,35824.372606148754,utility-based (full agent)
 KORH,2026-03-06 16:59:00,60,H-H-H-D,DIVERTED,KBDL,45,0,43699.372606148754,utility-based (full agent)
-KORH,2026-03-06 23:55:00,30,H-D,DIVERTED,KBDL,15,0,38449.372606148754,utility-based (full agent)
+KORH,2026-03-06 23:55:00,30,D,DIVERTED,KBDL,0,0,35824.372606148754,utility-based (full agent)
 KORH,2026-03-07 15:10:00,60,A,LANDED,,0,0,0.0,utility-based (full agent)
-KORH,2026-03-08 02:10:00,60,H-H-H-D,DIVERTED,KMHT,45,0,43763.53280549982,utility-based (full agent)
+KORH,2026-03-08 02:10:00,60,D,DIVERTED,KMHT,0,0,35888.53280549982,utility-based (full agent)
 KORH,2026-03-16 19:04:00,20,A,LANDED,,0,0,0.0,utility-based (full agent)
 KORH,2026-03-23 03:27:00,90,A,LANDED,,0,0,0.0,utility-based (full agent)
 KORH,2026-03-23 15:55:00,20,A,LANDED,,0,0,0.0,utility-based (full agent)
 KPVD,2026-02-07 15:45:00,30,A,LANDED,,0,0,0.0,utility-based (full agent)
 KPVD,2026-02-23 06:56:00,30,A,LANDED,,0,0,0.0,utility-based (full agent)
 KPVD,2026-02-23 11:52:00,20,D,DIVERTED,KMHT,0,0,36450.07651509816,utility-based (full agent)
-KPVD,2026-02-23 17:52:00,90,H-H-H-H-A,LANDED,,60,0,10500.0,utility-based (full agent)
+KPVD,2026-02-23 17:52:00,90,D,DIVERTED,KALB,0,0,37443.63662795502,utility-based (full agent)
 KPVD,2026-02-26 12:12:00,30,A,LANDED,,0,0,0.0,utility-based (full agent)
 KPVD,2026-03-08 09:14:00,90,A,LANDED,,0,0,0.0,utility-based (full agent)
 KPVD,2026-03-12 09:22:00,45,A,LANDED,,0,0,0.0,utility-based (full agent)
