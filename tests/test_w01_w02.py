@@ -106,3 +106,20 @@ def test_dfs_gives_up_after_its_expansion_budget():
     g = {i: {j: 1.0 for j in range(9) if j != i} for i in range(9)}
     r = depth_first_search(GraphProblem(0, {"none"}, g), max_expansions=500)
     assert not r.found and r.expanded == 500
+
+
+def test_model_based_reflex_trend_sees_improvement_below_minimums():
+    """Below minimums the category is always BLM, so the trend must come from ceiling and visibility."""
+    import numpy as np
+    import pandas as pd
+    from flight_agent.w01_agents.agents import improving_trend
+    blm = lambda ceil, vis: {"category": 4, "ceiling": ceil, "vis": vis}
+    improving = pd.DataFrame([blm(100, 0.25), blm(100, 0.25), blm(100, 0.4)])
+    assert improving_trend(improving)
+    worsening = pd.DataFrame([blm(200, 0.4), blm(100, 0.25)])
+    assert not improving_trend(worsening)
+    steady = pd.DataFrame([blm(100, 0.25), blm(100, 0.25)])
+    assert not improving_trend(steady)
+    assert not improving_trend(pd.DataFrame([blm(100, 0.25)]))      # one report is no trend
+    lifted = pd.DataFrame([blm(100, 0.25), blm(np.nan, 0.25)])       # ceiling gone = unlimited
+    assert improving_trend(lifted)

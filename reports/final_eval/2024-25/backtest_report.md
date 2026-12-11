@@ -8,7 +8,7 @@ Scenarios start at an airport whose latest report is LIFR or below minimums; out
 | agent | mean cost $ | median $ | landed at dest % | diverted % | 2nd diversion % | emergency % | missed/flight | mean hold min |
 |---|---|---|---|---|---|---|---|---|
 | simple reflex | 19,654 | 0 | 78.0 | 21.5 | 2.5 | 0.5 | 0.05 | 0.8 |
-| model-based reflex | 19,654 | 0 | 78.0 | 21.5 | 2.5 | 0.5 | 0.05 | 0.8 |
+| model-based reflex | 19,550 | 0 | 79.0 | 20.5 | 2.5 | 0.5 | 0.05 | 2.2 |
 | goal-based (TAF) | 18,970 | 0 | 82.0 | 17.5 | 2.0 | 0.5 | 0.05 | 6.8 |
 | learning (tuned thresholds) | 19,452 | 0 | 80.0 | 19.5 | 1.5 | 0.5 | 0.05 | 7.1 |
 | utility-based, Markov durations (ablation) | 8,304 | 0 | 80.0 | 20.0 | 0.5 | 0.0 | 0.0 | 4.1 |
@@ -23,7 +23,7 @@ Scenarios start at an airport whose latest report is LIFR or below minimums; out
 |---|---|---|---|
 | goal-based (TAF) | 17.0 | 12.5 | 1050 |
 | learning (tuned thresholds) | 20.0 | 17.5 | 1320 |
-| model-based reflex | 2.5 | 2.0 | 120 |
+| model-based reflex | 6.5 | 5.0 | 315 |
 | simple reflex | 2.5 | 2.0 | 120 |
 | utility-based (full agent) | 10.5 | 8.5 | 585 |
 | utility-based, Markov durations (ablation) | 11.5 | 9.5 | 660 |
@@ -60,11 +60,11 @@ Overall: semi-markov: log-loss 1.092, Brier 0.1138; markov: log-loss 1.129, Brie
 
 | algorithm | (approach p, hold p, max hold) | train mean cost $ | evaluations |
 |---|---|---|---|
-| hill_climbing | (0.5, 0.45, 45) | 58,182 | 25 |
-| random_restart_hc | (0.55, 0.25, 60) | 58,129 | 32 |
-| simulated_annealing | (0.5, 0.1, 45) | 57,924 | 121 |
-| local_beam | (0.55, 0.25, 60) | 58,129 | 18 |
-| genetic_algorithm | (0.8, 0.1, 60) | 58,023 | 51 |
+| hill_climbing | [0.5, 0.45, 45] | 58,182 | 25 |
+| random_restart_hc | [0.55, 0.25, 60] | 58,129 | 32 |
+| simulated_annealing | [0.5, 0.1, 45] | 57,924 | 121 |
+| local_beam | [0.55, 0.25, 60] | 58,129 | 18 |
+| genetic_algorithm | [0.8, 0.1, 60] | 58,023 | 51 |
 
 Selected: **simulated_annealing** -> {'approach_min_p': 0.5, 'hold_min_p_improve': 0.1, 'max_hold_min': 45}
 

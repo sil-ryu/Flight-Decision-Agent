@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from .. import config as C
+from ..data.weather import UNLIMITED_CEILING
 
 PEAS = {
     "agent": "Flight Decision Agent (airline dispatch / flight-deck decision support)",
@@ -68,9 +69,22 @@ class SimpleReflexAgent(Agent):
         return "APPROACH", None
 
 
+def improving_trend(recent: pd.DataFrame) -> bool:
+    """True if the latest report's ceiling or visibility is above the lowest value of the earlier reports.
+
+    Measured on ceiling and visibility rather than on the category: while the airport is below minimums the
+    category is always the worst one (BLM), so a category trend could never show improvement there.
+    Missing ceiling = no ceiling (unlimited), missing visibility = 10 SM."""
+    if len(recent) < 2:
+        return False
+    ceil = recent["ceiling"].fillna(UNLIMITED_CEILING).to_numpy(float)
+    vis = recent["vis"].fillna(10.0).to_numpy(float)
+    return bool(ceil[-1] > ceil[:-1].min() or vis[-1] > vis[:-1].min())
+
+
 class ModelBasedReflexAgent(Agent):
-    """Internal state: the categories seen so far.  Holds while below minimums only if the
-    trend is improving and fuel allows; otherwise behaves like the reflex agent."""
+    """Internal state: the recent reports.  Holds while below minimums only if the ceiling or visibility
+    is improving and fuel allows; otherwise behaves like the reflex agent."""
     name = "model-based reflex"
 
     def __init__(self):
@@ -87,8 +101,7 @@ class ModelBasedReflexAgent(Agent):
             return "DIVERT", None
         if p.metar is not None and not bool(p.metar["below_mins"]):
             return "APPROACH", None
-        improving = len(cats) >= 2 and cats[-1] < max(cats[:-1])
-        if improving and p.fuel_min >= 30:
+        if improving_trend(recent) and p.fuel_min >= 30:
             return "HOLD", None
         return "DIVERT", None
 

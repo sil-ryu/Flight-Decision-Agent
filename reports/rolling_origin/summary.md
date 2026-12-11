@@ -18,7 +18,7 @@ Hindsight-oracle labels: {'APPROACH': 764, 'DIVERT': 171, 'HOLD': 65}; oracle me
 | agent | agreement % | mean cost $ | mean regret $ | CVaR95 regret $ | regret excl. emergencies $ | emergencies |
 |---|---|---|---|---|---|---|
 | simple reflex | 91.7 | 19,266 | 12,803 | 233,248 | 2,767 | 5 |
-| model-based reflex | 91.7 | 19,266 | 12,803 | 233,248 | 2,767 | 5 |
+| model-based reflex | 91.3 | 18,992 | 12,529 | 233,069 | 2,493 | 5 |
 | goal-based (TAF) | 87.0 | 18,529 | 12,066 | 226,085 | 2,030 | 5 |
 | learning (tuned thresholds) (non-clairvoyant benchmark) | 89.5 | 18,853 | 12,390 | 231,761 | 2,354 | 5 |
 | utility-based, Markov durations (ablation) | 90.4 | 8,142 | 1,679 | 25,833 | 1,679 | 0 |
@@ -33,7 +33,7 @@ Block bootstrap over storm days (10,000 resamples); exact McNemar test for agree
 | agent | decisions differ | cost diff $ [95% CI] | regret diff $ [95% CI] | agreement diff pts [95% CI] | McNemar p |
 |---|---|---|---|---|---|
 | simple reflex | 126 | 11,269 [3,205, 21,220] | 11,269 [3,205, 21,220] | 0.1 [-2.4, 2.6] | 1.0 |
-| model-based reflex | 126 | 11,269 [3,205, 21,220] | 11,269 [3,205, 21,220] | 0.1 [-2.4, 2.6] | 1.0 |
+| model-based reflex | 115 | 10,996 [2,936, 20,949] | 10,996 [2,936, 20,949] | -0.3 [-2.5, 1.9] | 0.8454 |
 | goal-based (TAF) | 139 | 10,533 [2,462, 20,460] | 10,533 [2,462, 20,460] | -4.6 [-6.5, -2.9] | 0.0 |
 | learning (tuned thresholds) | 120 | 10,857 [2,778, 20,785] | 10,857 [2,778, 20,785] | -2.1 [-4.1, -0.1] | 0.0238 |
 | utility-based, Markov durations (ablation) | 26 | 146 [11, 312] | 146 [11, 312] | -1.2 [-2.2, -0.3] | 0.0118 |

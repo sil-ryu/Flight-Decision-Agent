@@ -24,14 +24,14 @@
       {
         "agent": "model-based reflex",
         "n": 200,
-        "accuracy_%": 92.5,
-        "mean_regret_usd": 2601,
+        "accuracy_%": 94.0,
+        "mean_regret_usd": 1739,
         "median_regret_usd": 0,
-        "zero_regret_%": 87.0,
+        "zero_regret_%": 88.5,
         "per_class_recall_%": {
           "APPROACH": 100.0,
-          "HOLD": 0.0,
-          "DIVERT": 96.6
+          "HOLD": 50.0,
+          "DIVERT": 82.8
         }
       },
       {

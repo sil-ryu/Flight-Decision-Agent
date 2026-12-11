@@ -144,12 +144,12 @@
       {
         "agent": "model-based reflex",
         "n": 1000,
-        "agreement_%": 91.7,
-        "mean_cost_usd": 19266,
-        "mean_regret_usd": 12803,
-        "cvar95_regret_usd": 233248,
+        "agreement_%": 91.3,
+        "mean_cost_usd": 18992,
+        "mean_regret_usd": 12529,
+        "cvar95_regret_usd": 233069,
         "emergencies": 5,
-        "mean_regret_excl_emergencies_usd": 2767,
+        "mean_regret_excl_emergencies_usd": 2493,
         "misses": [
           {
             "error": "approached, should have diverted",
@@ -158,8 +158,13 @@
           },
           {
             "error": "diverted, holding would have landed",
-            "n": 61,
-            "regret_usd": 1880540
+            "n": 43,
+            "regret_usd": 1327889
+          },
+          {
+            "error": "held, should have diverted at once",
+            "n": 22,
+            "regret_usd": 181565
           },
           {
             "error": "approached, should have held",
@@ -395,35 +400,35 @@
         "agent": "model-based reflex",
         "vs": "utility-based (full agent)",
         "cost_diff_usd (agent - reference)": {
-          "mean": 11269.496,
+          "mean": 10995.763,
           "ci95": [
-            3205.409,
-            21220.086
+            2935.643,
+            20948.682
           ],
           "p_bootstrap": 0.0
         },
         "regret_diff_usd": {
-          "mean": 11269.496,
+          "mean": 10995.763,
           "ci95": [
-            3205.409,
-            21220.086
+            2935.643,
+            20948.682
           ],
           "p_bootstrap": 0.0
         },
         "agreement_diff_points": {
-          "mean": 0.1,
+          "mean": -0.3,
           "ci95": [
-            -2.352,
-            2.556
+            -2.542,
+            1.892
           ],
-          "p_bootstrap": 0.9562
+          "p_bootstrap": 0.827
         },
         "mcnemar": {
-          "reference_right_only": 58,
-          "agent_right_only": 59,
-          "p_exact": 1.0
+          "reference_right_only": 54,
+          "agent_right_only": 51,
+          "p_exact": 0.8454
         },
-        "decisions_that_differ": 126
+        "decisions_that_differ": 115
       },
       {
         "agent": "goal-based (TAF)",

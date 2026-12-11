@@ -34,22 +34,27 @@
     {
       "agent": "model-based reflex",
       "n": 200,
-      "agreement_%": 92.5,
-      "mean_cost_usd": 8068,
-      "mean_regret_usd": 2601,
-      "cvar95_regret_usd": 36162,
+      "agreement_%": 94.0,
+      "mean_cost_usd": 7205,
+      "mean_regret_usd": 1739,
+      "cvar95_regret_usd": 30829,
       "emergencies": 0,
-      "mean_regret_excl_emergencies_usd": 2601,
+      "mean_regret_excl_emergencies_usd": 1739,
       "misses": [
         {
           "error": "diverted, holding would have landed",
-          "n": 14,
-          "regret_usd": 448446
+          "n": 7,
+          "regret_usd": 226879
         },
         {
           "error": "approached, should have diverted",
           "n": 1,
           "regret_usd": 68309
+        },
+        {
+          "error": "held, should have diverted at once",
+          "n": 4,
+          "regret_usd": 16038
         }
       ],
       "role": ""
@@ -265,33 +270,33 @@
       "agent": "model-based reflex",
       "vs": "utility-based (full agent)",
       "cost_diff_usd (agent - reference)": {
-        "mean": 1316.744,
+        "mean": 454.503,
         "ci95": [
-          275.28,
-          2476.465
+          -407.815,
+          1567.443
         ],
-        "p_bootstrap": 0.0112
+        "p_bootstrap": 0.3546
       },
       "regret_diff_usd": {
-        "mean": 1316.744,
+        "mean": 454.503,
         "ci95": [
-          275.28,
-          2476.465
+          -407.815,
+          1567.443
         ],
-        "p_bootstrap": 0.0112
+        "p_bootstrap": 0.3546
       },
       "agreement_diff_points": {
-        "mean": 0.0,
+        "mean": 1.5,
         "ci95": [
-          -4.545,
-          4.739
+          -2.312,
+          5.298
         ],
-        "p_bootstrap": 1.0
+        "p_bootstrap": 0.4936
       },
       "mcnemar": {
-        "reference_right_only": 9,
-        "agent_right_only": 9,
-        "p_exact": 1.0
+        "reference_right_only": 7,
+        "agent_right_only": 10,
+        "p_exact": 0.6291
       },
       "decisions_that_differ": 18
     },

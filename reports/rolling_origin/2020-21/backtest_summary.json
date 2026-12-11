@@ -23,15 +23,15 @@
     },
     "model-based reflex": {
       "scenarios": 200,
-      "mean_cost_usd": 18610.0,
+      "mean_cost_usd": 18343.0,
       "median_cost_usd": 0.0,
-      "landed_at_destination_%": 77.5,
-      "diverted_%": 22.0,
+      "landed_at_destination_%": 78.5,
+      "diverted_%": 21.0,
       "second_diversion_%": 0.5,
       "emergency_%": 0.5,
       "missed_approaches_per_flight": 0.04,
-      "mean_hold_min": 0.5,
-      "seconds": 0.1
+      "mean_hold_min": 1.0,
+      "seconds": 0.7
     },
     "goal-based (TAF)": {
       "scenarios": 200,
@@ -407,9 +407,9 @@
       "minutes_held_before_diverting": 90
     },
     "model-based reflex": {
-      "held_%": 2.0,
-      "held_then_diverted_%": 1.0,
-      "minutes_held_before_diverting": 60
+      "held_%": 4.5,
+      "held_then_diverted_%": 2.5,
+      "minutes_held_before_diverting": 135
     },
     "simple reflex": {
       "held_%": 2.0,
@@ -505,5 +505,13 @@
     "emergency": 2000000.0,
     "risk_tolerance": 150000.0,
     "hold_penalty_per_min": 0.0
-  }
+  },
+  "reruns": [
+    {
+      "agent": "model-based reflex",
+      "time": "2026-12-11 12:03:06.461204",
+      "scenarios_with_changed_actions": 5,
+      "note": "fold 2020-21, model-based reflex hold test fixed, baseline re-run only"
+    }
+  ]
 }

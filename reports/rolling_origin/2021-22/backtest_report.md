@@ -8,7 +8,7 @@ Scenarios start at an airport whose latest report is LIFR or below minimums; out
 | agent | mean cost $ | median $ | landed at dest % | diverted % | 2nd diversion % | emergency % | missed/flight | mean hold min |
 |---|---|---|---|---|---|---|---|---|
 | simple reflex | 21,463 | 0 | 72.5 | 27.0 | 2.0 | 0.5 | 0.06 | 0.8 |
-| model-based reflex | 21,463 | 0 | 72.5 | 27.0 | 2.0 | 0.5 | 0.06 | 0.8 |
+| model-based reflex | 21,184 | 0 | 74.0 | 25.5 | 2.0 | 0.5 | 0.06 | 2.3 |
 | goal-based (TAF) | 20,302 | 0 | 78.5 | 21.0 | 2.0 | 0.5 | 0.06 | 6.7 |
 | learning (tuned thresholds) | 20,715 | 0 | 75.5 | 24.0 | 2.0 | 0.5 | 0.06 | 2.8 |
 | utility-based, Markov durations (ablation) | 8,806 | 0 | 78.0 | 22.0 | 0.0 | 0.0 | 0.0 | 4.4 |
@@ -23,7 +23,7 @@ Scenarios start at an airport whose latest report is LIFR or below minimums; out
 |---|---|---|---|
 | goal-based (TAF) | 19.5 | 12.5 | 870 |
 | learning (tuned thresholds) | 10.5 | 6.5 | 375 |
-| model-based reflex | 3.0 | 2.0 | 120 |
+| model-based reflex | 8.0 | 5.5 | 330 |
 | simple reflex | 3.0 | 2.0 | 120 |
 | utility-based (full agent) | 13.0 | 7.0 | 420 |
 | utility-based, Markov durations (ablation) | 15.0 | 9.0 | 540 |
@@ -60,11 +60,11 @@ Overall: semi-markov: log-loss 1.1846, Brier 0.1517; markov: log-loss 1.2263, Br
 
 | algorithm | (approach p, hold p, max hold) | train mean cost $ | evaluations |
 |---|---|---|---|
-| hill_climbing | (0.5, 0.3, 45) | 35,905 | 7 |
-| random_restart_hc | (0.55, 0.25, 60) | 35,928 | 33 |
-| simulated_annealing | (0.5, 0.3, 45) | 35,905 | 121 |
-| local_beam | (0.55, 0.25, 60) | 35,928 | 18 |
-| genetic_algorithm | (0.35, 0.35, 60) | 35,905 | 47 |
+| hill_climbing | [0.5, 0.3, 45] | 35,905 | 7 |
+| random_restart_hc | [0.55, 0.25, 60] | 35,928 | 33 |
+| simulated_annealing | [0.5, 0.3, 45] | 35,905 | 121 |
+| local_beam | [0.55, 0.25, 60] | 35,928 | 18 |
+| genetic_algorithm | [0.35, 0.35, 60] | 35,905 | 47 |
 
 Selected: **hill_climbing** -> {'approach_min_p': 0.5, 'hold_min_p_improve': 0.3, 'max_hold_min': 45}
 

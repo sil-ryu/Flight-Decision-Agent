@@ -23,7 +23,8 @@ future weather.
 
 | agent | agreement with oracle % | mean cost $ | mean regret $ | CVaR95 regret $ | fuel emergencies |
 |---|---|---|---|---|---|
-| simple reflex (model-based reflex identical) | 93.3 | 11,467 | 2,670 | 39,878 | 0 |
+| simple reflex | 93.3 | 11,467 | 2,670 | 39,878 | 0 |
+| model-based reflex | 90.0 | 11,679 | 2,882 | 39,051 | 0 |
 | goal-based (TAF) | 83.3 | 11,836 | 3,039 | 37,246 | 0 |
 | learning (tuned thresholds) | 85.0 | 11,899 | 3,103 | 38,085 | 0 |
 | utility-based, Markov durations (ablation) | 87.5 | 10,635 | 1,839 | 21,657 | 0 |
@@ -33,7 +34,7 @@ future weather.
 
 The utility-based agent has the lowest cost and tail regret. No flight in this sample ends in a fuel emergency,
 so its lead over the baselines is modest ($1,316–1,749 per flight); the 95% CI excludes zero against the
-learning agent. The reflex agents agree with the oracle most often because they never hold, but their misses
+learning agent. The simple-reflex agent agrees with the oracle most often because it never holds, but its misses
 are expensive. The rolling-origin evaluation below is the stronger test.
 
 **Rolling-origin evaluation**: train on every earlier winter, test on the next one. Five test winters, 1,000
@@ -55,7 +56,8 @@ tables come from the same runs (`reports/rolling_origin/`, copied from `reports/
 The utility-based agent is cheaper than every baseline in every test winter. Pooled, it saves about $10.5k per
 flight, and the 95% confidence intervals exclude zero. The baselines ran into fuel emergencies on 5 of 1,000
 flights; the utility-based agent on none. Leaving emergencies out, its regret is still lower pooled ($1,533 vs
-$2,030–2,767) and in four of five winters; in 2020-21 the goal-based agent did better ($1,188 vs $2,030).
+$2,030–2,767) and in four of five winters; in 2020-21 every baseline did better (goal-based $1,188, model-based reflex $1,576, simple reflex
+$1,843, learning $1,886, against $2,030).
 
 What helped, measured the same way (cost of the agent without it, minus the full agent's):
 - A covariate model of how long below-minimums weather lasts (item 5): $105 per flight over the rolling folds
@@ -259,6 +261,11 @@ week with its charts and tables. Earlier runs (`reports/training/`) can be reope
 - Each agent flies it against the weather that actually followed.
 - The agents compared: simple reflex, model-based reflex, goal-based (TAF), learning (thresholds tuned by local
   search), the full utility-based agent, and ablations of it.
+- The model-based reflex agent holds while the ceiling or visibility has improved over the last two hours. An
+  earlier version judged the trend by the weather category, which is always the worst one below minimums, so it
+  could never hold. It was fixed and re-run on the same scenarios of every fold with
+  `python -m flight_agent.evaluation.rerun_baseline --agent "model-based reflex"`, which first re-runs the
+  simple-reflex agent as a control and writes nothing unless that reproduces the stored results exactly.
 
 **Hindsight oracle** (`evaluation/accuracy.py`). It tries every legal plan (hold k × 15 min, then approach or
 divert to any alternate in range) against the observed weather and keeps the cheapest. Its first action is the
