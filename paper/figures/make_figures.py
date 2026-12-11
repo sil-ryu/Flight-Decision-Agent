@@ -35,7 +35,7 @@ BASELINES = [("simple reflex", "Simple reflex", C2, "s"),
              ("learning (tuned thresholds)", "Learning (tuned thresholds)", C4, "D")]
 FULL = "utility-based (full agent)"
 
-COL_W, PAGE_W = 3.25, 6.875  # CVPR column and text widths, inches
+COL_W, PAGE_W = 3.25, 6.875  # figure widths, inches (scaled to the IEEE column and page width in the paper)
 plt.rcParams.update({
     "font.family": "serif", "font.serif": ["Times New Roman", "Times", "DejaVu Serif"],
     "mathtext.fontset": "stix", "font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8,
