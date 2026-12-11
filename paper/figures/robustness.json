@@ -1,0 +1,420 @@
+{
+  "per_fold": {
+    "2020-21": {
+      "n": 200,
+      "emergency_scenarios": 1,
+      "baseline_minus_agent_common": {
+        "simple reflex": {
+          "mean": -187.755,
+          "ci95": [
+            -883.516,
+            518.849
+          ],
+          "p_bootstrap": 0.6048
+        },
+        "model-based reflex": {
+          "mean": -456.575,
+          "ci95": [
+            -1024.836,
+            50.759
+          ],
+          "p_bootstrap": 0.0766
+        },
+        "goal-based (TAF)": {
+          "mean": -846.366,
+          "ci95": [
+            -2028.807,
+            156.695
+          ],
+          "p_bootstrap": 0.1038
+        },
+        "learning (tuned thresholds)": {
+          "mean": -144.825,
+          "ci95": [
+            -847.919,
+            513.452
+          ],
+          "p_bootstrap": 0.6732
+        }
+      }
+    },
+    "2021-22": {
+      "n": 200,
+      "emergency_scenarios": 1,
+      "baseline_minus_agent_common": {
+        "simple reflex": {
+          "mean": 2744.071,
+          "ci95": [
+            1216.789,
+            4554.302
+          ],
+          "p_bootstrap": 0.0
+        },
+        "model-based reflex": {
+          "mean": 2463.258,
+          "ci95": [
+            989.803,
+            4255.436
+          ],
+          "p_bootstrap": 0.0
+        },
+        "goal-based (TAF)": {
+          "mean": 1577.38,
+          "ci95": [
+            155.398,
+            3374.419
+          ],
+          "p_bootstrap": 0.0256
+        },
+        "learning (tuned thresholds)": {
+          "mean": 1992.726,
+          "ci95": [
+            476.822,
+            3782.053
+          ],
+          "p_bootstrap": 0.0042
+        }
+      }
+    },
+    "2022-23": {
+      "n": 200,
+      "emergency_scenarios": 2,
+      "baseline_minus_agent_common": {
+        "simple reflex": {
+          "mean": 937.377,
+          "ci95": [
+            67.356,
+            1926.643
+          ],
+          "p_bootstrap": 0.0328
+        },
+        "model-based reflex": {
+          "mean": 1083.211,
+          "ci95": [
+            217.166,
+            2065.635
+          ],
+          "p_bootstrap": 0.014
+        },
+        "goal-based (TAF)": {
+          "mean": 653.777,
+          "ci95": [
+            -229.557,
+            1514.762
+          ],
+          "p_bootstrap": 0.153
+        },
+        "learning (tuned thresholds)": {
+          "mean": 501.03,
+          "ci95": [
+            -284.57,
+            1318.781
+          ],
+          "p_bootstrap": 0.2196
+        }
+      }
+    },
+    "2023-24": {
+      "n": 200,
+      "emergency_scenarios": 0,
+      "baseline_minus_agent_common": {
+        "simple reflex": {
+          "mean": 1316.744,
+          "ci95": [
+            275.28,
+            2476.465
+          ],
+          "p_bootstrap": 0.0112
+        },
+        "model-based reflex": {
+          "mean": 454.503,
+          "ci95": [
+            -407.815,
+            1567.443
+          ],
+          "p_bootstrap": 0.3546
+        },
+        "goal-based (TAF)": {
+          "mean": 414.22,
+          "ci95": [
+            -429.544,
+            1358.59
+          ],
+          "p_bootstrap": 0.3466
+        },
+        "learning (tuned thresholds)": {
+          "mean": 592.901,
+          "ci95": [
+            -280.586,
+            1575.054
+          ],
+          "p_bootstrap": 0.1992
+        }
+      }
+    },
+    "2024-25": {
+      "n": 200,
+      "emergency_scenarios": 1,
+      "baseline_minus_agent_common": {
+        "simple reflex": {
+          "mean": 1385.757,
+          "ci95": [
+            130.489,
+            2896.018
+          ],
+          "p_bootstrap": 0.0272
+        },
+        "model-based reflex": {
+          "mean": 1281.322,
+          "ci95": [
+            96.209,
+            2701.015
+          ],
+          "p_bootstrap": 0.029
+        },
+        "goal-based (TAF)": {
+          "mean": 697.859,
+          "ci95": [
+            -605.106,
+            1909.8
+          ],
+          "p_bootstrap": 0.2988
+        },
+        "learning (tuned thresholds)": {
+          "mean": 1182.82,
+          "ci95": [
+            152.849,
+            2239.395
+          ],
+          "p_bootstrap": 0.0242
+        }
+      }
+    },
+    "headline": {
+      "n": 120,
+      "emergency_scenarios": 0,
+      "baseline_minus_agent_common": {
+        "simple reflex": {
+          "mean": 1316.253,
+          "ci95": [
+            -476.161,
+            3208.731
+          ],
+          "p_bootstrap": 0.3246
+        },
+        "model-based reflex": {
+          "mean": 1527.992,
+          "ci95": [
+            -227.521,
+            3175.377
+          ],
+          "p_bootstrap": 0.1134
+        },
+        "goal-based (TAF)": {
+          "mean": 1685.223,
+          "ci95": [
+            -407.028,
+            3604.326
+          ],
+          "p_bootstrap": 0.1566
+        },
+        "learning (tuned thresholds)": {
+          "mean": 1748.508,
+          "ci95": [
+            213.41,
+            3177.237
+          ],
+          "p_bootstrap": 0.0072
+        }
+      }
+    }
+  },
+  "pooled": {
+    "n": 1000,
+    "emergency_scenarios": 5,
+    "baseline_minus_agent_common": {
+      "simple reflex": {
+        "mean": 1239.62,
+        "ci95": [
+          696.828,
+          1814.966
+        ],
+        "p_bootstrap": 0.0
+      },
+      "model-based reflex": {
+        "mean": 964.512,
+        "ci95": [
+          459.261,
+          1521.901
+        ],
+        "p_bootstrap": 0.0
+      },
+      "goal-based (TAF)": {
+        "mean": 499.133,
+        "ci95": [
+          -26.051,
+          1055.164
+        ],
+        "p_bootstrap": 0.0634
+      },
+      "learning (tuned thresholds)": {
+        "mean": 825.023,
+        "ci95": [
+          343.199,
+          1335.585
+        ],
+        "p_bootstrap": 0.0004
+      }
+    },
+    "scenarios_all_agents_same_cost": 792,
+    "scenarios_all_agents_zero_cost": 763,
+    "scenarios_where_agents_differ": 208,
+    "storm_days_where_agents_differ": 114,
+    "emergency_cost_sensitivity": {
+      "simple reflex": {
+        "emergencies": 5,
+        "agent_cost_on_those_scenarios": 36035,
+        "break_even_emergency_cost_usd": -253899
+      },
+      "model-based reflex": {
+        "emergencies": 5,
+        "agent_cost_on_those_scenarios": 36035,
+        "break_even_emergency_cost_usd": -199153
+      },
+      "goal-based (TAF)": {
+        "emergencies": 5,
+        "agent_cost_on_those_scenarios": 36035,
+        "break_even_emergency_cost_usd": -106542
+      },
+      "learning (tuned thresholds)": {
+        "emergencies": 5,
+        "agent_cost_on_those_scenarios": 36035,
+        "break_even_emergency_cost_usd": -171394
+      }
+    },
+    "baseline_minus_agent_placeholder_zero": {
+      "simple reflex": {
+        "mean": 1269.496,
+        "ci95": [
+          726.2,
+          1848.286
+        ],
+        "p_bootstrap": 0.0
+      },
+      "model-based reflex": {
+        "mean": 995.763,
+        "ci95": [
+          484.282,
+          1555.821
+        ],
+        "p_bootstrap": 0.0
+      },
+      "goal-based (TAF)": {
+        "mean": 532.712,
+        "ci95": [
+          2.691,
+          1088.191
+        ],
+        "p_bootstrap": 0.0486
+      },
+      "learning (tuned thresholds)": {
+        "mean": 856.971,
+        "ci95": [
+          372.714,
+          1369.0
+        ],
+        "p_bootstrap": 0.0
+      }
+    },
+    "scenarios_cost_differs_from_agent": {
+      "simple reflex": 166,
+      "model-based reflex": 160,
+      "goal-based (TAF)": 162,
+      "learning (tuned thresholds)": 158
+    },
+    "freezing_start": {
+      "scenarios": 24,
+      "of_which_emergency": 5,
+      "share_of_common_lead": {
+        "simple reflex": 0.375,
+        "model-based reflex": 0.482,
+        "goal-based (TAF)": 0.946,
+        "learning (tuned thresholds)": 0.499
+      },
+      "baseline_minus_agent_without_freezing_start": {
+        "simple reflex": {
+          "mean": 790.291,
+          "ci95": [
+            367.155,
+            1236.433
+          ],
+          "p_bootstrap": 0.0
+        },
+        "model-based reflex": {
+          "mean": 509.827,
+          "ci95": [
+            130.714,
+            927.662
+          ],
+          "p_bootstrap": 0.006
+        },
+        "goal-based (TAF)": {
+          "mean": 27.32,
+          "ci95": [
+            -383.958,
+            427.604
+          ],
+          "p_bootstrap": 0.8948
+        },
+        "learning (tuned thresholds)": {
+          "mean": 421.095,
+          "ci95": [
+            32.003,
+            823.035
+          ],
+          "p_bootstrap": 0.032
+        }
+      },
+      "n_without": 976
+    },
+    "agent_on_emergency_scenarios": {
+      "DIVERTED": 5
+    }
+  },
+  "ablation_multiplicity_pooled": {
+    "utility-based, Markov durations (ablation)": {
+      "p": 0.0334,
+      "holm_p": 0.1336
+    },
+    "utility-based, calibrated (ablation)": {
+      "p": 0.0886,
+      "holm_p": 0.2658
+    },
+    "utility-based, age-only durations (ablation)": {
+      "p": 0.0898,
+      "holm_p": 0.2658
+    },
+    "utility-based, airport weather models (ablation)": {
+      "p": 0.1882,
+      "holm_p": 0.2658
+    }
+  },
+  "jev_pilot": {
+    "n": 100,
+    "days": 19,
+    "auc_agent": 0.662,
+    "auc_jev": 0.696,
+    "auc_diff_jev_minus_agent_ci95": [
+      -0.047,
+      0.121
+    ],
+    "logloss_agent": 1.019,
+    "logloss_jev": 0.706,
+    "logloss_diff_jev_minus_agent_ci95": [
+      -0.669,
+      -0.02
+    ],
+    "agent_p_below_1pct": 22,
+    "agent_p_below_1pct_landable": 4
+  }
+}

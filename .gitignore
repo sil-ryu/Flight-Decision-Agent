@@ -22,4 +22,3 @@ dataset/data/processed/*
 #   python -m flight_agent.data.fetch_iem --winters 2015-2024   (logged in raw/downloads_manifest.csv)
 dataset/data/raw/*/*_201[5-9]-11_20*-03.csv
 dataset/data/raw/*/*_202[0-4]-11_20*-03.csv
-paper/
