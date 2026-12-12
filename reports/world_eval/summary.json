@@ -1,0 +1,1605 @@
+{
+ "plan": "reports/world_eval/ANALYSIS_PLAN.md",
+ "folds_present": {
+  "strict": [
+   "2020-21",
+   "2021-22",
+   "2022-23",
+   "2023-24",
+   "2024-25",
+   "headline"
+  ],
+  "realistic": [
+   "2020-21",
+   "2021-22",
+   "2022-23",
+   "2023-24",
+   "2024-25",
+   "headline"
+  ],
+  "realistic_x0.8": [
+   "2020-21",
+   "2021-22",
+   "2022-23",
+   "2023-24",
+   "2024-25",
+   "headline"
+  ],
+  "realistic_x1.2": [
+   "2020-21",
+   "2021-22",
+   "2022-23",
+   "2023-24",
+   "2024-25",
+   "headline"
+  ]
+ },
+ "primary": {
+  "world": "realistic",
+  "baseline": "rule-book goal-based (TAF)",
+  "n": 1120,
+  "mean": 12650.246,
+  "ci95": [
+   3693.617,
+   24113.022
+  ],
+  "p_bootstrap": 0.0002
+ },
+ "secondary": [
+  {
+   "world": "realistic",
+   "baseline": "rule-book reflex",
+   "n": 1120,
+   "mean": 12836.468,
+   "ci95": [
+    3880.619,
+    24268.805
+   ],
+   "p_bootstrap": 0.0,
+   "p_holm": 0.0,
+   "significant": true
+  },
+  {
+   "world": "realistic",
+   "baseline": "simple reflex",
+   "n": 1120,
+   "mean": 9540.163,
+   "ci95": [
+    5524.382,
+    15372.95
+   ],
+   "p_bootstrap": 0.0,
+   "p_holm": 0.0,
+   "significant": true
+  },
+  {
+   "world": "realistic",
+   "baseline": "model-based reflex",
+   "n": 1120,
+   "mean": 9279.146,
+   "ci95": [
+    5288.295,
+    15103.408
+   ],
+   "p_bootstrap": 0.0,
+   "p_holm": 0.0,
+   "significant": true
+  },
+  {
+   "world": "realistic",
+   "baseline": "goal-based (TAF)",
+   "n": 1120,
+   "mean": 8882.553,
+   "ci95": [
+    4858.923,
+    14710.717
+   ],
+   "p_bootstrap": 0.0,
+   "p_holm": 0.0,
+   "significant": true
+  },
+  {
+   "world": "realistic",
+   "baseline": "utility-based, strict rules (ablation)",
+   "n": 1120,
+   "mean": 5811.603,
+   "ci95": [
+    4911.832,
+    6705.452
+   ],
+   "p_bootstrap": 0.0,
+   "p_holm": 0.0,
+   "significant": true
+  },
+  {
+   "world": "realistic",
+   "baseline": "utility-based, expert BN below minimums (ablation)",
+   "n": 1120,
+   "mean": 3723.801,
+   "ci95": [
+    2976.593,
+    4475.667
+   ],
+   "p_bootstrap": 0.0,
+   "p_holm": 0.0,
+   "significant": true
+  },
+  {
+   "world": "strict",
+   "baseline": "rule-book goal-based (TAF)",
+   "n": 1120,
+   "mean": 567.588,
+   "ci95": [
+    45.65,
+    1110.535
+   ],
+   "p_bootstrap": 0.031,
+   "p_holm": 0.031,
+   "significant": true
+  },
+  {
+   "world": "strict",
+   "baseline": "rule-book reflex",
+   "n": 1120,
+   "mean": 1321.909,
+   "ci95": [
+    715.506,
+    1973.225
+   ],
+   "p_bootstrap": 0.0,
+   "p_holm": 0.0,
+   "significant": true
+  }
+ ],
+ "descriptive": {
+  "strict": {
+   "pooled": {
+    "goal-based (TAF)": {
+     "n": 1120,
+     "mean_regret_usd": 11099,
+     "cvar95_regret_usd": 206669,
+     "emergencies": 5,
+     "second_diversions": 13,
+     "landed_%": 80.6,
+     "mean_held_min": 6.3
+    },
+    "model-based reflex": {
+     "n": 1120,
+     "mean_regret_usd": 11495,
+     "cvar95_regret_usd": 213084,
+     "emergencies": 5,
+     "second_diversions": 13,
+     "landed_%": 77.4,
+     "mean_held_min": 1.9
+    },
+    "rule-book goal-based (TAF)": {
+     "n": 1120,
+     "mean_regret_usd": 2082,
+     "cvar95_regret_usd": 30095,
+     "emergencies": 0,
+     "second_diversions": 13,
+     "landed_%": 80.8,
+     "mean_held_min": 6.5
+    },
+    "rule-book reflex": {
+     "n": 1120,
+     "mean_regret_usd": 2836,
+     "cvar95_regret_usd": 41131,
+     "emergencies": 0,
+     "second_diversions": 15,
+     "landed_%": 75.9,
+     "mean_held_min": 0.0
+    },
+    "simple reflex": {
+     "n": 1120,
+     "mean_regret_usd": 11717,
+     "cvar95_regret_usd": 213310,
+     "emergencies": 5,
+     "second_diversions": 13,
+     "landed_%": 76.2,
+     "mean_held_min": 0.6
+    },
+    "utility-based (full agent)": {
+     "n": 1120,
+     "mean_regret_usd": 1514,
+     "cvar95_regret_usd": 24174,
+     "emergencies": 0,
+     "second_diversions": 2,
+     "landed_%": 79.4,
+     "mean_held_min": 3.6
+    }
+   },
+   "by_fold": {
+    "2020-21": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 11222,
+      "cvar95_regret_usd": 199932,
+      "emergencies": 1,
+      "second_diversions": 1,
+      "landed_%": 82.0
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 11610,
+      "cvar95_regret_usd": 211085,
+      "emergencies": 1,
+      "second_diversions": 1,
+      "landed_%": 78.5
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 1497,
+      "cvar95_regret_usd": 19635,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 81.5
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 2411,
+      "cvar95_regret_usd": 39337,
+      "emergencies": 0,
+      "second_diversions": 2,
+      "landed_%": 76.5
+     },
+     "simple reflex": {
+      "mean_regret_usd": 11878,
+      "cvar95_regret_usd": 213862,
+      "emergencies": 1,
+      "second_diversions": 1,
+      "landed_%": 77.5
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 2030,
+      "cvar95_regret_usd": 29779,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 78.5
+     }
+    },
+    "2021-22": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 12925,
+      "cvar95_regret_usd": 222006,
+      "emergencies": 1,
+      "second_diversions": 4,
+      "landed_%": 78.5
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 13806,
+      "cvar95_regret_usd": 223807,
+      "emergencies": 1,
+      "second_diversions": 4,
+      "landed_%": 74.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 2889,
+      "cvar95_regret_usd": 40630,
+      "emergencies": 0,
+      "second_diversions": 4,
+      "landed_%": 78.5
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 4343,
+      "cvar95_regret_usd": 48991,
+      "emergencies": 0,
+      "second_diversions": 5,
+      "landed_%": 72.0
+     },
+     "simple reflex": {
+      "mean_regret_usd": 14086,
+      "cvar95_regret_usd": 223753,
+      "emergencies": 1,
+      "second_diversions": 4,
+      "landed_%": 72.5
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 1321,
+      "cvar95_regret_usd": 20538,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 78.0
+     }
+    },
+    "2022-23": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 21929,
+      "cvar95_regret_usd": 387194,
+      "emergencies": 2,
+      "second_diversions": 1,
+      "landed_%": 81.5
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 22354,
+      "cvar95_regret_usd": 392308,
+      "emergencies": 2,
+      "second_diversions": 0,
+      "landed_%": 77.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 1670,
+      "cvar95_regret_usd": 21130,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 82.0
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 2011,
+      "cvar95_regret_usd": 31813,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 77.0
+     },
+     "simple reflex": {
+      "mean_regret_usd": 22210,
+      "cvar95_regret_usd": 392069,
+      "emergencies": 2,
+      "second_diversions": 0,
+      "landed_%": 77.0
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 1207,
+      "cvar95_regret_usd": 17570,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 81.0
+     }
+    },
+    "2023-24": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 1699,
+      "cvar95_regret_usd": 26530,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 83.0
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 1739,
+      "cvar95_regret_usd": 30829,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 81.5
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 1684,
+      "cvar95_regret_usd": 26257,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 83.0
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 2560,
+      "cvar95_regret_usd": 35412,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 78.5
+     },
+     "simple reflex": {
+      "mean_regret_usd": 2601,
+      "cvar95_regret_usd": 36162,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 78.5
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 1285,
+      "cvar95_regret_usd": 21838,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 82.5
+     }
+    },
+    "2024-25": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 12555,
+      "cvar95_regret_usd": 215911,
+      "emergencies": 1,
+      "second_diversions": 4,
+      "landed_%": 82.0
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 13135,
+      "cvar95_regret_usd": 226096,
+      "emergencies": 1,
+      "second_diversions": 5,
+      "landed_%": 79.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 2318,
+      "cvar95_regret_usd": 31525,
+      "emergencies": 0,
+      "second_diversions": 4,
+      "landed_%": 82.5
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 3037,
+      "cvar95_regret_usd": 44641,
+      "emergencies": 0,
+      "second_diversions": 5,
+      "landed_%": 78.0
+     },
+     "simple reflex": {
+      "mean_regret_usd": 13239,
+      "cvar95_regret_usd": 225751,
+      "emergencies": 1,
+      "second_diversions": 5,
+      "landed_%": 78.0
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 1823,
+      "cvar95_regret_usd": 26710,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 80.0
+     }
+    },
+    "headline": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 3039,
+      "cvar95_regret_usd": 37246,
+      "emergencies": 0,
+      "second_diversions": 2,
+      "landed_%": 74.2
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 2882,
+      "cvar95_regret_usd": 39051,
+      "emergencies": 0,
+      "second_diversions": 2,
+      "landed_%": 72.5
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 2666,
+      "cvar95_regret_usd": 32777,
+      "emergencies": 0,
+      "second_diversions": 2,
+      "landed_%": 75.0
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 2533,
+      "cvar95_regret_usd": 38700,
+      "emergencies": 0,
+      "second_diversions": 2,
+      "landed_%": 71.7
+     },
+     "simple reflex": {
+      "mean_regret_usd": 2670,
+      "cvar95_regret_usd": 39878,
+      "emergencies": 0,
+      "second_diversions": 2,
+      "landed_%": 71.7
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 1354,
+      "cvar95_regret_usd": 17672,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 74.2
+     }
+    }
+   }
+  },
+  "realistic": {
+   "pooled": {
+    "goal-based (TAF)": {
+     "n": 1120,
+     "mean_regret_usd": 9712,
+     "cvar95_regret_usd": 115967,
+     "emergencies": 2,
+     "second_diversions": 2,
+     "landed_%": 82.1,
+     "mean_held_min": 5.8
+    },
+    "model-based reflex": {
+     "n": 1120,
+     "mean_regret_usd": 10108,
+     "cvar95_regret_usd": 110256,
+     "emergencies": 2,
+     "second_diversions": 2,
+     "landed_%": 78.9,
+     "mean_held_min": 1.4
+    },
+    "rule-book goal-based (TAF)": {
+     "n": 1120,
+     "mean_regret_usd": 13479,
+     "cvar95_regret_usd": 264378,
+     "emergencies": 7,
+     "second_diversions": 1,
+     "landed_%": 94.7,
+     "mean_held_min": 2.1
+    },
+    "rule-book reflex": {
+     "n": 1120,
+     "mean_regret_usd": 13666,
+     "cvar95_regret_usd": 268044,
+     "emergencies": 7,
+     "second_diversions": 3,
+     "landed_%": 94.2,
+     "mean_held_min": 1.4
+    },
+    "simple reflex": {
+     "n": 1120,
+     "mean_regret_usd": 10369,
+     "cvar95_regret_usd": 107769,
+     "emergencies": 2,
+     "second_diversions": 2,
+     "landed_%": 77.6,
+     "mean_held_min": 0.2
+    },
+    "utility-based (full agent)": {
+     "n": 1120,
+     "mean_regret_usd": 829,
+     "cvar95_regret_usd": 15790,
+     "emergencies": 0,
+     "second_diversions": 0,
+     "landed_%": 94.8,
+     "mean_held_min": 1.9
+    },
+    "utility-based, expert BN below minimums (ablation)": {
+     "n": 1120,
+     "mean_regret_usd": 4553,
+     "cvar95_regret_usd": 39011,
+     "emergencies": 0,
+     "second_diversions": 0,
+     "landed_%": 84.9,
+     "mean_held_min": 3.0
+    },
+    "utility-based, strict rules (ablation)": {
+     "n": 1120,
+     "mean_regret_usd": 6641,
+     "cvar95_regret_usd": 43072,
+     "emergencies": 0,
+     "second_diversions": 0,
+     "landed_%": 79.4,
+     "mean_held_min": 3.6
+    }
+   },
+   "by_fold": {
+    "2020-21": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 15859,
+      "cvar95_regret_usd": 223746,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 82.5
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 16247,
+      "cvar95_regret_usd": 217317,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 79.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 11638,
+      "cvar95_regret_usd": 209357,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 93.0
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 12138,
+      "cvar95_regret_usd": 217539,
+      "emergencies": 1,
+      "second_diversions": 1,
+      "landed_%": 92.0
+     },
+     "simple reflex": {
+      "mean_regret_usd": 16515,
+      "cvar95_regret_usd": 216353,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 78.0
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 1505,
+      "cvar95_regret_usd": 25939,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 93.0
+     },
+     "utility-based, expert BN below minimums (ablation)": {
+      "mean_regret_usd": 4792,
+      "cvar95_regret_usd": 38214,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 84.0
+     },
+     "utility-based, strict rules (ablation)": {
+      "mean_regret_usd": 6911,
+      "cvar95_regret_usd": 42879,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 78.5
+     }
+    },
+    "2021-22": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 16291,
+      "cvar95_regret_usd": 222819,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 80.0
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 17473,
+      "cvar95_regret_usd": 221585,
+      "emergencies": 1,
+      "second_diversions": 1,
+      "landed_%": 75.5
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 30784,
+      "cvar95_regret_usd": 559004,
+      "emergencies": 3,
+      "second_diversions": 0,
+      "landed_%": 93.5
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 31099,
+      "cvar95_regret_usd": 564639,
+      "emergencies": 3,
+      "second_diversions": 1,
+      "landed_%": 93.0
+     },
+     "simple reflex": {
+      "mean_regret_usd": 17752,
+      "cvar95_regret_usd": 218651,
+      "emergencies": 1,
+      "second_diversions": 1,
+      "landed_%": 74.0
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 730,
+      "cvar95_regret_usd": 12084,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 93.5
+     },
+     "utility-based, expert BN below minimums (ablation)": {
+      "mean_regret_usd": 4636,
+      "cvar95_regret_usd": 39424,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 83.0
+     },
+     "utility-based, strict rules (ablation)": {
+      "mean_regret_usd": 6574,
+      "cvar95_regret_usd": 42144,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 78.0
+     }
+    },
+    "2022-23": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 6122,
+      "cvar95_regret_usd": 48604,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 83.5
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 6547,
+      "cvar95_regret_usd": 39513,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 79.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 11307,
+      "cvar95_regret_usd": 205172,
+      "emergencies": 1,
+      "second_diversions": 1,
+      "landed_%": 95.0
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 11378,
+      "cvar95_regret_usd": 206596,
+      "emergencies": 1,
+      "second_diversions": 1,
+      "landed_%": 94.5
+     },
+     "simple reflex": {
+      "mean_regret_usd": 6403,
+      "cvar95_regret_usd": 37295,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 79.0
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 813,
+      "cvar95_regret_usd": 14365,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 95.5
+     },
+     "utility-based, expert BN below minimums (ablation)": {
+      "mean_regret_usd": 4557,
+      "cvar95_regret_usd": 39648,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 85.5
+     },
+     "utility-based, strict rules (ablation)": {
+      "mean_regret_usd": 6255,
+      "cvar95_regret_usd": 42407,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 81.0
+     }
+    },
+    "2023-24": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 5529,
+      "cvar95_regret_usd": 43528,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 83.5
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 5569,
+      "cvar95_regret_usd": 38088,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 82.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 307,
+      "cvar95_regret_usd": 5590,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 97.0
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 191,
+      "cvar95_regret_usd": 3467,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 97.0
+     },
+     "simple reflex": {
+      "mean_regret_usd": 6431,
+      "cvar95_regret_usd": 36403,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 79.0
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 208,
+      "cvar95_regret_usd": 3775,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 97.0
+     },
+     "utility-based, expert BN below minimums (ablation)": {
+      "mean_regret_usd": 3810,
+      "cvar95_regret_usd": 36815,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 87.5
+     },
+     "utility-based, strict rules (ablation)": {
+      "mean_regret_usd": 5635,
+      "cvar95_regret_usd": 40734,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 82.5
+     }
+    },
+    "2024-25": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 5358,
+      "cvar95_regret_usd": 44690,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 84.5
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 5639,
+      "cvar95_regret_usd": 38792,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 81.5
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 10981,
+      "cvar95_regret_usd": 199245,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 95.0
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 10981,
+      "cvar95_regret_usd": 199245,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 95.0
+     },
+     "simple reflex": {
+      "mean_regret_usd": 5742,
+      "cvar95_regret_usd": 36982,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 80.5
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 926,
+      "cvar95_regret_usd": 16433,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 95.0
+     },
+     "utility-based, expert BN below minimums (ablation)": {
+      "mean_regret_usd": 4432,
+      "cvar95_regret_usd": 38840,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 86.0
+     },
+     "utility-based, strict rules (ablation)": {
+      "mean_regret_usd": 6634,
+      "cvar95_regret_usd": 43190,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 80.0
+     }
+    },
+    "headline": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 8710,
+      "cvar95_regret_usd": 53880,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 76.7
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 8553,
+      "cvar95_regret_usd": 50882,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 75.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 17444,
+      "cvar95_regret_usd": 298823,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 95.0
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 17901,
+      "cvar95_regret_usd": 306440,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 93.3
+     },
+     "simple reflex": {
+      "mean_regret_usd": 8708,
+      "cvar95_regret_usd": 45377,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 73.3
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 769,
+      "cvar95_regret_usd": 13185,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 95.0
+     },
+     "utility-based, expert BN below minimums (ablation)": {
+      "mean_regret_usd": 5449,
+      "cvar95_regret_usd": 39910,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 82.5
+     },
+     "utility-based, strict rules (ablation)": {
+      "mean_regret_usd": 8631,
+      "cvar95_regret_usd": 43989,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 74.2
+     }
+    }
+   }
+  },
+  "realistic_x0.8": {
+   "pooled": {
+    "goal-based (TAF)": {
+     "n": 1120,
+     "mean_regret_usd": 9400,
+     "cvar95_regret_usd": 115490,
+     "emergencies": 2,
+     "second_diversions": 2,
+     "landed_%": 81.7,
+     "mean_held_min": 5.9
+    },
+    "model-based reflex": {
+     "n": 1120,
+     "mean_regret_usd": 9797,
+     "cvar95_regret_usd": 110068,
+     "emergencies": 2,
+     "second_diversions": 2,
+     "landed_%": 78.5,
+     "mean_held_min": 1.6
+    },
+    "rule-book goal-based (TAF)": {
+     "n": 1120,
+     "mean_regret_usd": 22748,
+     "cvar95_regret_usd": 443561,
+     "emergencies": 12,
+     "second_diversions": 1,
+     "landed_%": 92.9,
+     "mean_held_min": 2.7
+    },
+    "rule-book reflex": {
+     "n": 1120,
+     "mean_regret_usd": 21103,
+     "cvar95_regret_usd": 411742,
+     "emergencies": 11,
+     "second_diversions": 3,
+     "landed_%": 92.4,
+     "mean_held_min": 2.0
+    },
+    "simple reflex": {
+     "n": 1120,
+     "mean_regret_usd": 10058,
+     "cvar95_regret_usd": 107776,
+     "emergencies": 2,
+     "second_diversions": 2,
+     "landed_%": 77.1,
+     "mean_held_min": 0.3
+    },
+    "utility-based (full agent)": {
+     "n": 1120,
+     "mean_regret_usd": 4716,
+     "cvar95_regret_usd": 90451,
+     "emergencies": 2,
+     "second_diversions": 0,
+     "landed_%": 92.9,
+     "mean_held_min": 2.5
+    }
+   },
+   "by_fold": {
+    "2020-21": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 15682,
+      "cvar95_regret_usd": 223746,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 82.5
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 16070,
+      "cvar95_regret_usd": 217317,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 79.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 21678,
+      "cvar95_regret_usd": 390991,
+      "emergencies": 2,
+      "second_diversions": 0,
+      "landed_%": 92.5
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 22177,
+      "cvar95_regret_usd": 397543,
+      "emergencies": 2,
+      "second_diversions": 1,
+      "landed_%": 91.5
+     },
+     "simple reflex": {
+      "mean_regret_usd": 16338,
+      "cvar95_regret_usd": 216352,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 78.0
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 1530,
+      "cvar95_regret_usd": 25939,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 92.5
+     }
+    },
+    "2021-22": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 15900,
+      "cvar95_regret_usd": 221340,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 79.5
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 17082,
+      "cvar95_regret_usd": 220893,
+      "emergencies": 1,
+      "second_diversions": 1,
+      "landed_%": 75.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 41329,
+      "cvar95_regret_usd": 746896,
+      "emergencies": 4,
+      "second_diversions": 0,
+      "landed_%": 91.0
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 41605,
+      "cvar95_regret_usd": 753081,
+      "emergencies": 4,
+      "second_diversions": 1,
+      "landed_%": 90.5
+     },
+     "simple reflex": {
+      "mean_regret_usd": 17361,
+      "cvar95_regret_usd": 218534,
+      "emergencies": 1,
+      "second_diversions": 1,
+      "landed_%": 73.5
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 1424,
+      "cvar95_regret_usd": 21931,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 90.5
+     }
+    },
+    "2022-23": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 5877,
+      "cvar95_regret_usd": 48534,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 83.5
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 6303,
+      "cvar95_regret_usd": 38970,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 79.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 11565,
+      "cvar95_regret_usd": 209096,
+      "emergencies": 1,
+      "second_diversions": 1,
+      "landed_%": 94.0
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 11636,
+      "cvar95_regret_usd": 210598,
+      "emergencies": 1,
+      "second_diversions": 1,
+      "landed_%": 93.5
+     },
+     "simple reflex": {
+      "mean_regret_usd": 6158,
+      "cvar95_regret_usd": 37066,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 79.0
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 1226,
+      "cvar95_regret_usd": 20969,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 94.0
+     }
+    },
+    "2023-24": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 5131,
+      "cvar95_regret_usd": 43528,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 83.5
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 5172,
+      "cvar95_regret_usd": 37802,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 82.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 592,
+      "cvar95_regret_usd": 10483,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 95.5
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 475,
+      "cvar95_regret_usd": 8602,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 95.5
+     },
+     "simple reflex": {
+      "mean_regret_usd": 6034,
+      "cvar95_regret_usd": 36355,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 79.0
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 490,
+      "cvar95_regret_usd": 8634,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 95.5
+     }
+    },
+    "2024-25": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 5365,
+      "cvar95_regret_usd": 44399,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 82.5
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 5646,
+      "cvar95_regret_usd": 39160,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 79.5
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 11435,
+      "cvar95_regret_usd": 203605,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 92.0
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 11435,
+      "cvar95_regret_usd": 203605,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 92.0
+     },
+     "simple reflex": {
+      "mean_regret_usd": 5750,
+      "cvar95_regret_usd": 37435,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 78.5
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 1138,
+      "cvar95_regret_usd": 18498,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 92.5
+     }
+    },
+    "headline": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 7805,
+      "cvar95_regret_usd": 53683,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 76.7
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 7648,
+      "cvar95_regret_usd": 50882,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 75.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 67987,
+      "cvar95_regret_usd": 1162327,
+      "emergencies": 4,
+      "second_diversions": 0,
+      "landed_%": 91.7
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 51417,
+      "cvar95_regret_usd": 878386,
+      "emergencies": 3,
+      "second_diversions": 0,
+      "landed_%": 90.8
+     },
+     "simple reflex": {
+      "mean_regret_usd": 7803,
+      "cvar95_regret_usd": 45265,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 73.3
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 34334,
+      "cvar95_regret_usd": 587549,
+      "emergencies": 2,
+      "second_diversions": 0,
+      "landed_%": 92.5
+     }
+    }
+   }
+  },
+  "realistic_x1.2": {
+   "pooled": {
+    "goal-based (TAF)": {
+     "n": 1120,
+     "mean_regret_usd": 9912,
+     "cvar95_regret_usd": 115545,
+     "emergencies": 2,
+     "second_diversions": 1,
+     "landed_%": 82.2,
+     "mean_held_min": 5.8
+    },
+    "model-based reflex": {
+     "n": 1120,
+     "mean_regret_usd": 10309,
+     "cvar95_regret_usd": 109846,
+     "emergencies": 2,
+     "second_diversions": 1,
+     "landed_%": 79.0,
+     "mean_held_min": 1.4
+    },
+    "rule-book goal-based (TAF)": {
+     "n": 1120,
+     "mean_regret_usd": 11375,
+     "cvar95_regret_usd": 223465,
+     "emergencies": 6,
+     "second_diversions": 0,
+     "landed_%": 96.0,
+     "mean_held_min": 1.7
+    },
+    "rule-book reflex": {
+     "n": 1120,
+     "mean_regret_usd": 11508,
+     "cvar95_regret_usd": 226074,
+     "emergencies": 6,
+     "second_diversions": 1,
+     "landed_%": 95.4,
+     "mean_held_min": 1.0
+    },
+    "simple reflex": {
+     "n": 1120,
+     "mean_regret_usd": 10570,
+     "cvar95_regret_usd": 107343,
+     "emergencies": 2,
+     "second_diversions": 1,
+     "landed_%": 77.7,
+     "mean_held_min": 0.1
+    },
+    "utility-based (full agent)": {
+     "n": 1120,
+     "mean_regret_usd": 587,
+     "cvar95_regret_usd": 11444,
+     "emergencies": 0,
+     "second_diversions": 0,
+     "landed_%": 96.1,
+     "mean_held_min": 1.6
+    }
+   },
+   "by_fold": {
+    "2020-21": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 16156,
+      "cvar95_regret_usd": 223839,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 82.5
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 16544,
+      "cvar95_regret_usd": 217317,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 79.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 10864,
+      "cvar95_regret_usd": 197535,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 95.5
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 11364,
+      "cvar95_regret_usd": 206480,
+      "emergencies": 1,
+      "second_diversions": 1,
+      "landed_%": 94.5
+     },
+     "simple reflex": {
+      "mean_regret_usd": 16812,
+      "cvar95_regret_usd": 216354,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 78.0
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 940,
+      "cvar95_regret_usd": 16818,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 95.0
+     }
+    },
+    "2021-22": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 16276,
+      "cvar95_regret_usd": 222819,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 80.5
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 17158,
+      "cvar95_regret_usd": 219364,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 76.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 30769,
+      "cvar95_regret_usd": 558894,
+      "emergencies": 3,
+      "second_diversions": 0,
+      "landed_%": 94.0
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 30784,
+      "cvar95_regret_usd": 559075,
+      "emergencies": 3,
+      "second_diversions": 0,
+      "landed_%": 93.5
+     },
+     "simple reflex": {
+      "mean_regret_usd": 17437,
+      "cvar95_regret_usd": 216388,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 74.5
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 734,
+      "cvar95_regret_usd": 12539,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 94.0
+     }
+    },
+    "2022-23": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 6044,
+      "cvar95_regret_usd": 46456,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 83.5
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 6769,
+      "cvar95_regret_usd": 39656,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 79.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 10562,
+      "cvar95_regret_usd": 192041,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 96.5
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 10633,
+      "cvar95_regret_usd": 193335,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 96.0
+     },
+     "simple reflex": {
+      "mean_regret_usd": 6625,
+      "cvar95_regret_usd": 37352,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 79.0
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 557,
+      "cvar95_regret_usd": 10134,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 96.5
+     }
+    },
+    "2023-24": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 5901,
+      "cvar95_regret_usd": 43528,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 83.5
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 5941,
+      "cvar95_regret_usd": 38151,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 82.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 216,
+      "cvar95_regret_usd": 3932,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 98.0
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 100,
+      "cvar95_regret_usd": 1809,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 98.0
+     },
+     "simple reflex": {
+      "mean_regret_usd": 6803,
+      "cvar95_regret_usd": 36471,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 79.0
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 149,
+      "cvar95_regret_usd": 2704,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 98.0
+     }
+    },
+    "2024-25": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 5689,
+      "cvar95_regret_usd": 44690,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 84.5
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 5969,
+      "cvar95_regret_usd": 38792,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 81.5
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 11066,
+      "cvar95_regret_usd": 201061,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 95.5
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 11066,
+      "cvar95_regret_usd": 201061,
+      "emergencies": 1,
+      "second_diversions": 0,
+      "landed_%": 95.5
+     },
+     "simple reflex": {
+      "mean_regret_usd": 6073,
+      "cvar95_regret_usd": 36982,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 80.5
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 834,
+      "cvar95_regret_usd": 15021,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 96.0
+     }
+    },
+    "headline": {
+     "goal-based (TAF)": {
+      "mean_regret_usd": 9074,
+      "cvar95_regret_usd": 53880,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 76.7
+     },
+     "model-based reflex": {
+      "mean_regret_usd": 8917,
+      "cvar95_regret_usd": 50882,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 75.0
+     },
+     "rule-book goal-based (TAF)": {
+      "mean_regret_usd": 374,
+      "cvar95_regret_usd": 6418,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 96.7
+     },
+     "rule-book reflex": {
+      "mean_regret_usd": 831,
+      "cvar95_regret_usd": 14249,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 95.0
+     },
+     "simple reflex": {
+      "mean_regret_usd": 9072,
+      "cvar95_regret_usd": 45377,
+      "emergencies": 0,
+      "second_diversions": 1,
+      "landed_%": 73.3
+     },
+     "utility-based (full agent)": {
+      "mean_regret_usd": 117,
+      "cvar95_regret_usd": 2008,
+      "emergencies": 0,
+      "second_diversions": 0,
+      "landed_%": 97.5
+     }
+    }
+   }
+  }
+ },
+ "stress_test": {
+  "realistic_x0.8": {
+   "n": 1120,
+   "mean": 18032.321,
+   "ci95": [
+    7347.728,
+    30575.091
+   ],
+   "p_bootstrap": 0.0
+  },
+  "realistic_x1.2": {
+   "n": 1120,
+   "mean": 10788.953,
+   "ci95": [
+    1918.549,
+    21880.025
+   ],
+   "p_bootstrap": 0.002
+  }
+ },
+ "split_by_fallback": {
+  "fallback_touched": {
+   "n": 431,
+   "mean": 23520.489,
+   "ci95": [
+    5152.217,
+    45064.377
+   ],
+   "p_bootstrap": 0.0014
+  },
+  "observed_only": {
+   "n": 689,
+   "mean": 5850.427,
+   "ci95": [
+    -16.153,
+    14860.186
+   ],
+   "p_bootstrap": 0.0784
+  },
+  "share_fallback_touched": 0.385
+ },
+ "primary_without_emergency_flights": {
+  "n": 1113,
+  "mean": 136.659,
+  "ci95": [
+   -54.364,
+   342.877
+  ],
+  "p_bootstrap": 0.1564,
+  "flights_dropped": 7
+ }
+}

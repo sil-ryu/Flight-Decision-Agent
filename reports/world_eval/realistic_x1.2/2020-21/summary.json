@@ -1,0 +1,94 @@
+{
+ "fold": "2020-21",
+ "world": "realistic",
+ "fallback_scale": 1.2,
+ "train_end": "2020-11-01 00:00",
+ "test_end": "2021-04-01 00:00",
+ "settings": {
+  "risk_tolerance": 150000.0,
+  "hold_penalty_per_min": 0.0,
+  "tuned": false
+ },
+ "oracle_mean_cost_usd": 1255,
+ "results": {
+  "simple reflex": {
+   "scenarios": 200,
+   "mean_cost_usd": 18067.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 78.0,
+   "diverted_%": 21.5,
+   "second_diversion_%": 0.0,
+   "emergency_%": 0.5,
+   "missed_approaches_per_flight": 0.02,
+   "mean_hold_min": 0.3,
+   "mean_regret_usd": 16812,
+   "seconds": 0.3
+  },
+  "model-based reflex": {
+   "scenarios": 200,
+   "mean_cost_usd": 17799.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 79.0,
+   "diverted_%": 20.5,
+   "second_diversion_%": 0.0,
+   "emergency_%": 0.5,
+   "missed_approaches_per_flight": 0.02,
+   "mean_hold_min": 0.8,
+   "mean_regret_usd": 16544,
+   "seconds": 4.5
+  },
+  "goal-based (TAF)": {
+   "scenarios": 200,
+   "mean_cost_usd": 17411.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 82.5,
+   "diverted_%": 17.0,
+   "second_diversion_%": 0.0,
+   "emergency_%": 0.5,
+   "missed_approaches_per_flight": 0.02,
+   "mean_hold_min": 5.8,
+   "mean_regret_usd": 16156,
+   "seconds": 0.3
+  },
+  "rule-book reflex": {
+   "scenarios": 200,
+   "mean_cost_usd": 12619.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 94.5,
+   "diverted_%": 5.0,
+   "second_diversion_%": 0.5,
+   "emergency_%": 0.5,
+   "missed_approaches_per_flight": 0.08,
+   "mean_hold_min": 1.2,
+   "mean_regret_usd": 11364,
+   "seconds": 0.8
+  },
+  "rule-book goal-based (TAF)": {
+   "scenarios": 200,
+   "mean_cost_usd": 12119.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 95.5,
+   "diverted_%": 4.0,
+   "second_diversion_%": 0.0,
+   "emergency_%": 0.5,
+   "missed_approaches_per_flight": 0.08,
+   "mean_hold_min": 2.2,
+   "mean_regret_usd": 10864,
+   "seconds": 1.0
+  },
+  "utility-based (full agent)": {
+   "scenarios": 200,
+   "mean_cost_usd": 2195.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 95.0,
+   "diverted_%": 5.0,
+   "second_diversion_%": 0.0,
+   "emergency_%": 0.0,
+   "missed_approaches_per_flight": 0.05,
+   "mean_hold_min": 1.7,
+   "mean_regret_usd": 940,
+   "seconds": 168.3
+  }
+ },
+ "control_reproduces_final_eval": null
+}

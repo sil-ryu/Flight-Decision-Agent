@@ -1,0 +1,211 @@
+headline: world strict (fallback x1), 120 test flights, settings R=150,000 pen=0
+  oracle 16s
+  simple reflex                                        cost $   11,467  regret $   2,670  (0.2s)
+  model-based reflex                                   cost $   11,679  regret $   2,882  (0.2s)
+  goal-based (TAF)                                     cost $   11,836  regret $   3,039  (0.2s)
+  rule-book reflex                                     cost $   11,330  regret $   2,533  (0.6s)
+  rule-book goal-based (TAF)                           cost $   11,463  regret $   2,666  (0.6s)
+  utility-based (full agent)                           cost $   10,151  regret $   1,354  (123.1s)
+  control (reproduces final_eval): {'simple reflex': True, 'goal-based (TAF)': True, 'utility-based (full agent)': True}
+2020-21: world strict (fallback x1), 200 test flights, settings R=150,000 pen=0
+  oracle 28s
+  simple reflex                                        cost $   18,610  regret $  11,878  (0.4s)
+  model-based reflex                                   cost $   18,343  regret $  11,610  (0.4s)
+  goal-based (TAF)                                     cost $   17,955  regret $  11,222  (0.3s)
+  rule-book reflex                                     cost $    9,144  regret $   2,411  (0.7s)
+  rule-book goal-based (TAF)                           cost $    8,230  regret $   1,497  (1.0s)
+  utility-based (full agent)                           cost $    8,763  regret $   2,030  (184.7s)
+  control (reproduces final_eval): {'simple reflex': True, 'goal-based (TAF)': True, 'utility-based (full agent)': True}
+2021-22: world strict (fallback x1), 200 test flights, settings R=150,000 pen=0
+  oracle 26s
+  simple reflex                                        cost $   21,463  regret $  14,086  (0.4s)
+  model-based reflex                                   cost $   21,184  regret $  13,806  (5.2s)
+  goal-based (TAF)                                     cost $   20,302  regret $  12,925  (0.4s)
+  rule-book reflex                                     cost $   11,720  regret $   4,343  (0.8s)
+  rule-book goal-based (TAF)                           cost $   10,266  regret $   2,889  (1.1s)
+  utility-based (full agent)                           cost $    8,699  regret $   1,321  (183.1s)
+  control (reproduces final_eval): {'simple reflex': True, 'goal-based (TAF)': True, 'utility-based (full agent)': True}
+2022-23: world strict (fallback x1), 200 test flights, settings R=150,000 pen=0
+  oracle 25s
+  simple reflex                                        cost $   28,533  regret $  22,210  (0.3s)
+  model-based reflex                                   cost $   28,677  regret $  22,354  (3.7s)
+  goal-based (TAF)                                     cost $   28,252  regret $  21,929  (0.4s)
+  rule-book reflex                                     cost $    8,334  regret $   2,011  (0.8s)
+  rule-book goal-based (TAF)                           cost $    7,993  regret $   1,670  (0.9s)
+  utility-based (full agent)                           cost $    7,530  regret $   1,207  (191.3s)
+  control (reproduces final_eval): {'simple reflex': True, 'goal-based (TAF)': True, 'utility-based (full agent)': True}
+2023-24: world strict (fallback x1), 200 test flights, settings R=150,000 pen=0
+  oracle 28s
+  simple reflex                                        cost $    8,068  regret $   2,601  (0.3s)
+  model-based reflex                                   cost $    7,205  regret $   1,739  (0.6s)
+  goal-based (TAF)                                     cost $    7,165  regret $   1,699  (0.3s)
+  rule-book reflex                                     cost $    8,026  regret $   2,560  (0.8s)
+  rule-book goal-based (TAF)                           cost $    7,150  regret $   1,684  (1.0s)
+  utility-based (full agent)                           cost $    6,751  regret $   1,285  (186.5s)
+  control (reproduces final_eval): {'simple reflex': True, 'goal-based (TAF)': True, 'utility-based (full agent)': True}
+2024-25: world strict (fallback x1), 200 test flights, settings R=150,000 pen=0
+  oracle 29s
+  simple reflex                                        cost $   19,654  regret $  13,239  (0.3s)
+  model-based reflex                                   cost $   19,550  regret $  13,135  (0.5s)
+  goal-based (TAF)                                     cost $   18,970  regret $  12,555  (0.3s)
+  rule-book reflex                                     cost $    9,452  regret $   3,037  (0.8s)
+  rule-book goal-based (TAF)                           cost $    8,733  regret $   2,318  (0.9s)
+  utility-based (full agent)                           cost $    8,238  regret $   1,823  (197.2s)
+  control (reproduces final_eval): {'simple reflex': True, 'goal-based (TAF)': True, 'utility-based (full agent)': True}
+headline: world realistic (fallback x1), 120 test flights, settings R=150,000 pen=0
+  oracle 26s
+  simple reflex                                        cost $   10,228  regret $   8,708  (0.2s)
+  model-based reflex                                   cost $   10,073  regret $   8,553  (0.3s)
+  goal-based (TAF)                                     cost $   10,230  regret $   8,710  (0.2s)
+  rule-book reflex                                     cost $   19,421  regret $  17,901  (0.6s)
+  rule-book goal-based (TAF)                           cost $   18,964  regret $  17,444  (0.6s)
+  utility-based, strict rules (ablation)               cost $   10,151  regret $   8,631  (126.2s)
+  utility-based, expert BN below minimums (ablation)   cost $    6,970  regret $   5,449  (119.6s)
+  utility-based (full agent)                           cost $    2,289  regret $     769  (110.8s)
+2020-21: world realistic (fallback x1), 200 test flights, settings R=150,000 pen=0
+  oracle 40s
+  simple reflex                                        cost $   18,067  regret $  16,515  (0.4s)
+  model-based reflex                                   cost $   17,799  regret $  16,247  (0.4s)
+  goal-based (TAF)                                     cost $   17,411  regret $  15,859  (0.3s)
+  rule-book reflex                                     cost $   13,690  regret $  12,138  (0.8s)
+  rule-book goal-based (TAF)                           cost $   13,190  regret $  11,638  (1.0s)
+  utility-based, strict rules (ablation)               cost $    8,463  regret $   6,911  (187.3s)
+  utility-based, expert BN below minimums (ablation)   cost $    6,344  regret $   4,792  (183.8s)
+  utility-based (full agent)                           cost $    3,057  regret $   1,505  (176.3s)
+2021-22: world realistic (fallback x1), 200 test flights, settings R=150,000 pen=0
+  oracle 35s
+  simple reflex                                        cost $   19,876  regret $  17,752  (0.5s)
+  model-based reflex                                   cost $   19,597  regret $  17,473  (0.5s)
+  goal-based (TAF)                                     cost $   18,415  regret $  16,291  (0.3s)
+  rule-book reflex                                     cost $   33,223  regret $  31,099  (4.7s)
+  rule-book goal-based (TAF)                           cost $   32,908  regret $  30,784  (0.9s)
+  utility-based, strict rules (ablation)               cost $    8,699  regret $   6,574  (185.6s)
+  utility-based, expert BN below minimums (ablation)   cost $    6,760  regret $   4,636  (187.4s)
+  utility-based (full agent)                           cost $    2,854  regret $     730  (169.4s)
+2022-23: world realistic (fallback x1), 200 test flights, settings R=150,000 pen=0
+  oracle 34s
+  simple reflex                                        cost $    7,678  regret $   6,403  (0.3s)
+  model-based reflex                                   cost $    7,822  regret $   6,547  (0.4s)
+  goal-based (TAF)                                     cost $    7,397  regret $   6,122  (4.2s)
+  rule-book reflex                                     cost $   12,653  regret $  11,378  (0.9s)
+  rule-book goal-based (TAF)                           cost $   12,582  regret $  11,307  (1.0s)
+  utility-based, strict rules (ablation)               cost $    7,530  regret $   6,255  (192.0s)
+  utility-based, expert BN below minimums (ablation)   cost $    5,832  regret $   4,557  (185.8s)
+  utility-based (full agent)                           cost $    2,088  regret $     813  (175.3s)
+2023-24: world realistic (fallback x1), 200 test flights, settings R=150,000 pen=0
+  oracle 34s
+  simple reflex                                        cost $    7,547  regret $   6,431  (0.3s)
+  model-based reflex                                   cost $    6,685  regret $   5,569  (0.4s)
+  goal-based (TAF)                                     cost $    6,645  regret $   5,529  (0.3s)
+  rule-book reflex                                     cost $    1,307  regret $     191  (4.9s)
+  rule-book goal-based (TAF)                           cost $    1,423  regret $     307  (0.9s)
+  utility-based, strict rules (ablation)               cost $    6,751  regret $   5,635  (177.2s)
+  utility-based, expert BN below minimums (ablation)   cost $    4,926  regret $   3,810  (175.0s)
+  utility-based (full agent)                           cost $    1,324  regret $     208  (161.6s)
+2024-25: world realistic (fallback x1), 200 test flights, settings R=150,000 pen=0
+  oracle 42s
+  simple reflex                                        cost $    7,046  regret $   5,742  (0.3s)
+  model-based reflex                                   cost $    6,943  regret $   5,639  (0.4s)
+  goal-based (TAF)                                     cost $    6,662  regret $   5,358  (0.3s)
+  rule-book reflex                                     cost $   12,285  regret $  10,981  (0.9s)
+  rule-book goal-based (TAF)                           cost $   12,285  regret $  10,981  (1.1s)
+  utility-based, strict rules (ablation)               cost $    7,938  regret $   6,634  (199.7s)
+  utility-based, expert BN below minimums (ablation)   cost $    5,736  regret $   4,432  (198.1s)
+  utility-based (full agent)                           cost $    2,230  regret $     926  (177.5s)
+headline: world realistic (fallback x0.8), 120 test flights, settings R=150,000 pen=0
+  oracle 25s
+  simple reflex                                        cost $   10,228  regret $   7,803  (0.2s)
+  model-based reflex                                   cost $   10,073  regret $   7,648  (0.3s)
+  goal-based (TAF)                                     cost $   10,230  regret $   7,805  (0.2s)
+  rule-book reflex                                     cost $   53,842  regret $  51,417  (0.5s)
+  rule-book goal-based (TAF)                           cost $   70,412  regret $  67,987  (0.7s)
+  utility-based (full agent)                           cost $   36,760  regret $  34,334  (132.8s)
+2020-21: world realistic (fallback x0.8), 200 test flights, settings R=150,000 pen=0
+  oracle 48s
+  simple reflex                                        cost $   18,067  regret $  16,338  (0.4s)
+  model-based reflex                                   cost $   17,799  regret $  16,070  (0.5s)
+  goal-based (TAF)                                     cost $   17,411  regret $  15,682  (0.3s)
+  rule-book reflex                                     cost $   23,906  regret $  22,177  (1.0s)
+  rule-book goal-based (TAF)                           cost $   23,407  regret $  21,678  (0.8s)
+  utility-based (full agent)                           cost $    3,259  regret $   1,530  (183.4s)
+2021-22: world realistic (fallback x0.8), 200 test flights, settings R=150,000 pen=0
+  oracle 37s
+  simple reflex                                        cost $   20,117  regret $  17,361  (0.4s)
+  model-based reflex                                   cost $   19,837  regret $  17,082  (4.7s)
+  goal-based (TAF)                                     cost $   18,656  regret $  15,900  (0.5s)
+  rule-book reflex                                     cost $   44,361  regret $  41,605  (1.0s)
+  rule-book goal-based (TAF)                           cost $   44,085  regret $  41,329  (0.9s)
+  utility-based (full agent)                           cost $    4,179  regret $   1,424  (176.8s)
+2022-23: world realistic (fallback x0.8), 200 test flights, settings R=150,000 pen=0
+  oracle 34s
+  simple reflex                                        cost $    7,678  regret $   6,158  (0.3s)
+  model-based reflex                                   cost $    7,822  regret $   6,303  (4.4s)
+  goal-based (TAF)                                     cost $    7,397  regret $   5,877  (0.3s)
+  rule-book reflex                                     cost $   13,155  regret $  11,636  (1.0s)
+  rule-book goal-based (TAF)                           cost $   13,084  regret $  11,565  (0.9s)
+  utility-based (full agent)                           cost $    2,746  regret $   1,226  (184.1s)
+2023-24: world realistic (fallback x0.8), 200 test flights, settings R=150,000 pen=0
+  oracle 35s
+  simple reflex                                        cost $    7,547  regret $   6,034  (0.3s)
+  model-based reflex                                   cost $    6,685  regret $   5,172  (4.4s)
+  goal-based (TAF)                                     cost $    6,645  regret $   5,131  (0.3s)
+  rule-book reflex                                     cost $    1,988  regret $     475  (0.9s)
+  rule-book goal-based (TAF)                           cost $    2,105  regret $     592  (0.9s)
+  utility-based (full agent)                           cost $    2,003  regret $     490  (172.3s)
+2024-25: world realistic (fallback x0.8), 200 test flights, settings R=150,000 pen=0
+  oracle 41s
+  simple reflex                                        cost $    7,938  regret $   5,750  (0.3s)
+  model-based reflex                                   cost $    7,834  regret $   5,646  (0.4s)
+  goal-based (TAF)                                     cost $    7,554  regret $   5,365  (0.3s)
+  rule-book reflex                                     cost $   13,623  regret $  11,435  (1.0s)
+  rule-book goal-based (TAF)                           cost $   13,623  regret $  11,435  (1.0s)
+  utility-based (full agent)                           cost $    3,326  regret $   1,138  (182.6s)
+headline: world realistic (fallback x1.2), 120 test flights, settings R=150,000 pen=0
+  oracle 24s
+  simple reflex                                        cost $   10,228  regret $   9,072  (0.3s)
+  model-based reflex                                   cost $   10,073  regret $   8,917  (0.3s)
+  goal-based (TAF)                                     cost $   10,230  regret $   9,074  (0.2s)
+  rule-book reflex                                     cost $    1,988  regret $     831  (0.5s)
+  rule-book goal-based (TAF)                           cost $    1,531  regret $     374  (0.5s)
+  utility-based (full agent)                           cost $    1,274  regret $     117  (114.5s)
+2020-21: world realistic (fallback x1.2), 200 test flights, settings R=150,000 pen=0
+  oracle 35s
+  simple reflex                                        cost $   18,067  regret $  16,812  (0.3s)
+  model-based reflex                                   cost $   17,799  regret $  16,544  (4.5s)
+  goal-based (TAF)                                     cost $   17,411  regret $  16,156  (0.3s)
+  rule-book reflex                                     cost $   12,619  regret $  11,364  (0.8s)
+  rule-book goal-based (TAF)                           cost $   12,119  regret $  10,864  (1.0s)
+  utility-based (full agent)                           cost $    2,195  regret $     940  (168.3s)
+2021-22: world realistic (fallback x1.2), 200 test flights, settings R=150,000 pen=0
+  oracle 33s
+  simple reflex                                        cost $   19,358  regret $  17,437  (0.4s)
+  model-based reflex                                   cost $   19,079  regret $  17,158  (0.4s)
+  goal-based (TAF)                                     cost $   18,197  regret $  16,276  (0.3s)
+  rule-book reflex                                     cost $   32,705  regret $  30,784  (4.7s)
+  rule-book goal-based (TAF)                           cost $   32,690  regret $  30,769  (0.8s)
+  utility-based (full agent)                           cost $    2,655  regret $     734  (160.2s)
+2022-23: world realistic (fallback x1.2), 200 test flights, settings R=150,000 pen=0
+  oracle 34s
+  simple reflex                                        cost $    7,657  regret $   6,625  (0.4s)
+  model-based reflex                                   cost $    7,801  regret $   6,769  (0.4s)
+  goal-based (TAF)                                     cost $    7,076  regret $   6,044  (0.3s)
+  rule-book reflex                                     cost $   11,666  regret $  10,633  (4.9s)
+  rule-book goal-based (TAF)                           cost $   11,595  regret $  10,562  (0.9s)
+  utility-based (full agent)                           cost $    1,590  regret $     557  (169.9s)
+2023-24: world realistic (fallback x1.2), 200 test flights, settings R=150,000 pen=0
+  oracle 34s
+  simple reflex                                        cost $    7,547  regret $   6,803  (0.3s)
+  model-based reflex                                   cost $    6,685  regret $   5,941  (0.4s)
+  goal-based (TAF)                                     cost $    6,645  regret $   5,901  (0.4s)
+  rule-book reflex                                     cost $      844  regret $     100  (4.6s)
+  rule-book goal-based (TAF)                           cost $      960  regret $     216  (1.2s)
+  utility-based (full agent)                           cost $      893  regret $     149  (172.7s)
+2024-25: world realistic (fallback x1.2), 200 test flights, settings R=150,000 pen=0
+  oracle 36s
+  simple reflex                                        cost $    7,046  regret $   6,073  (0.4s)
+  model-based reflex                                   cost $    6,943  regret $   5,969  (4.5s)
+  goal-based (TAF)                                     cost $    6,662  regret $   5,689  (0.3s)
+  rule-book reflex                                     cost $   12,039  regret $  11,066  (0.8s)
+  rule-book goal-based (TAF)                           cost $   12,039  regret $  11,066  (1.0s)
+  utility-based (full agent)                           cost $    1,807  regret $     834  (167.7s)
+=== done 23:20:06
