@@ -32,7 +32,8 @@ from .w02_search.airspace import Airspace, compare_algorithms, plan_diversion
 from .w03_beyond.and_or import FlightContingencyProblem, and_or_search, plan_to_lines
 from .w03_beyond.belief import category_belief_after_holding
 from .w03_beyond.mcts import greedy_rollout_policy, uct_search
-from .w04_games.games import FlightGame, alphabeta_search, flight_eval_fn, learned_flight_eval_fn
+from .w04_games.games import (FLIGHT_MINIMAX_DEPTH, FLIGHT_MINIMAX_EPS, FlightGame,
+                             alphabeta_search, flight_eval_fn, learned_flight_eval_fn)
 from .w06_logic.flight_rules import FlightRulebook
 from .w07_fol.alternates import find_alternates
 from .w09_knowledge.builder import build_snapshot, hazards_by_airport
@@ -163,7 +164,7 @@ class FlightDecisionAgent:
 
     # ------------------------------------------------------------------ main program
     def decide(self, sit: FlightSituation, full: bool = False, briefing: bool = False,
-               model_override: Optional[Dict] = None) -> Decision:
+               model_override: Optional[Dict] = None, *, briefing_jev: bool = True) -> Decision:
         t0 = time.perf_counter()
         timings: Dict[str, float] = {}
         store, cfg = self.store, self.cfg
@@ -240,6 +241,7 @@ class FlightDecisionAgent:
         fc = self.hmm.forecast(store, sit.dest, sit.time, horizon_steps=horizon, durations=self.durations,
                                hazard=hz)
         det["forecast"] = {
+            "p_meets_minimums_within_hold": fc.p_meets_minimums_within(sit.holding_fuel_min // cfg.hold_step_min),
             "durations": fc.durations,
             "current_category_age_min": round(fc.expected_dwell_min(0), 0),
             "times": [str(x) for x in fc.times],
@@ -422,7 +424,7 @@ class FlightDecisionAgent:
         decision = Decision(best, ACTION_LABEL[best], alt_name, q, ce_cost,
                             verdict.permitted, det, None, timings, model)
         if briefing:
-            decision.briefing = self._briefing(decision, kg, sit, arrival, alt_name)
+            decision.briefing = self._briefing(decision, kg, sit, arrival, alt_name, include_jev=briefing_jev)
         self._last_kg = kg
         return decision
 
@@ -466,9 +468,10 @@ class FlightDecisionAgent:
         root = model.likely_state(root_cat)
         # Week 4: robust plan (nature adversarial among plausible outcomes) with alpha-beta
         stats: Dict = {}
-        game = FlightGame(model, adversarial=True, eps=0.10)
+        game = FlightGame(model, adversarial=True, eps=FLIGHT_MINIMAX_EPS)
         v_mm, a_mm = alphabeta_search(game, ("AGENT", root), stats,
-                                      cutoff=lambda s, d: d >= 8, eval_fn=self._eval_fn(model))
+                                      cutoff=lambda s, d: d >= FLIGHT_MINIMAX_DEPTH,
+                                      eval_fn=self._eval_fn(model))
         # Week 3/4: MCTS on the generative model
         mc = uct_search(model, root, iterations=1500, rollout_policy=greedy_rollout_policy(model))
         # Week 3: AND-OR guaranteed-safe contingency plan (prefer the optimal action first)
@@ -522,7 +525,22 @@ class FlightDecisionAgent:
         return build_snapshot(self.store, sit.time, horizon_h=3, previous_taf=False)
 
     # ------------------------------------------------------------------ Week 9 briefing
-    def _briefing(self, d: Decision, kg, sit, arrival, alt) -> Dict:
+    def ask_jev(self, decision: Decision) -> Optional[Dict]:
+        """Ask JEV about an analyzed flight using the reports available at its decision time."""
+        sit = FlightSituation(**decision.details["situation"])
+        arrival = sit.time + pd.Timedelta(minutes=sit.eta_min)
+        kg = build_snapshot(self.store, sit.time, horizon_h=6)
+        evidence = self._briefing_evidence(kg, sit, arrival, decision.alternate)
+        opinion, _ = self._jev_opinion(decision, evidence, sit, arrival, decision.alternate)
+        return opinion
+
+    def _briefing_evidence(self, kg, sit, arrival, alt, extra=()):
+        return local_retrieve(kg, [sit.dest, alt], at=arrival, extra=extra,
+                              relations=["observed_category", "observed_visibility_sm", "observed_ceiling_ft",
+                                         "observed_phenomenon", "observed_condition", "forecast_category",
+                                         "forecast_phenomenon", "pirep_reports", "longest_runway_ft"])
+
+    def _briefing(self, d: Decision, kg, sit, arrival, alt, *, include_jev: bool) -> Dict:
         det = d.details
         mdl = det["decision_model"]
         out = mdl["outcomes"][d.action]
@@ -541,10 +559,7 @@ class FlightDecisionAgent:
             ("route", f"A* route {' -> '.join(det['route']['path'])}, {det['route']['flight_minutes']} min, "
                       f"P(alternate usable)={det['route']['p_alternate_usable']:.2f}"),
         ]
-        evidence = local_retrieve(kg, [sit.dest, alt], at=arrival, extra=computations,
-                                  relations=["observed_category", "observed_visibility_sm", "observed_ceiling_ft",
-                                             "observed_phenomenon", "observed_condition", "forecast_category",
-                                             "forecast_phenomenon", "pirep_reports", "longest_runway_ft"])
+        evidence = self._briefing_evidence(kg, sit, arrival, alt, extra=computations)
         metar_src = next((t.source for t in kg.query(sit.dest, "observed_category")), None)
         fat = det["knowledge_graph"]["dest_forecast_at_eta"]
         facts = {
@@ -561,7 +576,7 @@ class FlightDecisionAgent:
         }
         q = (f"Flight {sit.flight_id} is arriving at {sit.dest} at {arrival:%Y-%m-%d %H:%MZ} with "
              f"{sit.holding_fuel_min} min of holding fuel. Should it wait (hold) or reroute, and why?")
-        opinion, generator = self._jev_opinion(d, evidence, sit, arrival, alt)
+        opinion, generator = self._jev_opinion(d, evidence, sit, arrival, alt) if include_jev else (None, "cited template")
         if opinion and "error" not in opinion:
             from .llm.jev_advisor import opinion_sentence
             text = opinion_sentence(opinion, sit.dest)
@@ -586,6 +601,7 @@ class FlightDecisionAgent:
             "destination": sit.dest, "decision_time_utc": f"{sit.time:%Y-%m-%d %H:%MZ}",
             "arrival_at_approach_fix_utc": f"{arrival:%Y-%m-%d %H:%MZ}",
             "holding_fuel_min": int(sit.holding_fuel_min),
+            "hold_step_min": self.cfg.hold_step_min,
             "fuel_to_alternate_min": int(sit.alternate_fuel_min),
             "missed_approaches_so_far": int(sit.missed_so_far),
             "planned_alternate": alt,
@@ -597,6 +613,7 @@ class FlightDecisionAgent:
         try:
             op = second_opinion(client, evidence, situation, d.action,
                                 approach_banned=not d.permitted.get(APPROACH, True))
-            return op, f"cited template + JEV second opinion ({op['model'] or client.cfg.model})"
+            op["model"] = op["model"] or client.cfg.model
+            return op, f"cited template + JEV second opinion ({op['model']})"
         except LLMError as exc:
             return {"error": str(exc)}, f"cited template (JEV error: {exc})"

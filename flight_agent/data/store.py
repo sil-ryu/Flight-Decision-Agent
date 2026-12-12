@@ -16,6 +16,7 @@ from __future__ import annotations
 import ast
 import bisect
 import csv
+import logging
 import os
 import pickle
 from dataclasses import dataclass, field
@@ -30,6 +31,7 @@ from .weather import (below_minimums, ceiling_ft, flight_category, haversine_nm,
                       meets_alternate_minimums, precip_class, severity)
 
 CACHE_VERSION = 7   # 7: BOS 2026-03-16 22:46 stray report dropped; 6: several winters; 5: built from data/raw
+logger = logging.getLogger(__name__)
 
 
 # --------------------------------------------------------------------------- TAF model
@@ -171,8 +173,13 @@ class WeatherStore:
     def load(cls, rebuild: bool = False) -> "WeatherStore":
         cache = C.PROCESSED / f"store_v{CACHE_VERSION}.pkl"
         if cache.exists() and not rebuild:
-            with open(cache, "rb") as fh:
-                return cls(*pickle.load(fh)).restricted(C.TRAIN_START)
+            try:
+                with cache.open("rb") as fh:
+                    cached = pickle.load(fh)
+            except (FileNotFoundError, pickle.UnpicklingError, EOFError, ImportError, AttributeError, TypeError) as exc:
+                logger.warning("Rebuilding unreadable weather cache %s: %s", cache, exc)
+            else:
+                return cls(*cached).restricted(C.TRAIN_START)
         metar = load_metar()
         tafs = {s: load_tafs(s) for s in C.STATIONS}
         pireps = load_pireps()
