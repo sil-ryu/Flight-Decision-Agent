@@ -18,6 +18,7 @@ those within one standard error (block bootstrap over storm days) of the best.  
 within that band they are kept and nothing changes.
 
     python -m flight_agent.evaluation.policy_tuning --n 200 --workers 8    # writes MODEL_DIR/policy.json
+    (with FLIGHT_WORLD=realistic: MODEL_DIR/policy_realistic.json, tuned in the realistic world)
 """
 from __future__ import annotations
 
@@ -38,6 +39,12 @@ GRID_PENALTY = (0.0, 50.0, 100.0)
 DEFAULT = (150_000.0, 0.0)
 LAMBDA = 0.1
 FILE = "policy.json"
+
+
+def policy_file() -> str:
+    """Each world has its own tuned settings: policy.json (strict) or policy_realistic.json."""
+    from ..world import name
+    return FILE if name() == "strict" else "policy_realistic.json"
 
 _AGENT = None
 _BASE = None
@@ -137,7 +144,7 @@ def tune(n: int = 200, workers: int = 1, seed: int = 11, echo=print) -> Dict:
 
 
 def load_policy() -> Optional[Dict]:
-    path = C.MODEL_DIR / FILE
+    path = C.MODEL_DIR / policy_file()
     if not path.exists():
         return None
     pol = json.loads(path.read_text())
@@ -166,10 +173,11 @@ def main(argv=None):
     p = tune(a.n, a.workers)
     flights = p.pop("_flights")
     C.MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    (C.MODEL_DIR / FILE).write_text(json.dumps(p, indent=1))
+    (C.MODEL_DIR / policy_file()).write_text(json.dumps(p, indent=1))
     C.REPORTS.mkdir(parents=True, exist_ok=True)
-    (C.REPORTS / "policy_tuning.md").write_text(to_markdown(p), encoding="utf-8")
-    flights.to_csv(C.REPORTS / "policy_tuning_flights.csv", index=False)
+    stem = policy_file().replace("policy", "policy_tuning").replace(".json", "")
+    (C.REPORTS / f"{stem}.md").write_text(to_markdown(p), encoding="utf-8")
+    flights.to_csv(C.REPORTS / f"{stem}_flights.csv", index=False)
     print(to_markdown(p))
 
 

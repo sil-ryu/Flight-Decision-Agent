@@ -24,6 +24,7 @@ import numpy as np
 import pandas as pd
 
 from . import config as C
+from . import world as W
 from .data.store import WeatherStore
 from .planning.flight_model import (ACTIONS, APPROACH, DIVERT, EMERGENCY, HOLD, LANDED,
                                     FlightDecisionModel, FState)
@@ -94,8 +95,14 @@ class FlightDecisionAgent:
 
     def __init__(self, store: Optional[WeatherStore] = None, cfg: Optional[C.AgentConfig] = None,
                  hmm: Optional[WeatherHMM] = None, bn: Optional[ApproachBN] = None,
-                 durations: str = "semi-markov", blm_hazard=None, tuned_policy: bool = True):
+                 durations: str = "semi-markov", blm_hazard=None, tuned_policy: bool = True,
+                 world: Optional[str] = None):
         self.store = store or WeatherStore.load()
+        # strict: CAT I minimums and the freezing-precipitation ban, expert BN numbers below minimums.
+        # realistic: the regulations' visibility-only minimums per airport, and landing chances below CAT I and in
+        # freezing precipitation learned from real flights before TRAIN_END (flight_agent/world.py; W6, W10)
+        self.world = world or W.name()
+        self.real_rates = W.learned_table() if self.world == "realistic" else None
         self.durations = durations          # weather duration model: "semi-markov" or "markov"
         from .training.artifacts import load_artifacts
         self.artifacts = load_artifacts()   # results of the course training pipeline (may be empty)
@@ -273,13 +280,29 @@ class FlightDecisionAgent:
         # current hazard evidence (precip, crosswind, PIREPs) is trusted for one hour
         p_land = np.array([1 - (pm_now if k * cfg.hold_step_min <= 60 else pm_later)
                            for k in range(eta_steps, steps_total)])
-        # Week 11: freezing precipitation bans the approach for as long as it lasts (learned survival)
+        blm, lifr = C.CATEGORIES.index("BLM"), C.CATEGORIES.index("LIFR")
+        rr = self.real_rates
+        if rr is not None:
+            # W10 learned from real flights: below CAT I an approach succeeds as often as real flights landed there,
+            # relative to ordinary weather at this airport, times the BN's chance in the lowest landable category
+            p_land[:, blm] = p_land[:, lifr] * rr[(sit.dest, "BLM")]
+        # Week 11: freezing precipitation lasts for a learned time (survival curve).  Strict world: the approach is
+        # banned while it lasts.  Realistic world: while it lasts an approach succeeds as often as real flights
+        # landed in freezing precipitation (relative to ordinary weather), and normally once it ends.
         fz_age = self.freezing.current_age_min(store, sit.dest, sit.time)
         if fz_age is not None:
             still = self.freezing.still_freezing(fz_age, steps_total)[eta_steps:]
             pm_thaw = self._p_missed_table({k: v for k, v in ev_now.items() if k != "Precip"})
-            p_land = np.array([(1 - still[i]) * (1 - (pm_thaw if k * cfg.hold_step_min <= 60 else pm_later))
-                               for i, k in enumerate(range(eta_steps, steps_total))])
+            thaw = np.array([1 - (pm_thaw if k * cfg.hold_step_min <= 60 else pm_later)
+                             for k in range(eta_steps, steps_total)])
+            if rr is None:
+                p_land = (1 - still)[:, None] * thaw
+            else:
+                fz = np.full(thaw.shape[1], rr[(sit.dest, "ok+FZ")])
+                fz[blm] = rr[(sit.dest, "BLM+FZ")]
+                normal = np.ones(thaw.shape[1]); normal[blm] = rr[(sit.dest, "BLM")]
+                thaw[:, blm] = thaw[:, lifr]
+                p_land = thaw * (still[:, None] * fz + (1 - still)[:, None] * normal)
             det["freezing_precip"] = {"spell_age_min": fz_age,
                                       "p_still_freezing": {f"{15 * k} min": round(float(still[k]), 3)
                                                            for k in (0, 1, 2, 4, 8) if k < len(still)}}
@@ -299,9 +322,10 @@ class FlightDecisionAgent:
                 g = taf.prevailing(arrival + pd.Timedelta(minutes=dt))
                 if g is not None and (g.ceiling < C.RULE123_CEILING_FT or g.vis < C.RULE123_VIS_SM):
                     fc123 = True
+        above_mins, fz_ban = W.rule_percepts(sit.dest, metar, self.world)
         percepts = {
-            "ObsAboveMins": bool(metar is not None and not metar["below_mins"]),
-            "FreezingRain": bool(metar is not None and int(metar["precip"]) == 3),
+            "ObsAboveMins": bool(above_mins),
+            "FreezingRain": bool(fz_ban),
             "SevereIcing": bool(len(pireps) and (pireps["icing"].fillna(0) >= 3).any()),
             "Windshear": bool((len(pireps) and pireps["llws"].any()) or taf_ws),
             "HoldFuel": sit.holding_fuel_min >= cfg.hold_step_min,

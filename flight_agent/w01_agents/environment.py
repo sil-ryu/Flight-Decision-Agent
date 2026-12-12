@@ -9,6 +9,8 @@ APPROACH / HOLD / DIVERT.  Outcomes are decided by what ACTUALLY happened:
   * an approach is missed if the real METAR at that time is below CAT I minimums, or the
     real crosswind gust exceeds the limit, or freezing rain is falling,
   * a diversion succeeds if the alternate's real weather on arrival is not below minimums.
+With FLIGHT_WORLD=realistic, approaches below CAT I minimums or in freezing precipitation succeed when real
+flights landed under that report (flight_agent/world.py); the default, strict world is the rule above.
 The same CostModel as the agent's utility is the performance measure, so every agent
 type (reflex ... utility-based ... learning) is scored on identical terms.
 """
@@ -21,6 +23,7 @@ import pandas as pd
 
 from .. import config as C
 from ..w10_bayes.flight_bn import CROSSWIND_LIMIT_KT, crosswind_kt
+from ..world import approach_allowed_by_weather
 
 
 @dataclass
@@ -119,9 +122,7 @@ class FlightEnvironment:
 
     def _approach_succeeds(self, station: str, t) -> bool:
         m = self.store.latest_metar(station, t, max_age_min=90)
-        if m is None:
-            return False
-        if bool(m["below_mins"]) or int(m["precip"]) == 3:
+        if not approach_allowed_by_weather(station, m):        # strict or realistic world (flight_agent/world.py)
             return False
         headings = self.store.airports.loc[station, "rwy_headings"]
         return crosswind_kt(m["drct"], m["gust_kt"], headings) < CROSSWIND_LIMIT_KT + 10

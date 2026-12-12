@@ -25,6 +25,7 @@ import numpy as np
 import pandas as pd
 
 from .. import config as C
+from ..world import approach_permitted
 from ..w01_agents.environment import FlightEnvironment, Scenario
 from .backtest import make_scenarios
 
@@ -33,12 +34,9 @@ LIFR = C.CATEGORIES.index("LIFR")
 
 
 def approach_banned(store, station: str, t, cfg: C.AgentConfig) -> bool:
-    """The rule book's approach ban at time t (W6): ApproachPermitted <=> ObsAboveMins & no severe hazard."""
-    m = store.latest_metar(station, t)
-    if m is None or bool(m["below_mins"]) or int(m["precip"]) == 3:
-        return True
-    p = store.pireps_near(station, t, cfg.pirep_radius_nm, cfg.pirep_window_h, cfg.pirep_max_alt_ft)
-    return bool(len(p) and (p["icing"].fillna(0) >= 3).any())
+    """The rule book's approach ban at time t (W6): ApproachPermitted <=> ObsAboveMins & no severe hazard.
+    The minimums and the freezing-precipitation rule depend on the world (flight_agent/world.py)."""
+    return not approach_permitted(store, station, t, cfg)
 
 
 class Scripted:
