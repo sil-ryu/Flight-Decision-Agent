@@ -73,8 +73,9 @@ with st.sidebar:
                  "than fog that began 15 minutes ago.",
         )
         full = st.checkbox("Run course cross-checks", True)
-        brief = st.checkbox("Generate a briefing", True, help="Includes a JEV second opinion when an API key is configured.")
+        brief = st.checkbox("Generate a briefing", True)
     go = st.button("Analyze flight", type="primary")
+    ask_jev = st.button("Ask JEV", help="Send the analyzed flight and its archived weather reports to JEV.")
 
 try:
     decision_time = pd.Timestamp(datetime.strptime(f"{date} {hhmm.strip()}", "%Y-%m-%d %H:%M"))
@@ -91,7 +92,7 @@ if decision_time is not None and (go or "decision" not in st.session_state):
     sit = FlightSituation(dest, decision_time, holding_fuel_min=fuel, alternate_fuel_min=alt_fuel, eta_min=eta)
     agent.durations = durations
     with st.spinner("Analyzing the flight…"):
-        st.session_state.decision = agent.decide(sit, full=full, briefing=brief)
+        st.session_state.decision = agent.decide(sit, full=full, briefing=brief, briefing_jev=False)
         st.session_state.analyzed_scenario = scenario
     st.session_state.flight_tab = DECISION_TAB
 if decision_time is not None and scenario != st.session_state.get("analyzed_scenario"):
@@ -106,13 +107,6 @@ arrival = time + pd.Timedelta(minutes=situation["eta_min"])
 st.title("How a flight decision is made")
 st.caption(f"{destination_label(situation['dest'])} • {time:%b %d, %Y at %H:%M} UTC • "
            f"{situation['holding_fuel_min']} minutes available to wait")
-
-decision_tab, *step_tabs, replay, course = st.tabs(
-    [DECISION_TAB, *STEP_TABS, "Replay results", "Course reference"],
-    key="flight_tab",
-    on_change="rerun",
-)
-
 
 def render_outcome_chart(outcomes: dict, action_names: dict[str, str]) -> None:
     outcome_types = {"p_land_destination": "Land at destination", "p_divert": "Divert",
@@ -139,6 +133,110 @@ def render_outcome_chart(outcomes: dict, action_names: dict[str, str]) -> None:
         outcome_chart.properties(height=alt.Step(36), autosize=alt.AutoSizeParams(type="fit-x")),
         width="stretch",
     )
+
+
+@st.dialog("JEV’s second opinion", width="large")
+def show_jev_opinion() -> None:
+    from flight_agent.llm.jev_advisor import TO_ACTION
+
+    st.caption(f"{destination_label(situation['dest'])} · {time:%b %d, %Y at %H:%M} UTC")
+    with st.spinner("Asking JEV…"):
+        opinion = agent.ask_jev(d)
+    if opinion is None:
+        st.info("Set JEV_API_KEY in .env to ask JEV.")
+        return
+    if "error" in opinion:
+        st.error("JEV couldn’t return an opinion. Close this window and click Ask JEV to retry.")
+        return
+
+    st.caption(f"Model {opinion['model']}")
+    action = opinion["recommended_action"]
+    recommendation = ACTION_NAMES.get(action, opinion["recommendation"])
+    weather = opinion["p_weather_improves"]
+    risk = opinion["approach_risk"]
+    choice, improvement, forecast, approach = st.columns(4)
+    choice.metric("JEV recommends", recommendation)
+    improvement.metric("JEV · Weather meets minimums within hold",
+                       f"{weather:.0%}" if weather is not None else "Unavailable")
+    agent_weather = det["forecast"].get("p_meets_minimums_within_hold")
+    forecast.metric("Agent · Weather meets minimums within hold",
+                    f"{agent_weather:.0%}" if agent_weather is not None else "Run Analyze flight")
+    approach.metric("JEV · Approach risk", risk.capitalize() if risk else "Unavailable")
+
+    if opinion["agrees"]:
+        st.write("JEV and the flight agent recommend the same action.")
+    else:
+        st.write(f"Flight agent recommends **{ACTION_NAMES[d.action]}**. JEV recommends **{recommendation}**.")
+        p_agent_action = opinion.get("p_agent_action")
+        if p_agent_action is not None:
+            st.write(f"JEV gave the flight agent’s choice {p_agent_action:.0%} probability.")
+    if action is not None and not d.permitted.get(action, True):
+        st.warning("The flight agent’s rules restrict the action JEV recommends.")
+
+    if opinion["probabilities"]:
+        st.dataframe(
+            [{"Action": ACTION_NAMES.get(TO_ACTION.get(option), option), "JEV probability": f"{probability:.0%}"}
+             for option, probability in opinion["probabilities"].items()],
+            hide_index=True,
+        )
+
+
+def restriction_reasons():
+    facts = det["rules"]["percepts"]
+    reports_missing = det["percepts"]["metar"] is None
+    reasons = {
+        "APPROACH": [
+            reason for condition, reason in [
+                (reports_missing, "No airport observation available"),
+                (not facts["ObsAboveMins"] and not reports_missing, "Observed weather is below the landing minimums"),
+                (facts["FreezingRain"], "Freezing precipitation was reported"),
+                (facts["SevereIcing"], "A nearby pilot reported severe icing"),
+            ] if condition
+        ],
+        "HOLD": [
+            reason for condition, reason in [
+                (not facts["HoldFuel"], "Less than 15 minutes of fuel available to wait"),
+                (not facts["AltAvailable"], "No backup airport meets the requirements"),
+            ] if condition
+        ],
+        "DIVERT": [
+            reason for condition, reason in [
+                (not facts["DivertFuel"], "Insufficient diversion fuel"),
+                (not facts["AltAvailable"], "No backup airport meets the requirements"),
+            ] if condition
+        ],
+    }
+    return reasons
+
+
+def render_alternatives():
+    st.subheader("Why not the other two?")
+    if det["rules"].get("best_effort"):
+        st.warning("The agent selected a fallback because no available choice met all rule-book checks.")
+    reasons = restriction_reasons()
+    costs = d.certainty_equivalent_cost
+    for action, label in ACTION_NAMES.items():
+        if action == d.action:
+            continue
+        if not d.permitted[action]:
+            explanation = ". ".join(reasons[action]) or "Restricted by the rule book"
+        elif action not in costs:
+            explanation = "Unavailable in this decision state"
+        else:
+            extra = costs[action] - costs[d.action]
+            explanation = (f"Allowed, with ${extra:,.0f} higher modeled risk-adjusted cost"
+                           if extra > 0 else "Allowed, with the same modeled risk-adjusted cost")
+        st.write(f"**{label}** · {explanation}.")
+
+
+if ask_jev:
+    show_jev_opinion()
+
+decision_tab, *step_tabs, replay, course = st.tabs(
+    [DECISION_TAB, *STEP_TABS, "Replay results", "Course reference"],
+    key="flight_tab",
+    on_change="rerun",
+)
 
 
 def render_step(step: int):
@@ -263,29 +361,7 @@ def render_step(step: int):
     elif step == 3:
         rules = det["rules"]
         facts = rules["percepts"]
-        reports_missing = det["percepts"]["metar"] is None
-        reasons = {
-            "APPROACH": [
-                reason for condition, reason in [
-                    (reports_missing, "No airport observation available"),
-                    (not facts["ObsAboveMins"] and not reports_missing, "Observed weather is below the landing minimums"),
-                    (facts["FreezingRain"], "Freezing precipitation was reported"),
-                    (facts["SevereIcing"], "A nearby pilot reported severe icing"),
-                ] if condition
-            ],
-            "HOLD": [
-                reason for condition, reason in [
-                    (not facts["HoldFuel"], "Less than 15 minutes of fuel available to wait"),
-                    (not facts["AltAvailable"], "No backup airport meets the requirements"),
-                ] if condition
-            ],
-            "DIVERT": [
-                reason for condition, reason in [
-                    (not facts["DivertFuel"], "Insufficient diversion fuel"),
-                    (not facts["AltAvailable"], "No backup airport meets the requirements"),
-                ] if condition
-            ],
-        }
+        reasons = restriction_reasons()
         st.write("The agent checks which choices the rule book allows and looks for a backup airport "
                  "with a suitable runway, weather, and distance.")
         action_checks = pd.DataFrame([
@@ -389,19 +465,7 @@ def render_step(step: int):
         col1, col2 = st.columns(2)
         col1.metric("Chance of landing at the destination", f"{out['p_land_destination']:.0%}")
         col2.metric("Chance of diverting", f"{out['p_divert']:.0%}")
-        if det["rules"].get("best_effort"):
-            st.warning("The agent selected a fallback because no available choice met all the rule-book checks.")
-        else:
-            available = sorted(det["decision_model_allowed"], key=d.certainty_equivalent_cost.__getitem__)
-            if len(available) == 1:
-                st.write("This is the only choice allowed by the rule book for this flight.")
-            else:
-                runner_up = available[1]
-                chosen_cost = d.certainty_equivalent_cost[d.action]
-                other_cost = d.certainty_equivalent_cost[runner_up]
-                st.write(f"The agent picked the choice with the lowest risk-adjusted cost "
-                         f"({chosen_cost:,.0f} USD). The next choice scored {other_cost:,.0f} USD "
-                         f"(**{ACTION_NAMES[runner_up]}**).")
+        render_alternatives()
         if d.briefing:
             st.subheader("Flight briefing")
             st.write(d.briefing["text"])
@@ -428,6 +492,7 @@ if decision_tab.open:
         out = det["decision_model"]["outcomes"][d.action]
         c3.metric("P(land at destination)", f"{out['p_land_destination']:.0%}")
         st.write(f"**{d.label}**")
+        render_alternatives()
         ce = pd.DataFrame({"action": list(d.certainty_equivalent_cost),
                            "cost": list(d.certainty_equivalent_cost.values())}).sort_values("cost")
         st.subheader("Certainty-equivalent cost by first action (lower is better)")
@@ -466,6 +531,10 @@ with replay:
         st.dataframe(pd.DataFrame(rep["tuning"]["table"]), width="stretch")
     else:
         st.info("Run `python -m flight_agent backtest` to generate results.")
+    jev_report = C.REPORTS / "jev_heldout" / "report.md"
+    if jev_report.exists():
+        with st.expander("JEV held-out comparison"):
+            st.markdown(jev_report.read_text(encoding="utf-8").partition("\n")[2])
 
 with course:
     st.table(pd.DataFrame(COURSE_MAP, columns=["Week", "Module", "Used for"]))

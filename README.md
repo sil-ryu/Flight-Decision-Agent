@@ -349,11 +349,13 @@ runway records) and the flight's situation, not the agent's own computations. It
 | Question | Type | Answer |
 |---|---|---|
 | What should the flight do: PROCEED, WAIT or REROUTE? | choice | probability of each option |
-| Will the destination be landable before the holding fuel runs out? | noul | P(yes) |
+| Will the ceiling and visibility meet landing minimums at any 15-minute checkpoint within the available hold? | noul | P(yes) |
 | How risky is an approach right now (low .. very high)? | score | level + probabilities |
 
-The opinion is added to the briefing as one more cited record, and any disagreement is flagged. **JEV never
-makes the decision**: the rule book and the expected-utility analysis do.
+In the dashboard, click **Ask JEV** below **Analyze flight** in the sidebar to open a modal with JEV's opinion
+and weather probability for the analyzed flight. The dashboard briefing is generated locally. The CLI's
+`--brief` adds any JEV opinion as a cited
+record. The rule book and expected-utility analysis make the flight agent's decision.
 
 Only the key is needed, in `.env` (never committed):
 
@@ -362,7 +364,10 @@ JEV_API_KEY=...
 ```
 
 `JEV_BASE_URL`, `JEV_MODEL` and `JEV_TIMEOUT` are optional overrides. Without a key, or if the API fails,
-everything runs and the briefing is produced without the opinion. A pilot comparison is in `reports/jev_pilot/`.
+everything runs and the briefing is produced without the opinion. The training pilot is in `reports/jev_pilot/`.
+The [held-out comparison](reports/jev_heldout/report.md) scores both forecasts on the same weather event
+and reports decision agreement and replay cost separately. Run
+`python -m flight_agent.evaluation.jev_heldout --n 24` to collect a fresh comparison using the configured JEV API.
 
 ## Configuration
 

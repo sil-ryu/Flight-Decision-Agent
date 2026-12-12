@@ -82,6 +82,26 @@ def test_full_mode_cross_checks_and_grounded_briefing(agent):
     assert state["situation"]["destination"] == "KBOS"
 
 
+def test_jev_can_be_asked_after_a_local_briefing(agent):
+    previous_calls = len(agent.jev.seen)
+    situation = FlightSituation("KBOS", "2026-02-07 17:30", holding_fuel_min=10)
+    decision = agent.decide(situation, briefing=True, briefing_jev=False)
+    assert decision.briefing["generator"] == "cited template"
+    assert decision.briefing["jev"] is None
+    assert len(agent.jev.seen) == previous_calls
+
+    # Another analysis may run before this flight asks for its second opinion.
+    agent.decide(FlightSituation("KBDL", "2026-01-07 06:52"))
+    opinion = agent.ask_jev(decision)
+    assert len(agent.jev.seen) == previous_calls + 1
+    assert opinion["model"] == "jev-fake" and opinion["recommendation"] == "REROUTE"
+    state, _ = agent.jev.seen[-1]
+    assert state["situation"]["destination"] == "KBOS"
+    assert state["situation"]["holding_fuel_min"] == 10
+    assert state["evidence"] and not any(r["source"].startswith("AGENT:") for r in state["evidence"])
+    assert decision.briefing["jev"] is None
+
+
 def test_environment_replay_scores_an_agent(agent):
     ep = FlightEnvironment(agent.store, Scenario("KBOS", "2026-01-25 21:50", 30)).run(SimpleReflexAgent())
     assert ep.outcome in ("DIVERTED", "DIVERTED2") and ep.cost >= C.CostModel().diversion_fixed
