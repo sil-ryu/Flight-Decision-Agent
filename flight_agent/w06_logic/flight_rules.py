@@ -5,7 +5,8 @@ safety layer ("shield") in front of it.  Rules are simplified paraphrases of:
   * 14 CFR 121.651 - do not begin the final approach when the latest weather report
     is below the approach minimums ("approach ban"),
   * 14 CFR 91.169 - the 1-2-3 rule for when an alternate is required,
-  * operator fuel policy - never hold into the fuel needed to reach the alternate.
+  * operator fuel policy - never hold into the fuel needed to reach the alternate, and begin an
+    approach only with fuel for a possible missed approach (one 15-minute circuit) on top of it.
 
 Percepts are asserted as literals (true facts or their negation), so the KB is complete
 for the queries and every answer can be checked three ways: forward chaining (Horn
@@ -20,13 +21,13 @@ from .propositional import (Definite, clauses_of, conjoin, expr, pl_bc_entails, 
                             pl_resolution, tt_entails)
 
 PERCEPTS = ["ObsAboveMins", "FreezingRain", "SevereIcing", "Windshear", "HoldFuel",
-            "DivertFuel", "AltAvailable", "Forecast123"]
+            "DivertFuel", "AltAvailable", "Forecast123", "MissedApproachFuel"]
 
 HORN_RULES: List[Definite] = [
     Definite(("FreezingRain",), "SevereHazard"),
     Definite(("SevereIcing",), "SevereHazard"),
     Definite(("Windshear",), "Caution"),
-    Definite(("ObsAboveMins", "NoSevereHazard"), "ApproachPermitted"),
+    Definite(("ObsAboveMins", "NoSevereHazard", "MissedApproachFuel"), "ApproachPermitted"),
     Definite(("HoldFuel", "AltAvailable"), "HoldPermitted"),
     Definite(("AltAvailable", "DivertFuel"), "DivertPermitted"),
     Definite(("Forecast123",), "AlternateRequired"),
@@ -39,7 +40,7 @@ FULL_RULES = [
     "SevereHazard ==> (FreezingRain | SevereIcing)",          # closed set of severe causes
     "NoSevereHazard <=> ~SevereHazard",
     "Windshear ==> Caution",
-    "ApproachPermitted <=> (ObsAboveMins & NoSevereHazard)",
+    "ApproachPermitted <=> (ObsAboveMins & NoSevereHazard & MissedApproachFuel)",
     "HoldPermitted <=> (HoldFuel & AltAvailable)",
     "DivertPermitted <=> (AltAvailable & DivertFuel)",
     "(~ApproachPermitted & ~HoldPermitted) ==> MustDivert",
@@ -71,6 +72,7 @@ class FlightRulebook:
         self.full = [expr(r) for r in FULL_RULES]
 
     def evaluate(self, percepts: Dict[str, bool], verify: bool = True) -> RuleVerdict:
+        percepts = {"MissedApproachFuel": True, **percepts}     # callers that predate the fuel rule
         facts = [p for p, v in percepts.items() if v]
         # forward chaining over the Horn subset; NoSevereHazard by closed-world assumption
         _, trace1, derived = pl_fc_entails(HORN_RULES, facts, "SevereHazard")
@@ -100,6 +102,7 @@ class FlightRulebook:
             v.model_check[action] = f"{'entailed' if ok else 'NOT entailed'} ({visited} partial models visited)"
 
     def explain_backward(self, percepts: Dict[str, bool], action: str) -> List[str]:
+        percepts = {"MissedApproachFuel": True, **percepts}
         facts = [p for p, val in percepts.items() if val]
         if not (percepts.get("FreezingRain") or percepts.get("SevereIcing")):
             facts.append("NoSevereHazard")

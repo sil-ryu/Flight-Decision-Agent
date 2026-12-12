@@ -61,7 +61,7 @@ def test_relative_availability_pools_and_caps():
 
 def test_realistic_open_uses_real_landings_first(monkeypatch):
     t = pd.Timestamp("2024-01-10 12:00")
-    monkeypatch.setattr(W, "_index", lambda: {("KBOS", t): (2, 3), ("KJFK", t): (0, 4)})
+    monkeypatch.setattr(W, "_index", lambda: {("KBOS", t): (2, 3, None), ("KJFK", t): (0, 4, None)})
     monkeypatch.setattr(W, "_world_table", lambda: {(s, c): 0.0 for s in ("KBOS", "KJFK", "KLGA")
                                                     for c in ("BLM", "BLM+FZ", "ok+FZ")})
     assert W.realistic_open("KBOS", metar(0.25, t=t))          # real flights landed
@@ -138,3 +138,36 @@ def test_utility_wrapper_remembers_the_report_of_the_last_miss():
     ag.reset()
     ag.act(_Pc(0, "2024-01-10 13:00"), None)
     assert da.seen[-1] is None
+
+
+def test_missed_approach_fuel_rule():
+    from flight_agent.w06_logic.flight_rules import FlightRulebook
+    rb = FlightRulebook()
+    base = {"ObsAboveMins": True, "FreezingRain": False, "SevereIcing": False, "Windshear": False,
+            "HoldFuel": True, "DivertFuel": True, "AltAvailable": True, "Forecast123": False}
+    assert rb.evaluate(base).permitted["APPROACH"]                       # older callers: fuel assumed
+    v = rb.evaluate({**base, "MissedApproachFuel": False})
+    assert not v.permitted["APPROACH"] and all(m.startswith("entailed") for m in v.model_check.values())
+    env = _Env(metar(3.0, below=False))
+    assert W.approach_permitted(env.store, "KJFK", pd.Timestamp("2024-01-10 12:00"), fuel_min=15)
+    assert not W.approach_permitted(env.store, "KJFK", pd.Timestamp("2024-01-10 12:00"), fuel_min=5)
+    p = _P(fuel=5)
+    assert RuleBookReflexAgent().act(p, env) == ("DIVERT", None)
+
+
+def test_persistence_borrows_the_nearest_observed_window_of_the_same_spell():
+    from flight_agent.data.availability import infer_from_spell
+    t0 = pd.Timestamp("2024-01-10 00:00")
+    rows = [  # one spell of below-minimums reports, then a legal report, then a new spell
+        (0, True, 3, False), (60, True, 0, None), (90, True, 0, None), (300, True, 0, None),
+        (330, False, 0, None), (360, True, 0, None), (420, True, 2, True)]
+    m = pd.DataFrame({"station": "KBOS", "time": [t0 + pd.Timedelta(minutes=r[0]) for r in rows],
+                      "below_mins": [r[1] for r in rows], "freezing": False,
+                      "n_due": [r[2] for r in rows], "open": [bool(r[3]) for r in rows]})
+    m.loc[[0], "below_mins"] = True
+    out = infer_from_spell(m)
+    assert out.iloc[1] is False or out.iloc[1] == False           # 60 min after a closed observed window
+    assert out.iloc[2] == False
+    assert pd.isna(out.iloc[3])                                     # 5 h away: too far
+    assert pd.isna(out.iloc[4])                                     # legal report: not inferred
+    assert out.iloc[5] == True                                      # new spell, observed open 60 min later

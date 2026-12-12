@@ -195,7 +195,8 @@ class LearningAgent(Agent):
 
 
 class RuleBookReflexAgent(Agent):
-    """Fair baseline 1: the utility agent's own rule book (the world's minimums, freezing rule and PIREP ban),
+    """Fair baseline 1: the utility agent's own rule book (the world's minimums, freezing rule, PIREP ban and
+    missed-approach fuel),
     and nothing else - approach whenever the rules allow it, otherwise divert at once ("always divert when banned")."""
     name = "rule-book reflex"
 
@@ -203,7 +204,7 @@ class RuleBookReflexAgent(Agent):
         from ..world import approach_permitted
         if p.missed >= 2:
             return "DIVERT", None
-        if approach_permitted(env.store, p.dest, p.time):
+        if approach_permitted(env.store, p.dest, p.time, fuel_min=p.fuel_min):
             return "APPROACH", None
         return "DIVERT", None
 
@@ -217,7 +218,7 @@ class RuleBookGoalAgent(Agent):
         from ..world import approach_permitted
         if p.missed >= 2:
             return "DIVERT", None
-        if approach_permitted(env.store, p.dest, p.time):
+        if approach_permitted(env.store, p.dest, p.time, fuel_min=p.fuel_min):
             return "APPROACH", None
         for k in range(1, p.fuel_min // 15 + 1):
             cat = env.store.taf_category(p.dest, p.time, p.time + pd.Timedelta(minutes=15 * k))

@@ -11,6 +11,10 @@ For every METAR at our 12 airports, the report's window runs from its time to th
                tried, so it says nothing about whether an aircraft could land; see the literature review)
 A window with n_land > 0 was open: real aircraft landed while that report was the latest one.
 
+    open_inferred  for a below-CAT-I or freezing window with no scheduled traffic (mostly at night): the status of the
+                   nearest window with traffic in the same spell of such reports, at most 2 hours away (weather
+                   persists, W11); missing when there is none, and then the simulator falls back to its table
+
     python -m flight_agent.data.availability           -> processed/airport_availability.parquet
 """
 from __future__ import annotations
@@ -24,6 +28,33 @@ from .. import config as C
 
 OUT = C.PROCESSED / "airport_availability.parquet"
 MAX_WINDOW_MIN = 90
+PERSIST_MIN = 120
+
+
+def infer_from_spell(m: pd.DataFrame, max_gap_min: float = PERSIST_MIN) -> pd.Series:
+    """open/closed of no-traffic non-legal windows, borrowed from the nearest observed window in the same spell."""
+    out = pd.Series(pd.NA, index=m.index, dtype="boolean")
+    nonlegal = m["below_mins"].astype(bool) | m["freezing"].astype(bool)
+    for _, g in m.groupby("station"):
+        nl = nonlegal.loc[g.index]
+        spell = (nl != nl.shift()).cumsum()
+        g = g.assign(spell=spell.to_numpy(), nl=nl.to_numpy())
+        g = g[g["nl"]]
+        obs = g[g["n_due"] > 0][["time", "spell", "open"]].sort_values("time")
+        need = g[g["n_due"] == 0][["time", "spell"]].sort_values("time").reset_index()
+        if not len(obs) or not len(need):
+            continue
+        tol = pd.Timedelta(minutes=max_gap_min)
+        o = obs.rename(columns={"time": "t_obs"})
+        back = pd.merge_asof(need, o, left_on="time", right_on="t_obs", by="spell", direction="backward", tolerance=tol)
+        fwd = pd.merge_asof(need, o, left_on="time", right_on="t_obs", by="spell", direction="forward", tolerance=tol)
+        db = (back["time"] - back["t_obs"]).abs()
+        df = (fwd["t_obs"] - fwd["time"]).abs()
+        use_fwd = back["t_obs"].isna() | (fwd["t_obs"].notna() & (df < db))
+        val = back["open"].where(~use_fwd, fwd["open"])
+        ok = val.notna()
+        out.loc[need.loc[ok, "index"].to_numpy()] = val[ok].astype(bool).to_numpy()
+    return out
 
 
 def _touchdowns(flights: pd.DataFrame) -> pd.DataFrame:
@@ -74,6 +105,7 @@ def build(store=None) -> pd.DataFrame:
     m["n_cancel"] = _count_in_windows(m, pd.DataFrame({"station": can["station"].to_numpy(), "t": can["sched_arr"].to_numpy()}))
     m["freezing"] = m["precip"].eq(3)
     m["open"] = m["n_land"] > 0
+    m["open_inferred"] = infer_from_spell(m)
     return m
 
 

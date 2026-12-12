@@ -342,6 +342,7 @@ class FlightDecisionAgent:
             "SevereIcing": bool(len(pireps) and (pireps["icing"].fillna(0) >= 3).any()),
             "Windshear": bool((len(pireps) and pireps["llws"].any()) or taf_ws),
             "HoldFuel": sit.holding_fuel_min >= cfg.hold_step_min,
+            "MissedApproachFuel": sit.holding_fuel_min >= cfg.hold_step_min,
             "DivertFuel": sit.holding_fuel_min >= 0,
             "AltAvailable": bool(alts.suitable),
             "Forecast123": fc123,

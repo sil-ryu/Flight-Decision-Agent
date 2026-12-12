@@ -33,10 +33,10 @@ FIRST = {"A": "APPROACH", "H": "HOLD", "D": "DIVERT"}
 LIFR = C.CATEGORIES.index("LIFR")
 
 
-def approach_banned(store, station: str, t, cfg: C.AgentConfig) -> bool:
+def approach_banned(store, station: str, t, cfg: C.AgentConfig, fuel_min=None) -> bool:
     """The rule book's approach ban at time t (W6): ApproachPermitted <=> ObsAboveMins & no severe hazard.
     The minimums and the freezing-precipitation rule depend on the world (flight_agent/world.py)."""
-    return not approach_permitted(store, station, t, cfg)
+    return not approach_permitted(store, station, t, cfg, fuel_min=fuel_min)
 
 
 class Scripted:
@@ -47,7 +47,8 @@ class Scripted:
     def act(self, p, env):
         a = self.plan[min(self.i, len(self.plan) - 1)]
         self.i += 1
-        if a == "APPROACH" and self.store is not None and approach_banned(self.store, p.dest, p.time, self.cfg):
+        if a == "APPROACH" and self.store is not None and approach_banned(self.store, p.dest, p.time, self.cfg,
+                                                                           fuel_min=p.fuel_min):
             self.illegal = True
         return a, (self.alternate if a == "DIVERT" else None)
 

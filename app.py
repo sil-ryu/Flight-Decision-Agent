@@ -191,6 +191,7 @@ def restriction_reasons():
                 (not facts["ObsAboveMins"] and not reports_missing, "Observed weather is below the landing minimums"),
                 (facts["FreezingRain"], "Freezing precipitation was reported"),
                 (facts["SevereIcing"], "A nearby pilot reported severe icing"),
+                (not facts.get("MissedApproachFuel", True), "Less than 15 minutes of fuel for a possible missed approach"),
             ] if condition
         ],
         "HOLD": [

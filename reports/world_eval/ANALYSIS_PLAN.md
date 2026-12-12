@@ -67,3 +67,13 @@ The first tuning run (training periods only, `reports/world_eval/realistic/<fold
 The agent now treats a missed approach as evidence (W10/W11). If no new report has arrived since the miss, an approach before the next routine report is expected to fail. On the 2022–23 training flights this lowered the agent's mean cost from $2,695 to $2,425; the oracle's is $1,877.
 
 The change applies in the realistic world only, so the strict-world control is unaffected. Tuning is re-run with the changed agent. The comparisons, statistics and claim rules above are unchanged.
+
+## Amendment 2 (2026-12-13, AFTER the first scoring of the test periods; post hoc)
+
+The first scoring (kept unchanged in `reports/world_eval/first_scoring/`) showed three problems. Each has a fix that is justified on its own terms, not by the results:
+
+1. **Fuel for a missed approach.** Every fuel emergency came from a flight with 20 minutes of holding fuel that missed an approach and then started a second one with 5 minutes left. The rule book now permits an approach only with fuel for a possible missed approach (one 15-minute circuit). This is operator fuel policy, the same principle as the rule book's existing "never hold into the alternate fuel". It binds everyone who uses the rule book in both worlds: the agent, the hindsight oracle and the two rule-book baselines. The three original baselines are left as published.
+2. **Persistence in the simulator.** 38.5% of flights passed through bad-weather windows with no scheduled traffic, where a draw from the table decided the outcome. Such a window now takes the status of the nearest window with traffic in the same spell of bad-weather reports, at most 2 hours away (weather persists, W11). Only windows with no such neighbour still use the table.
+3. **The agent's fragility in the stress test** came from the same second approach with too little fuel, so fix 1 addresses it.
+
+The re-run repeats everything in this plan with the same comparisons and statistics, including re-tuning on the training periods. Because these fixes were made after looking at the test periods, the re-run is reported as post hoc, next to the first scoring, not in place of it.

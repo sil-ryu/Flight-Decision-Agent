@@ -6,7 +6,9 @@
                 report was the latest one (processed/airport_availability.parquet, from the BTS records); fails if
                 flights were due and none landed; and, with no traffic in the window, succeeds with the airport's
                 learned relative availability, decided by a draw that depends only on (airport, report time), so
-                every agent and the oracle see the same outcome (common random numbers)
+                every agent and the oracle see the same outcome (common random numbers).  Before the table, a
+                no-traffic window takes the status of the nearest window with traffic in the same bad-weather
+                spell, at most 2 hours away (persistence; data/availability.py)
 
 In both worlds the crosswind limit and the other rules are unchanged, and a report at or above CAT I minimums without
 freezing precipitation allows a landing.
@@ -68,9 +70,13 @@ def weather_permits(station: str, metar: Optional[pd.Series], world: Optional[st
     return above and not fz_ban
 
 
-def approach_permitted(store, station: str, t, cfg=None, world: Optional[str] = None) -> bool:
-    """The whole rule book (W6): the world's weather test on the latest report, and no severe-icing pilot report."""
+def approach_permitted(store, station: str, t, cfg=None, world: Optional[str] = None,
+                       fuel_min: Optional[float] = None) -> bool:
+    """The whole rule book (W6): the world's weather test on the latest report, no severe-icing pilot report, and
+    (when the fuel is given) fuel for a possible missed approach - one holding circuit - before the approach."""
     cfg = cfg or C.AgentConfig()
+    if fuel_min is not None and fuel_min < cfg.hold_step_min:
+        return False
     if not weather_permits(station, store.latest_metar(station, t), world):
         return False
     p = store.pireps_near(station, t, cfg.pirep_radius_nm, cfg.pirep_window_h, cfg.pirep_max_alt_ft)
@@ -117,14 +123,24 @@ def _availability() -> pd.DataFrame:
     p = C.PROCESSED / "airport_availability.parquet"
     if not p.exists():
         raise FileNotFoundError(f"{p} is missing: run python -m flight_agent.data.availability (needs the BTS records)")
-    return pd.read_parquet(p, columns=["station", "time", "below_mins", "freezing", "n_land", "n_due", "open"])
+    cols = ["station", "time", "below_mins", "freezing", "n_land", "n_due", "open"]
+    if persistence():
+        cols.append("open_inferred")
+    return pd.read_parquet(p, columns=cols)
+
+
+def persistence() -> bool:
+    """Simulator: decide no-traffic windows from the nearest observed window of the same bad-weather spell
+    (availability.open_inferred) before falling back to the table.  FLIGHT_WORLD_PERSISTENCE=0 switches it off."""
+    return os.getenv("FLIGHT_WORLD_PERSISTENCE", "1") != "0"
 
 
 @lru_cache(maxsize=1)
 def _index() -> dict:
     av = _availability()
-    return {(s, t): (int(nl), int(nd)) for s, t, nl, nd in
-            zip(av["station"], av["time"], av["n_land"], av["n_due"])}
+    inf = av["open_inferred"] if "open_inferred" in av else pd.Series(pd.NA, index=av.index, dtype="boolean")
+    return {(s, t): (int(nl), int(nd), None if pd.isna(i) else bool(i)) for s, t, nl, nd, i in
+            zip(av["station"], av["time"], av["n_land"], av["n_due"], inf)}
 
 
 @lru_cache(maxsize=1)
@@ -146,11 +162,13 @@ def draw(station: str, report_time) -> float:
 
 def realistic_open(station: str, metar: pd.Series) -> bool:
     """Realistic world: could an aircraft land while this (below CAT I or freezing) report was the latest?"""
-    n_land, n_due = _index().get((station, pd.Timestamp(metar["time"])), (0, 0))
+    n_land, n_due, inferred = _index().get((station, pd.Timestamp(metar["time"])), (0, 0, None))
     if n_land > 0:
         return True
     if n_due > 0:
         return False
+    if inferred is not None:
+        return inferred
     cond = condition(bool(metar["below_mins"]), int(metar["precip"]) == 3)
     return draw(station, metar["time"]) < min(1.0, fallback_scale() * _world_table()[(station, cond)])
 

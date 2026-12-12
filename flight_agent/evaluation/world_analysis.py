@@ -8,6 +8,7 @@ and writes reports/world_eval/summary.json and summary.md.
 from __future__ import annotations
 
 import json
+import os
 
 import numpy as np
 import pandas as pd
@@ -15,7 +16,7 @@ import pandas as pd
 from .. import config as C
 from .harness import block_bootstrap, cvar
 
-ROOT = C.ROOT / "reports" / "world_eval"
+ROOT = C.ROOT / "reports" / "world_eval" / os.getenv("WORLD_EVAL_SUBDIR", "")
 FOLDS = ["headline", "2020-21", "2021-22", "2022-23", "2023-24", "2024-25"]
 AGENT = "utility-based (full agent)"
 PRIMARY = "rule-book goal-based (TAF)"
@@ -62,10 +63,11 @@ def holm(ps: list) -> list:
 
 
 def fallback_touched(df: pd.DataFrame) -> pd.Series:
-    """Flights whose destination had a below-CAT-I or freezing report with no scheduled traffic during the flight."""
+    """Flights whose destination had a below-CAT-I or freezing report with no scheduled traffic during the flight,
+    not decided by persistence either: the simulator's table decided it."""
     av = pd.read_parquet(C.PROCESSED / "airport_availability.parquet",
-                         columns=["station", "time", "below_mins", "freezing", "n_due"])
-    av = av[(av["below_mins"].astype(bool) | av["freezing"]) & (av["n_due"] == 0)]
+                         columns=["station", "time", "below_mins", "freezing", "n_due", "open_inferred"])
+    av = av[(av["below_mins"].astype(bool) | av["freezing"]) & (av["n_due"] == 0) & av["open_inferred"].isna()]
     by = {s: np.sort(g["time"].to_numpy()) for s, g in av.groupby("station")}
     sc = df.drop_duplicates(KEY)[KEY].copy()
     t0 = pd.to_datetime(sc["start"]).to_numpy()
