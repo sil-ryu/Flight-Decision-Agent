@@ -18,12 +18,13 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional
 
+from ..data.weather import MIN_CEILING_FT, MIN_VIS_SM
 from ..planning.flight_model import APPROACH, DIVERT, HOLD
 from .jev_client import JevClient, choice, noul, score
 
 ACTION_OPTIONS = {
     "PROCEED": "Fly the approach to the destination now.",
-    "WAIT": "Enter the hold and wait for the weather at the destination to improve, then re-evaluate.",
+    "WAIT": "Hold for one decision interval, then reassess weather and remaining fuel.",
     "REROUTE": "Divert now to the planned alternate airport.",
 }
 TO_OPTION = {APPROACH: "PROCEED", HOLD: "WAIT", DIVERT: "REROUTE"}
@@ -44,12 +45,17 @@ def build_state(evidence, situation: Dict) -> Dict:
 
 def questions(situation: Dict) -> Dict[str, dict]:
     dest, fuel = situation["destination"], situation["holding_fuel_min"]
+    step = situation.get("hold_step_min", 15)
+    checkpoints = ", ".join(str(m) for m in range(step, fuel + 1, step))
+    event = (f"At {dest}, the reported ceiling is at least {MIN_CEILING_FT:g} ft and visibility "
+             f"is at least {MIN_VIS_SM:g} statute miles at the same checkpoint at least once "
+             f"at these minutes after decision time: {checkpoints or 'none (no full hold interval)'}.")
     return {
         "action": choice(f"Given the evidence and the situation, what should the flight to {dest} do now? "
                          "Respect any action listed as not permitted.", ACTION_OPTIONS),
-        "weather_improves": noul(f"Will {dest} be at or above landing minimums within the next {fuel} minutes?",
-                                 true=f"{dest} becomes landable within {fuel} minutes.",
-                                 false=f"{dest} stays below landing minimums for at least {fuel} minutes."),
+        "weather_improves": noul(
+            f"Will this weather event occur? {event} Consider ceiling and visibility only.",
+            true=event, false="None of the listed checkpoints meets both landing minimums."),
         "approach_risk": score(f"How risky would an approach to {dest} be right now "
                                "(chance of a missed approach or an unsafe landing)?", RISK_LEVELS),
     }

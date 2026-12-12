@@ -184,6 +184,10 @@ class TreeGame(Game):
 
 
 # --------------------------------------------------------------------------- flight adapter
+FLIGHT_MINIMAX_EPS = 0.10
+FLIGHT_MINIMAX_DEPTH = 8
+
+
 class FlightGame(Game):
     """The flight model as a two-player game: agent (MAX) vs nature.
 

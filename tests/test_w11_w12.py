@@ -2,6 +2,7 @@
 import numpy as np
 
 from flight_agent.w10_bayes.bayesnet import BOOL, BayesNode, BayesNet
+from flight_agent.w11_temporal.flight_hmm import CategoryForecast
 from flight_agent.w11_temporal.hmm import HMM
 from flight_agent.w11_temporal.kalman import kalman_trend
 from flight_agent.w11_temporal.particle import particle_filter
@@ -53,6 +54,19 @@ def test_particle_filter_approximates_exact():
 def test_conditioned_transitions_are_stochastic():
     for M in UMBRELLA.conditioned_transitions([U_YES, None, U_NO]):
         assert np.allclose(M.sum(axis=1), 1)
+
+
+def test_meets_minimums_at_any_future_checkpoint():
+    transition = np.eye(5)
+    transition[4, [3, 4]] = [0.25, 0.75]
+    transition[3, [3, 4]] = [0.0, 1.0]
+    current = np.array([[0.0, 0.0, 0.0, 0.0, 1.0]])
+    forecast = CategoryForecast("KBOS", None, [], current[0], current, current,
+                                [transition, transition], [], [], joint_beliefs=current)
+
+    assert forecast.p_meets_minimums_within(0) == 0.0
+    assert forecast.p_meets_minimums_within(1) == 0.25
+    assert forecast.p_meets_minimums_within(2) == 1 - 0.75 ** 2
 
 
 def test_kalman_tracks_trend_and_flags_fault():
