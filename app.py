@@ -13,9 +13,11 @@ import streamlit as st
 
 from flight_agent import config as C
 from flight_agent.__main__ import COURSE_MAP
+from flight_agent.visuals import bayes_network_dot, search_tree_dot
 
 SERIES_1, SERIES_2 = "#257de0", "#f47230"      # validated categorical slots 1-2 (dataviz palette)
 TEXT_2 = "#666666"
+ACTION_NAMES = {"APPROACH": "Approach", "HOLD": "Hold", "DIVERT": "Divert"}
 
 st.set_page_config(page_title="Flight Decision Agent", layout="wide")
 
@@ -55,8 +57,8 @@ with st.sidebar:
     go = st.button("Decide", type="primary")
 
 st.title("Flight Decision Agent - wait or reroute?")
-tabs = st.tabs(["Decision", "Weather model (W11)", "Approach risk (W10)", "Logic (W6/W7)",
-                "Route (W2)", "Planning (W3/W4/W12)", "Knowledge & briefing (W9)", "Backtest", "Course map"])
+tabs = st.tabs(["Decision", "Weather model (W11)", "Bayesian approach risk", "Logic (W6/W7)",
+                "Route (W2)", "Search trees", "Knowledge & briefing (W9)", "Backtest", "Course map"])
 
 if go or "decision" not in st.session_state:
     from flight_agent.agent import FlightSituation
@@ -75,7 +77,6 @@ with tabs[0]:
     out = det["decision_model"]["outcomes"][d.action]
     c3.metric("P(land at destination)", f"{out['p_land_destination']:.0%}")
     st.write(f"**{d.label}**")
-    st.code(f"METAR  {det['percepts']['metar']}\nTAF@ETA {det['percepts']['taf_at_eta']}", language=None)
     ce = pd.DataFrame({"action": list(d.certainty_equivalent_cost),
                        "cost": list(d.certainty_equivalent_cost.values())}).sort_values("cost")
     st.subheader("Certainty-equivalent cost by first action (lower is better)")
@@ -84,7 +85,31 @@ with tabs[0]:
         tooltip=["action", alt.Tooltip("cost:Q", format="$,.0f")])
     labels = bars.mark_text(align="left", dx=4, color=TEXT_2).encode(text=alt.Text("cost:Q", format="$,.0f"))
     st.altair_chart((bars + labels).properties(height=160), width="stretch")
-    st.dataframe(pd.DataFrame(det["decision_model"]["outcomes"]).T, width="stretch")
+    st.subheader("Where each first action leads")
+    outcomes = det["decision_model"]["outcomes"]
+    outcome_types = {"p_land_destination": "Land at destination", "p_divert": "Divert",
+                     "p_emergency": "Fuel emergency"}
+    outcome_frame = pd.DataFrame([
+        {"action": ACTION_NAMES[action], "outcome": label, "probability": values[field], "order": i,
+         "rulebook": "Permitted" if d.permitted.get(action, True) else "Restricted"}
+        for action, values in outcomes.items()
+        for i, (field, label) in enumerate(outcome_types.items())
+    ])
+    outcome_chart = alt.Chart(outcome_frame).mark_bar(size=22).encode(
+        x=alt.X("probability:Q", title="Modeled probability", axis=alt.Axis(format="%"),
+                scale=alt.Scale(domain=[0, 1])),
+        y=alt.Y("action:N", sort=list(ACTION_NAMES.values()), title=None),
+        color=alt.Color("outcome:N", title=None, scale=alt.Scale(domain=list(outcome_types.values()),
+                        range=["#237F72", "#4081B4", "#A94732"]), legend=alt.Legend(orient="top")),
+        order=alt.Order("order:Q"),
+        tooltip=[alt.Tooltip("action:N", title="First action"), alt.Tooltip("outcome:N", title="Outcome"),
+                 alt.Tooltip("probability:Q", format=".2%", title="Probability"),
+                 alt.Tooltip("rulebook:N", title="Rulebook")],
+    )
+    st.altair_chart(outcome_chart.properties(height=120), width="stretch")
+    with st.expander("Outcome data and weather reports"):
+        st.dataframe(pd.DataFrame(outcomes).T, width="stretch")
+        st.code(f"METAR  {det['percepts']['metar']}\nTAF@ETA {det['percepts']['taf_at_eta']}", language=None)
 
 with tabs[1]:
     f = det["forecast"]
@@ -138,13 +163,44 @@ with tabs[1]:
         st.write("Particle filter vs exact filtering:", det["particle_filter"])
 
 with tabs[2]:
-    st.json(det["bayes_net"])
-    if "inference_comparison" in det:
-        st.write("P(Missed | evidence) by inference method (Gibbs mixes slowly here because "
-                 "P(BelowMins | Category) is near-deterministic):")
-        st.json(det["inference_comparison"])
-    if "fuzzy" in det:
-        st.write("Fuzzy description (vagueness, not probability):", det["fuzzy"])
+    risk = det["bayes_net"]
+    st.subheader("How the model estimates a missed approach")
+    st.caption("Green nodes show evidence from reports. White nodes show hazards the network estimates. "
+               "Arrows show which variables the model uses to estimate each result.")
+    st.graphviz_chart(bayes_network_dot(agent.bn.bn, risk), width=1040)
+
+    st.subheader("How reports change the risk")
+    st.caption("Each row holds the weather category fixed. The two points show missed-approach risk "
+               "with and without the current reports.")
+    category_risk = pd.DataFrame({
+        "category": C.CATEGORIES,
+        "Category only": risk["p_missed_by_category_later"],
+        "With current reports": risk["p_missed_by_category_now"],
+    }).melt("category", var_name="evidence", value_name="probability")
+    risk_chart = alt.Chart(category_risk).encode(
+        x=alt.X("probability:Q", title="Chance of a missed approach", axis=alt.Axis(format="%"),
+                scale=alt.Scale(domain=[0, 1])),
+        y=alt.Y("category:N", title="Weather category", sort=list(C.CATEGORIES)),
+    )
+    connectors = risk_chart.mark_line(color="#8DA8B7", strokeWidth=2).encode(detail="category:N")
+    points = risk_chart.mark_point(filled=True, size=95, stroke="white", strokeWidth=1).encode(
+        color=alt.Color("evidence:N", title=None, scale=alt.Scale(
+            domain=["Category only", "With current reports"], range=["#607C91", "#237F72"]),
+            legend=alt.Legend(orient="top")),
+        shape=alt.Shape("evidence:N", legend=None, scale=alt.Scale(
+            domain=["Category only", "With current reports"], range=["circle", "diamond"])),
+        tooltip=[alt.Tooltip("category:N", title="Weather"), alt.Tooltip("evidence:N", title="Evidence"),
+                 alt.Tooltip("probability:Q", format=".1%", title="Missed approach")],
+    )
+    st.altair_chart((connectors + points).properties(height=200), width="stretch")
+    with st.expander("Bayesian values and inference methods"):
+        st.json(risk)
+        if "inference_comparison" in det:
+            st.write("Missed-approach probability estimated by each inference method")
+            st.json(det["inference_comparison"])
+        if "fuzzy" in det:
+            st.write("Fuzzy description of weather conditions")
+            st.json(det["fuzzy"])
 
 with tabs[3]:
     st.subheader("Propositional rule book (forward chaining)")
@@ -162,15 +218,40 @@ with tabs[4]:
         st.dataframe(pd.DataFrame(det["route"]["algorithm_comparison"]), width="stretch")
 
 with tabs[5]:
-    st.subheader("Optimal contingency policy (expectimax)")
-    st.code("\n".join(det["decision_model"]["policy_tree"]), language=None)
-    st.subheader("Week 12 analyses")
-    st.json(det["week12"], expanded=False)
-    if "cross_checks" in det:
-        st.subheader("Cross-checks: minimax + alpha-beta, MCTS, AND-OR plan, belief sets")
-        cc = det["cross_checks"]
-        st.json({k: v for k, v in cc.items() if k != "and_or_plan"}, expanded=False)
-        st.code("\n".join(cc["and_or_plan"]), language=None)
+    st.subheader("What can happen after the first action?")
+    st.caption("The tree starts from the most likely weather category and its most likely duration. "
+               "The recommendation weighs the full starting weather belief and applies the rulebook.")
+    model = d.model
+    root = model.likely_state()
+    methods, actions, levels = st.columns([1.6, 1, 1])
+    method = methods.radio("Search", ["Expectimax", "Minimax stress test"], horizontal=True)
+    first_actions = model.actions(root)
+    first_action = actions.selectbox(
+        "First action to explore", first_actions, index=first_actions.index(d.action),
+        format_func=lambda action: ACTION_NAMES[action] if d.permitted.get(action, True)
+        else f"{ACTION_NAMES[action]} (rulebook restricts)",
+    )
+    depth = levels.slider("Decisions to show", min_value=1, max_value=3, value=2)
+    if method == "Expectimax":
+        st.caption("Each edge shows the chance of that outcome after its parent action. "
+                   "The tree shows the two most likely outcomes at each step and groups the rest.")
+    else:
+        st.caption("Orange edges mark the worst branches among the outcomes minimax considers. "
+                   "Alpha–beta speeds up the search. The preview shows the worst outcome and one other when available.")
+    tree, preferred = search_tree_dot(
+        model, root, first_action, depth,
+        minimax_eval=agent._eval_fn(model) if method == "Minimax stress test" else None,
+    )
+    st.markdown(f"**{method} favors {ACTION_NAMES[preferred].lower()} from this starting state.**")
+    st.graphviz_chart(tree, width=1120)
+    st.caption("BLM means below landing minimums. The first-action selector includes restricted actions for comparison.")
+    with st.expander("Policy trace and additional planning analyses"):
+        st.code("\n".join(det["decision_model"]["policy_tree"]), language=None)
+        st.json(det["week12"], expanded=False)
+        if "cross_checks" in det:
+            cc = det["cross_checks"]
+            st.json({k: v for k, v in cc.items() if k != "and_or_plan"}, expanded=False)
+            st.code("\n".join(cc["and_or_plan"]), language=None)
 
 with tabs[6]:
     st.json(det["knowledge_graph"], expanded=False)
