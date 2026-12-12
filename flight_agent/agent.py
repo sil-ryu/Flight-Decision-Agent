@@ -31,7 +31,8 @@ from .w02_search.airspace import Airspace, compare_algorithms, plan_diversion
 from .w03_beyond.and_or import FlightContingencyProblem, and_or_search, plan_to_lines
 from .w03_beyond.belief import category_belief_after_holding
 from .w03_beyond.mcts import greedy_rollout_policy, uct_search
-from .w04_games.games import FlightGame, alphabeta_search, flight_eval_fn, learned_flight_eval_fn
+from .w04_games.games import (FLIGHT_MINIMAX_DEPTH, FLIGHT_MINIMAX_EPS, FlightGame,
+                             alphabeta_search, flight_eval_fn, learned_flight_eval_fn)
 from .w06_logic.flight_rules import FlightRulebook
 from .w07_fol.alternates import find_alternates
 from .w09_knowledge.builder import build_snapshot, hazards_by_airport
@@ -414,9 +415,10 @@ class FlightDecisionAgent:
         root = model.likely_state(root_cat)
         # Week 4: robust plan (nature adversarial among plausible outcomes) with alpha-beta
         stats: Dict = {}
-        game = FlightGame(model, adversarial=True, eps=0.10)
+        game = FlightGame(model, adversarial=True, eps=FLIGHT_MINIMAX_EPS)
         v_mm, a_mm = alphabeta_search(game, ("AGENT", root), stats,
-                                      cutoff=lambda s, d: d >= 8, eval_fn=self._eval_fn(model))
+                                      cutoff=lambda s, d: d >= FLIGHT_MINIMAX_DEPTH,
+                                      eval_fn=self._eval_fn(model))
         # Week 3/4: MCTS on the generative model
         mc = uct_search(model, root, iterations=1500, rollout_policy=greedy_rollout_policy(model))
         # Week 3: AND-OR guaranteed-safe contingency plan (prefer the optimal action first)
