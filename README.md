@@ -352,8 +352,9 @@ runway records) and the flight's situation, not the agent's own computations. It
 | Will the destination be landable before the holding fuel runs out? | noul | P(yes) |
 | How risky is an approach right now (low .. very high)? | score | level + probabilities |
 
-The opinion is added to the briefing as one more cited record, and any disagreement is flagged. **JEV never
-makes the decision**: the rule book and the expected-utility analysis do.
+In the dashboard, click **Ask JEV** on the **Decision** tab to request and compare its opinion for the analyzed
+flight. The dashboard briefing is generated locally. The CLI's `--brief` adds any JEV opinion as a cited
+record. The rule book and expected-utility analysis make the flight agent's decision.
 
 Only the key is needed, in `.env` (never committed):
 

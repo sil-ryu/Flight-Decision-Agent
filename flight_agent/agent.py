@@ -143,7 +143,7 @@ class FlightDecisionAgent:
 
     # ------------------------------------------------------------------ main program
     def decide(self, sit: FlightSituation, full: bool = False, briefing: bool = False,
-               model_override: Optional[Dict] = None) -> Decision:
+               model_override: Optional[Dict] = None, *, briefing_jev: bool = True) -> Decision:
         t0 = time.perf_counter()
         timings: Dict[str, float] = {}
         store, cfg = self.store, self.cfg
@@ -371,7 +371,7 @@ class FlightDecisionAgent:
         decision = Decision(best, ACTION_LABEL[best], alt_name, q, ce_cost,
                             verdict.permitted, det, None, timings, model)
         if briefing:
-            decision.briefing = self._briefing(decision, kg, sit, arrival, alt_name)
+            decision.briefing = self._briefing(decision, kg, sit, arrival, alt_name, include_jev=briefing_jev)
         self._last_kg = kg
         return decision
 
@@ -472,7 +472,22 @@ class FlightDecisionAgent:
         return build_snapshot(self.store, sit.time, horizon_h=3, previous_taf=False)
 
     # ------------------------------------------------------------------ Week 9 briefing
-    def _briefing(self, d: Decision, kg, sit, arrival, alt) -> Dict:
+    def ask_jev(self, decision: Decision) -> Optional[Dict]:
+        """Ask JEV about an analyzed flight using the reports available at its decision time."""
+        sit = FlightSituation(**decision.details["situation"])
+        arrival = sit.time + pd.Timedelta(minutes=sit.eta_min)
+        kg = build_snapshot(self.store, sit.time, horizon_h=6)
+        evidence = self._briefing_evidence(kg, sit, arrival, decision.alternate)
+        opinion, _ = self._jev_opinion(decision, evidence, sit, arrival, decision.alternate)
+        return opinion
+
+    def _briefing_evidence(self, kg, sit, arrival, alt, extra=()):
+        return local_retrieve(kg, [sit.dest, alt], at=arrival, extra=extra,
+                              relations=["observed_category", "observed_visibility_sm", "observed_ceiling_ft",
+                                         "observed_phenomenon", "observed_condition", "forecast_category",
+                                         "forecast_phenomenon", "pirep_reports", "longest_runway_ft"])
+
+    def _briefing(self, d: Decision, kg, sit, arrival, alt, *, include_jev: bool) -> Dict:
         det = d.details
         mdl = det["decision_model"]
         out = mdl["outcomes"][d.action]
@@ -491,10 +506,7 @@ class FlightDecisionAgent:
             ("route", f"A* route {' -> '.join(det['route']['path'])}, {det['route']['flight_minutes']} min, "
                       f"P(alternate usable)={det['route']['p_alternate_usable']:.2f}"),
         ]
-        evidence = local_retrieve(kg, [sit.dest, alt], at=arrival, extra=computations,
-                                  relations=["observed_category", "observed_visibility_sm", "observed_ceiling_ft",
-                                             "observed_phenomenon", "observed_condition", "forecast_category",
-                                             "forecast_phenomenon", "pirep_reports", "longest_runway_ft"])
+        evidence = self._briefing_evidence(kg, sit, arrival, alt, extra=computations)
         metar_src = next((t.source for t in kg.query(sit.dest, "observed_category")), None)
         fat = det["knowledge_graph"]["dest_forecast_at_eta"]
         facts = {
@@ -511,7 +523,7 @@ class FlightDecisionAgent:
         }
         q = (f"Flight {sit.flight_id} is arriving at {sit.dest} at {arrival:%Y-%m-%d %H:%MZ} with "
              f"{sit.holding_fuel_min} min of holding fuel. Should it wait (hold) or reroute, and why?")
-        opinion, generator = self._jev_opinion(d, evidence, sit, arrival, alt)
+        opinion, generator = self._jev_opinion(d, evidence, sit, arrival, alt) if include_jev else (None, "cited template")
         if opinion and "error" not in opinion:
             from .llm.jev_advisor import opinion_sentence
             text = opinion_sentence(opinion, sit.dest)
@@ -547,6 +559,7 @@ class FlightDecisionAgent:
         try:
             op = second_opinion(client, evidence, situation, d.action,
                                 approach_banned=not d.permitted.get(APPROACH, True))
-            return op, f"cited template + JEV second opinion ({op['model'] or client.cfg.model})"
+            op["model"] = op["model"] or client.cfg.model
+            return op, f"cited template + JEV second opinion ({op['model']})"
         except LLMError as exc:
             return {"error": str(exc)}, f"cited template (JEV error: {exc})"

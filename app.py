@@ -73,7 +73,7 @@ with st.sidebar:
                  "than fog that began 15 minutes ago.",
         )
         full = st.checkbox("Run course cross-checks", True)
-        brief = st.checkbox("Generate a briefing", True, help="Includes a JEV second opinion when an API key is configured.")
+        brief = st.checkbox("Generate a briefing", True)
     go = st.button("Analyze flight", type="primary")
 
 try:
@@ -91,8 +91,9 @@ if decision_time is not None and (go or "decision" not in st.session_state):
     sit = FlightSituation(dest, decision_time, holding_fuel_min=fuel, alternate_fuel_min=alt_fuel, eta_min=eta)
     agent.durations = durations
     with st.spinner("Analyzing the flight…"):
-        st.session_state.decision = agent.decide(sit, full=full, briefing=brief)
+        st.session_state.decision = agent.decide(sit, full=full, briefing=brief, briefing_jev=False)
         st.session_state.analyzed_scenario = scenario
+        st.session_state.pop("jev_opinion", None)
     st.session_state.flight_tab = DECISION_TAB
 if decision_time is not None and scenario != st.session_state.get("analyzed_scenario"):
     st.sidebar.info("Click Analyze flight to apply your changes.")
@@ -139,6 +140,51 @@ def render_outcome_chart(outcomes: dict, action_names: dict[str, str]) -> None:
         outcome_chart.properties(height=alt.Step(36), autosize=alt.AutoSizeParams(type="fit-x")),
         width="stretch",
     )
+
+
+def render_jev_opinion() -> None:
+    from flight_agent.llm.jev_advisor import TO_ACTION
+
+    st.subheader("JEV’s second opinion")
+    st.caption("Ask the external model to review the analyzed flight and its weather reports.")
+    if st.button("Ask JEV"):
+        with st.spinner("Asking JEV…"):
+            st.session_state.jev_opinion = agent.ask_jev(d)
+    if "jev_opinion" not in st.session_state:
+        return
+
+    opinion = st.session_state.jev_opinion
+    if opinion is None:
+        st.info("Set JEV_API_KEY in .env to ask JEV.")
+        return
+    if "error" in opinion:
+        st.error("JEV couldn’t return an opinion. Try again in a moment.")
+        return
+
+    st.caption(f"Model {opinion['model']}")
+    action = opinion["recommended_action"]
+    recommendation = ACTION_NAMES.get(action, opinion["recommendation"])
+    weather = opinion["p_weather_improves"]
+    risk = opinion["approach_risk"]
+    choice, improvement, approach = st.columns(3)
+    choice.metric("JEV recommends", recommendation)
+    improvement.metric("Chance weather meets landing minimums within the hold",
+                       f"{weather:.0%}" if weather is not None else "Unavailable")
+    approach.metric("Approach risk rating", risk.capitalize() if risk else "Unavailable")
+
+    if opinion["agrees"]:
+        st.write("JEV and the flight agent recommend the same action.")
+    else:
+        st.write(f"Flight agent recommends **{ACTION_NAMES[d.action]}**. JEV recommends **{recommendation}**.")
+    if action is not None and not d.permitted.get(action, True):
+        st.warning("The flight agent’s rules restrict the action JEV recommends.")
+
+    if opinion["probabilities"]:
+        st.dataframe(
+            [{"Action": ACTION_NAMES.get(TO_ACTION.get(option), option), "JEV probability": f"{probability:.0%}"}
+             for option, probability in opinion["probabilities"].items()],
+            hide_index=True,
+        )
 
 
 def render_step(step: int):
@@ -442,6 +488,7 @@ if decision_tab.open:
         with st.expander("Outcome data and weather reports"):
             st.dataframe(pd.DataFrame(outcomes).T, width="stretch")
             st.code(f"METAR  {det['percepts']['metar']}\nTAF@ETA {det['percepts']['taf_at_eta']}", language=None)
+        render_jev_opinion()
 
 
 for step, tab in enumerate(step_tabs):

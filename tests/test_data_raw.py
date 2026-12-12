@@ -2,8 +2,31 @@
 import numpy as np
 import pandas as pd
 
+from flight_agent.data import store
 from flight_agent.data.metar_fixes import KNOWN_FIXES, clean
 from flight_agent.data.store import load_raw_metar
+
+
+def test_weather_store_rebuilds_incompatible_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr(store.C, "PROCESSED", tmp_path)
+    monkeypatch.setattr(store.C, "TRAIN_START", None)
+    monkeypatch.setattr(store.C, "STATIONS", ["KBOS"])
+    metar = pd.DataFrame({"station": ["KBOS"], "time": pd.to_datetime(["2026-01-01"])})
+    monkeypatch.setattr(store, "load_tafs", lambda station: [])
+    monkeypatch.setattr(store, "load_pireps", pd.DataFrame)
+    monkeypatch.setattr(store, "load_airports", pd.DataFrame)
+    cache = tmp_path / f"store_v{store.CACHE_VERSION}.pkl"
+    cache.write_bytes(b"old cache")
+
+    def load_incompatible_pickle(_file):
+        raise TypeError("incompatible pandas dtype")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(store.pickle, "load", load_incompatible_pickle)
+        patch.setattr(store, "load_metar", lambda: metar)
+        pd.testing.assert_frame_equal(store.WeatherStore.load().metar, metar)
+
+    pd.testing.assert_frame_equal(store.WeatherStore.load().metar, metar)
 
 
 def test_raw_metar_is_cleaned_like_the_notebook():
