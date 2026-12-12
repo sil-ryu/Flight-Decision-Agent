@@ -159,3 +159,42 @@ def test_briefing_cites_every_sentence_including_jev():
 def test_briefing_without_jev():
     out = grounded_briefing("q", EV, FACTS)
     assert out["generator"] == "cited template" and out["check"]["unknown_citations"] == []
+
+
+# ------------------------------------------------------------------ the update question (professor's pointer)
+def update_answers(rec="WAIT_FOR_UPDATE", probs=None, p_next=0.6, p_land=0.4):
+    return {"model": "jev-1.14.0", "usage": {"input_tokens": 300, "output_tokens": 40}, "answers": {
+        "action": {"type": "choice", "choice": rec, "confidence": 0.5,
+                   "probabilities": probs or {"PROCEED": 0.1, "WAIT": 0.2, "WAIT_FOR_UPDATE": 0.5, "REROUTE": 0.2}},
+        "next_report_ok": {"type": "noul", "noul": p_next},
+        "landable_in_time": {"type": "noul", "noul": p_land}}}
+
+
+def test_update_question_offers_the_information_action_and_states_minimums():
+    from flight_agent.llm.jev_advisor import update_questions
+    q = update_questions(SIT)
+    assert set(q["action"]["criteria"]) == {"PROCEED", "WAIT", "WAIT_FOR_UPDATE", "REROUTE"}
+    assert "200 ft" in q["next_report_ok"]["instructions"] and "60 minutes" in q["landable_in_time"]["instructions"]
+
+
+def test_update_opinion_is_parsed():
+    from flight_agent.llm.jev_advisor import update_opinion
+    c = client(Resp(200, update_answers()))
+    op = update_opinion(c, {"situation": SIT}, SIT, {"APPROACH": False, "HOLD": True, "DIVERT": True})
+    assert op["recommendation"] == op["legal_recommendation"] == "WAIT_FOR_UPDATE" and not op["chose_banned_action"]
+    assert op["p_next_report_ok"] == 0.6 and op["p_landable_in_time"] == 0.4
+    assert set(c.http.calls[0]["json"]["questions"]) == {"action", "next_report_ok", "landable_in_time"}
+
+
+def test_banned_choice_falls_back_to_the_likeliest_permitted_option():
+    from flight_agent.llm.jev_advisor import update_opinion
+    probs = {"PROCEED": 0.6, "WAIT": 0.1, "WAIT_FOR_UPDATE": 0.1, "REROUTE": 0.2}
+    op = update_opinion(client(Resp(200, update_answers("PROCEED", probs))), {}, SIT,
+                        {"APPROACH": False, "HOLD": True, "DIVERT": True})
+    assert op["chose_banned_action"] and op["legal_recommendation"] == "REROUTE"
+
+
+def test_years_are_masked_but_days_and_times_kept():
+    from flight_agent.llm.jev_advisor import mask_years
+    out = mask_years({"t": "2026-02-23 12:51Z", "e": [{"text": "KPVD 231251Z 1/4SM +SN"}]})
+    assert out == {"t": "YYYY-02-23 12:51Z", "e": [{"text": "KPVD 231251Z 1/4SM +SN"}]}

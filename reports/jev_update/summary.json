@@ -1,0 +1,736 @@
+{
+  "jev_models": [
+    "jev-1.14.0"
+  ],
+  "n_cases": 355,
+  "by_set": {
+    "headline (all 120)": {
+      "n": 120,
+      "jev_choices": {
+        "REROUTE": 103,
+        "PROCEED": 12,
+        "WAIT_FOR_UPDATE": 5
+      },
+      "jev_chose_banned_action": 3,
+      "agent_first_actions": {
+        "APPROACH": 87,
+        "DIVERT": 21,
+        "HOLD": 12
+      },
+      "agent_update_choices": {
+        "PROCEED": 87,
+        "REROUTE": 17,
+        "WAIT": 13,
+        "WAIT_FOR_UPDATE": 3
+      },
+      "agreement_with_agent_%": 30.8,
+      "agreement_with_update_analysis_%": 27.5,
+      "confusion_jev_rows_agent_cols": {
+        "APPROACH": {
+          "APPROACH": 15,
+          "DIVERT": 0,
+          "HOLD": 0
+        },
+        "DIVERT": {
+          "APPROACH": 68,
+          "DIVERT": 21,
+          "HOLD": 11
+        },
+        "HOLD": {
+          "APPROACH": 4,
+          "DIVERT": 0,
+          "HOLD": 1
+        }
+      },
+      "wait_for_update_both": 0,
+      "next_report_ok": {
+        "JEV": {
+          "n": 120,
+          "brier": 0.1584,
+          "log_loss": 0.4837,
+          "auc": 0.889,
+          "mean_p": 0.531,
+          "observed": 0.708
+        },
+        "agent": {
+          "n": 120,
+          "brier": 0.0742,
+          "log_loss": 0.2702,
+          "auc": 0.931,
+          "mean_p": 0.741,
+          "observed": 0.708
+        },
+        "report_to_report_baseline": {
+          "n": 120,
+          "brier": 0.081,
+          "log_loss": 0.3008,
+          "auc": 0.886,
+          "mean_p": 0.748,
+          "observed": 0.708
+        },
+        "JEV_minus_agent_brier": {
+          "mean": 0.084,
+          "ci95": [
+            0.032,
+            0.13
+          ],
+          "p_bootstrap": 0.0004
+        },
+        "reliability_JEV": [
+          {
+            "bin": "0.0-0.2",
+            "n": 21,
+            "mean_p": 0.12,
+            "observed": 0.19
+          },
+          {
+            "bin": "0.2-0.4",
+            "n": 24,
+            "mean_p": 0.287,
+            "observed": 0.583
+          },
+          {
+            "bin": "0.4-0.6",
+            "n": 16,
+            "mean_p": 0.505,
+            "observed": 0.75
+          },
+          {
+            "bin": "0.6-0.8",
+            "n": 24,
+            "mean_p": 0.693,
+            "observed": 0.833
+          },
+          {
+            "bin": "0.8-1.0",
+            "n": 35,
+            "mean_p": 0.848,
+            "observed": 1.0
+          }
+        ],
+        "reliability_agent": [
+          {
+            "bin": "0.0-0.2",
+            "n": 21,
+            "mean_p": 0.099,
+            "observed": 0.0
+          },
+          {
+            "bin": "0.2-0.4",
+            "n": 10,
+            "mean_p": 0.291,
+            "observed": 0.3
+          },
+          {
+            "bin": "0.8-1.0",
+            "n": 87,
+            "mean_p": 0.946,
+            "observed": 0.92
+          }
+        ]
+      },
+      "landable_in_time": {
+        "JEV": {
+          "n": 120,
+          "brier": 0.1996,
+          "log_loss": 0.586,
+          "auc": 0.928,
+          "mean_p": 0.463,
+          "observed": 0.758
+        },
+        "agent": {
+          "n": 120,
+          "brier": 0.2087,
+          "log_loss": 1.2841,
+          "auc": 0.794,
+          "mean_p": 0.555,
+          "observed": 0.758
+        },
+        "reliability_JEV": [
+          {
+            "bin": "0.0-0.2",
+            "n": 31,
+            "mean_p": 0.102,
+            "observed": 0.226
+          },
+          {
+            "bin": "0.2-0.4",
+            "n": 20,
+            "mean_p": 0.287,
+            "observed": 0.9
+          },
+          {
+            "bin": "0.4-0.6",
+            "n": 24,
+            "mean_p": 0.504,
+            "observed": 0.875
+          },
+          {
+            "bin": "0.6-0.8",
+            "n": 23,
+            "mean_p": 0.694,
+            "observed": 1.0
+          },
+          {
+            "bin": "0.8-1.0",
+            "n": 22,
+            "mean_p": 0.844,
+            "observed": 1.0
+          }
+        ],
+        "reliability_agent": [
+          {
+            "bin": "0.0-0.2",
+            "n": 43,
+            "mean_p": 0.022,
+            "observed": 0.465
+          },
+          {
+            "bin": "0.2-0.4",
+            "n": 3,
+            "mean_p": 0.289,
+            "observed": 0.667
+          },
+          {
+            "bin": "0.4-0.6",
+            "n": 6,
+            "mean_p": 0.459,
+            "observed": 0.5
+          },
+          {
+            "bin": "0.6-0.8",
+            "n": 11,
+            "mean_p": 0.739,
+            "observed": 0.909
+          },
+          {
+            "bin": "0.8-1.0",
+            "n": 57,
+            "mean_p": 0.945,
+            "observed": 0.982
+          }
+        ]
+      },
+      "cost": {
+        "mean_jev_usd": 31454,
+        "mean_agent_usd": 10151,
+        "mean_agent_update_choice_usd": 10609,
+        "jev_minus_agent": {
+          "mean": 21303.149,
+          "ci95": [
+            17650.473,
+            24440.583
+          ],
+          "p_bootstrap": 0.0
+        },
+        "jev_minus_agent_update_choice": {
+          "mean": 20844.861,
+          "ci95": [
+            17223.267,
+            23915.182
+          ],
+          "p_bootstrap": 0.0
+        },
+        "disagreements": {
+          "n": 83,
+          "jev_cheaper": 10,
+          "agent_cheaper": 73,
+          "equal": 0,
+          "mean_jev_minus_agent_usd": 29728
+        },
+        "jev_emergencies": 0,
+        "agent_emergencies": 0
+      },
+      "disagreement_by_situation": {
+        "approach allowed now": {
+          "n": 87,
+          "agree_%": 17.2
+        },
+        "approach banned now": {
+          "n": 33,
+          "agree_%": 66.7
+        },
+        "freezing precipitation": {
+          "n": 4,
+          "agree_%": 100.0
+        }
+      }
+    },
+    "hard cases, all periods (approach banned now)": {
+      "n": 268,
+      "jev_choices": {
+        "REROUTE": 262,
+        "WAIT_FOR_UPDATE": 6
+      },
+      "jev_chose_banned_action": 0,
+      "agent_first_actions": {
+        "DIVERT": 142,
+        "HOLD": 126
+      },
+      "agent_update_choices": {
+        "REROUTE": 125,
+        "WAIT": 88,
+        "WAIT_FOR_UPDATE": 55
+      },
+      "agreement_with_agent_%": 53.7,
+      "agreement_with_update_analysis_%": 48.1,
+      "confusion_jev_rows_agent_cols": {
+        "DIVERT": {
+          "DIVERT": 140,
+          "HOLD": 122
+        },
+        "HOLD": {
+          "DIVERT": 2,
+          "HOLD": 4
+        }
+      },
+      "wait_for_update_both": 2,
+      "next_report_ok": {
+        "JEV": {
+          "n": 268,
+          "brier": 0.1802,
+          "log_loss": 0.5456,
+          "auc": 0.715,
+          "mean_p": 0.272,
+          "observed": 0.306
+        },
+        "agent": {
+          "n": 268,
+          "brier": 0.1605,
+          "log_loss": 0.5071,
+          "auc": 0.781,
+          "mean_p": 0.264,
+          "observed": 0.306
+        },
+        "report_to_report_baseline": {
+          "n": 268,
+          "brier": 0.1727,
+          "log_loss": 0.5248,
+          "auc": 0.663,
+          "mean_p": 0.292,
+          "observed": 0.306
+        },
+        "JEV_minus_agent_brier": {
+          "mean": 0.02,
+          "ci95": [
+            -0.005,
+            0.043
+          ],
+          "p_bootstrap": 0.1162
+        },
+        "reliability_JEV": [
+          {
+            "bin": "0.0-0.2",
+            "n": 124,
+            "mean_p": 0.127,
+            "observed": 0.177
+          },
+          {
+            "bin": "0.2-0.4",
+            "n": 83,
+            "mean_p": 0.283,
+            "observed": 0.301
+          },
+          {
+            "bin": "0.4-0.6",
+            "n": 40,
+            "mean_p": 0.475,
+            "observed": 0.425
+          },
+          {
+            "bin": "0.6-0.8",
+            "n": 19,
+            "mean_p": 0.682,
+            "observed": 0.842
+          }
+        ],
+        "reliability_agent": [
+          {
+            "bin": "0.0-0.2",
+            "n": 151,
+            "mean_p": 0.09,
+            "observed": 0.172
+          },
+          {
+            "bin": "0.2-0.4",
+            "n": 64,
+            "mean_p": 0.282,
+            "observed": 0.281
+          },
+          {
+            "bin": "0.4-0.6",
+            "n": 20,
+            "mean_p": 0.456,
+            "observed": 0.5
+          },
+          {
+            "bin": "0.6-0.8",
+            "n": 5,
+            "mean_p": 0.683,
+            "observed": 0.6
+          },
+          {
+            "bin": "0.8-1.0",
+            "n": 28,
+            "mean_p": 0.949,
+            "observed": 0.893
+          }
+        ]
+      },
+      "landable_in_time": {
+        "JEV": {
+          "n": 268,
+          "brier": 0.2019,
+          "log_loss": 0.6104,
+          "auc": 0.633,
+          "mean_p": 0.178,
+          "observed": 0.265
+        },
+        "agent": {
+          "n": 268,
+          "brier": 0.1787,
+          "log_loss": 0.6746,
+          "auc": 0.722,
+          "mean_p": 0.182,
+          "observed": 0.265
+        },
+        "reliability_JEV": [
+          {
+            "bin": "0.0-0.2",
+            "n": 196,
+            "mean_p": 0.106,
+            "observed": 0.224
+          },
+          {
+            "bin": "0.2-0.4",
+            "n": 45,
+            "mean_p": 0.282,
+            "observed": 0.378
+          },
+          {
+            "bin": "0.4-0.6",
+            "n": 20,
+            "mean_p": 0.471,
+            "observed": 0.25
+          },
+          {
+            "bin": "0.6-0.8",
+            "n": 7,
+            "mean_p": 0.694,
+            "observed": 0.714
+          }
+        ],
+        "reliability_agent": [
+          {
+            "bin": "0.0-0.2",
+            "n": 174,
+            "mean_p": 0.044,
+            "observed": 0.178
+          },
+          {
+            "bin": "0.2-0.4",
+            "n": 47,
+            "mean_p": 0.302,
+            "observed": 0.277
+          },
+          {
+            "bin": "0.4-0.6",
+            "n": 34,
+            "mean_p": 0.48,
+            "observed": 0.471
+          },
+          {
+            "bin": "0.6-0.8",
+            "n": 7,
+            "mean_p": 0.694,
+            "observed": 1.0
+          },
+          {
+            "bin": "0.8-1.0",
+            "n": 6,
+            "mean_p": 0.953,
+            "observed": 0.667
+          }
+        ]
+      },
+      "cost": {
+        "mean_jev_usd": 36586,
+        "mean_agent_usd": 34051,
+        "mean_agent_update_choice_usd": 34135,
+        "jev_minus_agent": {
+          "mean": 2534.795,
+          "ci95": [
+            862.353,
+            4283.336
+          ],
+          "p_bootstrap": 0.0016
+        },
+        "jev_minus_agent_update_choice": {
+          "mean": 2450.428,
+          "ci95": [
+            725.386,
+            4246.652
+          ],
+          "p_bootstrap": 0.0028
+        },
+        "disagreements": {
+          "n": 124,
+          "jev_cheaper": 87,
+          "agent_cheaper": 37,
+          "equal": 0,
+          "mean_jev_minus_agent_usd": 4494
+        },
+        "jev_emergencies": 0,
+        "agent_emergencies": 0
+      },
+      "disagreement_by_situation": {
+        "approach banned now": {
+          "n": 268,
+          "agree_%": 53.7
+        },
+        "freezing precipitation": {
+          "n": 28,
+          "agree_%": 64.3
+        }
+      }
+    },
+    "hard cases, rolling folds": {
+      "n": 235,
+      "jev_choices": {
+        "REROUTE": 230,
+        "WAIT_FOR_UPDATE": 5
+      },
+      "jev_chose_banned_action": 0,
+      "agent_first_actions": {
+        "DIVERT": 121,
+        "HOLD": 114
+      },
+      "agent_update_choices": {
+        "REROUTE": 108,
+        "WAIT": 75,
+        "WAIT_FOR_UPDATE": 52
+      },
+      "agreement_with_agent_%": 51.9,
+      "agreement_with_update_analysis_%": 47.2,
+      "confusion_jev_rows_agent_cols": {
+        "DIVERT": {
+          "DIVERT": 119,
+          "HOLD": 111
+        },
+        "HOLD": {
+          "DIVERT": 2,
+          "HOLD": 3
+        }
+      },
+      "wait_for_update_both": 2,
+      "next_report_ok": {
+        "JEV": {
+          "n": 235,
+          "brier": 0.1894,
+          "log_loss": 0.5674,
+          "auc": 0.709,
+          "mean_p": 0.278,
+          "observed": 0.328
+        },
+        "agent": {
+          "n": 235,
+          "brier": 0.1723,
+          "log_loss": 0.5409,
+          "auc": 0.773,
+          "mean_p": 0.272,
+          "observed": 0.328
+        },
+        "report_to_report_baseline": {
+          "n": 235,
+          "brier": 0.1829,
+          "log_loss": 0.5476,
+          "auc": 0.669,
+          "mean_p": 0.294,
+          "observed": 0.328
+        },
+        "JEV_minus_agent_brier": {
+          "mean": 0.017,
+          "ci95": [
+            -0.011,
+            0.044
+          ],
+          "p_bootstrap": 0.2218
+        },
+        "reliability_JEV": [
+          {
+            "bin": "0.0-0.2",
+            "n": 105,
+            "mean_p": 0.129,
+            "observed": 0.19
+          },
+          {
+            "bin": "0.2-0.4",
+            "n": 74,
+            "mean_p": 0.286,
+            "observed": 0.324
+          },
+          {
+            "bin": "0.4-0.6",
+            "n": 38,
+            "mean_p": 0.475,
+            "observed": 0.447
+          },
+          {
+            "bin": "0.6-0.8",
+            "n": 16,
+            "mean_p": 0.679,
+            "observed": 0.875
+          }
+        ],
+        "reliability_agent": [
+          {
+            "bin": "0.0-0.2",
+            "n": 130,
+            "mean_p": 0.088,
+            "observed": 0.2
+          },
+          {
+            "bin": "0.2-0.4",
+            "n": 54,
+            "mean_p": 0.28,
+            "observed": 0.278
+          },
+          {
+            "bin": "0.4-0.6",
+            "n": 20,
+            "mean_p": 0.456,
+            "observed": 0.5
+          },
+          {
+            "bin": "0.6-0.8",
+            "n": 5,
+            "mean_p": 0.683,
+            "observed": 0.6
+          },
+          {
+            "bin": "0.8-1.0",
+            "n": 26,
+            "mean_p": 0.948,
+            "observed": 0.885
+          }
+        ]
+      },
+      "landable_in_time": {
+        "JEV": {
+          "n": 235,
+          "brier": 0.2119,
+          "log_loss": 0.6352,
+          "auc": 0.62,
+          "mean_p": 0.181,
+          "observed": 0.277
+        },
+        "agent": {
+          "n": 235,
+          "brier": 0.1852,
+          "log_loss": 0.692,
+          "auc": 0.72,
+          "mean_p": 0.191,
+          "observed": 0.277
+        },
+        "reliability_JEV": [
+          {
+            "bin": "0.0-0.2",
+            "n": 169,
+            "mean_p": 0.108,
+            "observed": 0.243
+          },
+          {
+            "bin": "0.2-0.4",
+            "n": 43,
+            "mean_p": 0.283,
+            "observed": 0.372
+          },
+          {
+            "bin": "0.4-0.6",
+            "n": 17,
+            "mean_p": 0.464,
+            "observed": 0.235
+          },
+          {
+            "bin": "0.6-0.8",
+            "n": 6,
+            "mean_p": 0.703,
+            "observed": 0.667
+          }
+        ],
+        "reliability_agent": [
+          {
+            "bin": "0.0-0.2",
+            "n": 149,
+            "mean_p": 0.045,
+            "observed": 0.195
+          },
+          {
+            "bin": "0.2-0.4",
+            "n": 44,
+            "mean_p": 0.303,
+            "observed": 0.25
+          },
+          {
+            "bin": "0.4-0.6",
+            "n": 29,
+            "mean_p": 0.486,
+            "observed": 0.483
+          },
+          {
+            "bin": "0.6-0.8",
+            "n": 7,
+            "mean_p": 0.694,
+            "observed": 1.0
+          },
+          {
+            "bin": "0.8-1.0",
+            "n": 6,
+            "mean_p": 0.953,
+            "observed": 0.667
+          }
+        ]
+      },
+      "cost": {
+        "mean_jev_usd": 36343,
+        "mean_agent_usd": 33837,
+        "mean_agent_update_choice_usd": 33685,
+        "jev_minus_agent": {
+          "mean": 2506.327,
+          "ci95": [
+            758.512,
+            4330.68
+          ],
+          "p_bootstrap": 0.0052
+        },
+        "jev_minus_agent_update_choice": {
+          "mean": 2657.533,
+          "ci95": [
+            728.875,
+            4757.754
+          ],
+          "p_bootstrap": 0.006
+        },
+        "disagreements": {
+          "n": 113,
+          "jev_cheaper": 78,
+          "agent_cheaper": 35,
+          "equal": 0,
+          "mean_jev_minus_agent_usd": 4919
+        },
+        "jev_emergencies": 0,
+        "agent_emergencies": 0
+      },
+      "disagreement_by_situation": {
+        "approach banned now": {
+          "n": 235,
+          "agree_%": 51.9
+        },
+        "freezing precipitation": {
+          "n": 24,
+          "agree_%": 58.3
+        }
+      }
+    }
+  }
+}

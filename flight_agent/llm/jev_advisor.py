@@ -125,3 +125,73 @@ def _level(ans: Dict) -> Optional[str]:
 def _level_probs(ans: Dict) -> Dict[str, float]:
     leg = _legend(ans)
     return {leg.get(str(k), str(k)): float(p) for k, p in (ans.get("probabilities") or {}).items()}
+
+
+# --------------------------------------------------------------------------- the update question (W12)
+# The professor's framing: the same decision as a typed question, with the information-gathering action
+# "wait for the next weather update" next to wait and reroute.  Used by evaluation/jev_update_eval.py.
+UPDATE_OPTIONS = {
+    "PROCEED": "Fly the approach to the destination now.",
+    "WAIT": "Enter the hold now and keep holding, committed to the destination: approach as soon as the "
+            "weather allows, and divert only when the holding fuel runs out.",
+    "WAIT_FOR_UPDATE": "Hold only until the next weather report for the destination is issued, then decide "
+                       "with that report: approach if it allows an approach, otherwise divert to the alternate.",
+    "REROUTE": "Divert now to the planned alternate airport.",
+}
+UPDATE_TO_FIRST = {"PROCEED": "APPROACH", "WAIT": "HOLD", "WAIT_FOR_UPDATE": "HOLD", "REROUTE": "DIVERT"}
+
+
+def cost_facts(costs) -> Dict:
+    """The cost assumptions the agent uses, stated to JEV so both answer the same decision problem."""
+    return {"airborne_minute_usd": costs.airborne_per_min, "minute_of_delay_usd": costs.delay_per_min,
+            "diversion_usd": costs.diversion_fixed, "missed_approach_usd": costs.missed_approach,
+            "second_diversion_usd": costs.second_diversion,
+            "landing_below_final_fuel_reserve": "unacceptable (a safety event)",
+            "attitude": "risk-averse: avoid a small chance of a very bad outcome"}
+
+
+def mask_years(state):
+    """Hide the calendar year of every date in the state, so JEV cannot look up how that storm went."""
+    import json
+    import re
+    text = json.dumps(state, default=str)
+    return json.loads(re.sub(r"\b(?:19|20)\d{2}(?=-\d{2}-\d{2})", "YYYY", text))
+
+
+def landing_minimums() -> str:
+    from .. import config as C
+    return (f"CAT I ILS: ceiling at least {C.MIN_CEILING_FT} ft and visibility at least {C.MIN_VIS_SM:g} statute mile. "
+            "An approach is also not allowed in freezing rain, freezing drizzle or ice pellets, or with a crosswind "
+            "of 35 kt or more.")
+
+
+def update_questions(situation: Dict) -> Dict[str, dict]:
+    from .. import config as C
+    dest, fuel = situation["destination"], situation["holding_fuel_min"]
+    mins = f"(ceiling {C.MIN_CEILING_FT} ft, visibility {C.MIN_VIS_SM:g} statute mile)"
+    return {
+        "action": choice(f"Given the evidence, the situation and the costs, what should the flight to {dest} do "
+                         "now? An action listed as not permitted must not be chosen.", UPDATE_OPTIONS),
+        "next_report_ok": noul(f"Will the next weather report issued for {dest} show a ceiling and visibility at "
+                               f"or above the landing minimums {mins}?",
+                               true=f"The next {dest} report is at or above landing minimums.",
+                               false=f"The next {dest} report is below landing minimums."),
+        "landable_in_time": noul(f"Will {dest} be at or above landing minimums {mins} within the next {fuel} minutes?",
+                                 true=f"{dest} becomes landable within {fuel} minutes.",
+                                 false=f"{dest} stays below landing minimums for at least {fuel} minutes."),
+    }
+
+
+def update_opinion(client: JevClient, state: Dict, situation: Dict, permitted: Dict[str, bool]) -> Dict:
+    """Ask the three-way (plus approach) question.  Raises LLMError on any API problem."""
+    res = client.evaluate(state, update_questions(situation))
+    a = res["answers"]
+    probs = {k: float(v) for k, v in (a["action"].get("probabilities") or {}).items()}
+    rec = a["action"]["choice"]
+    legal = {o: p for o, p in probs.items() if permitted.get(UPDATE_TO_FIRST.get(o, ""), True)}
+    legal_rec = rec if permitted.get(UPDATE_TO_FIRST.get(rec, ""), True) else (max(legal, key=legal.get) if legal else rec)
+    return {"model": res.get("model"), "recommendation": rec, "legal_recommendation": legal_rec,
+            "chose_banned_action": rec != legal_rec, "probabilities": probs,
+            "confidence": _num(a["action"].get("confidence")),
+            "p_next_report_ok": _num(a["next_report_ok"]["noul"]),
+            "p_landable_in_time": _num(a["landable_in_time"]["noul"]), "usage": res.get("usage")}
