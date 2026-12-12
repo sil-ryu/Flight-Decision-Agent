@@ -112,3 +112,29 @@ def test_world_name_is_validated(monkeypatch):
     monkeypatch.setenv("FLIGHT_WORLD", "fantasy")
     with pytest.raises(ValueError):
         W.name()
+
+
+def test_utility_wrapper_remembers_the_report_of_the_last_miss():
+    from flight_agent.w01_agents.agents import UtilityBasedAgent
+
+    class _DA:
+        def __init__(self):
+            self.seen = []
+
+        def decide(self, sit):
+            self.seen.append(sit.last_miss_report)
+            return type("D", (), {"action": "APPROACH", "alternate": None})()
+
+    class _Pc:
+        def __init__(self, missed, t):
+            self.dest, self.time, self.fuel_min, self.missed = "KHPN", pd.Timestamp(t), 60, missed
+            self.metar = pd.Series({"time": pd.Timestamp("2024-01-10 11:56")})
+
+    da = _DA()
+    ag = UtilityBasedAgent(da)
+    ag.act(_Pc(0, "2024-01-10 12:00"), None)
+    ag.act(_Pc(1, "2024-01-10 12:15"), None)          # the approach at 12:00 was missed under the 11:56 report
+    assert da.seen == [None, pd.Timestamp("2024-01-10 11:56")]
+    ag.reset()
+    ag.act(_Pc(0, "2024-01-10 13:00"), None)
+    assert da.seen[-1] is None

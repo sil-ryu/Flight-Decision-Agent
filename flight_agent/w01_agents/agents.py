@@ -130,11 +130,20 @@ class UtilityBasedAgent(Agent):
     def __init__(self, decision_agent, alternate_fuel_min: int = 45):
         self.da = decision_agent
         self.alt_fuel = alternate_fuel_min
+        self.reset()
+
+    def reset(self):
+        self._prev = None            # (missed approaches, time of the latest report) at the previous decision
+        self._miss_report = None     # report under which the last approach was missed
 
     def act(self, p, env) -> Action:
         from ..agent import FlightSituation
+        if self._prev is not None and p.missed > self._prev[0]:
+            self._miss_report = self._prev[1]
+        self._prev = (p.missed, None if p.metar is None else pd.Timestamp(p.metar["time"]))
         d = self.da.decide(FlightSituation(p.dest, p.time, holding_fuel_min=int(p.fuel_min),
-                                           alternate_fuel_min=self.alt_fuel, missed_so_far=p.missed))
+                                           alternate_fuel_min=self.alt_fuel, missed_so_far=p.missed,
+                                           last_miss_report=self._miss_report))
         return d.action, d.alternate
 
 

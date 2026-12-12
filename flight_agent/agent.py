@@ -65,6 +65,7 @@ class FlightSituation:
     required_runway_ft: int = 6000
     missed_so_far: int = 0
     flight_id: str = "DEMO101"
+    last_miss_report: Optional[pd.Timestamp] = None   # time of the report under which the last approach was missed
 
     def __post_init__(self):
         self.time = pd.Timestamp(self.time)
@@ -306,6 +307,16 @@ class FlightDecisionAgent:
             det["freezing_precip"] = {"spell_age_min": fz_age,
                                       "p_still_freezing": {f"{15 * k} min": round(float(still[k]), 3)
                                                            for k in (0, 1, 2, 4, 8) if k < len(still)}}
+        # W10/W11 realistic world: a missed approach is evidence.  If no new report has come since the miss, the
+        # airport was closed under the report that is still current, so an approach before the next routine report
+        # is expected to fail too (the runway was below what aircraft could use, not unlucky).
+        if (rr is not None and sit.last_miss_report is not None and metar is not None
+                and pd.Timestamp(metar["time"]) <= pd.Timestamp(sit.last_miss_report)):
+            to_next = minutes_to_routine(sit.time, self.routine_minute(sit.dest))
+            closed = [i for i, k in enumerate(range(eta_steps, steps_total)) if k * cfg.hold_step_min < to_next]
+            p_land[closed, :] = 0.0
+            det["missed_approach_evidence"] = {"report_closed": str(sit.last_miss_report),
+                                               "closed_for_min": round(to_next), "steps_zeroed": len(closed)}
         belief_eta = fc.beliefs[eta_steps]
         det["bayes_net"] = {"evidence_now": {k: (bool(v) if isinstance(v, (bool, np.bool_)) else v) for k, v in ev_now.items()},
                             "p_missed_by_category_now": np.round(pm_now, 4).tolist(),

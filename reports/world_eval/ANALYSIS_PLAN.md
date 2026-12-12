@@ -59,3 +59,11 @@ Strict world, pooled (does the published lead survive a fair baseline?):
 - The learning agent (tuned thresholds) is not re-run in the realistic world.
 
 Every fold run is recorded in `reports/test_set_looks.jsonl`.
+
+## Amendment 1 (2026-12-12, before any test period was scored)
+
+The first tuning run (training periods only, `reports/world_eval/realistic/<fold>/policy_tuning_realistic.md`) showed that none of the nine settings changed a single decision in the realistic world. It also showed a flaw in the agent: after a missed approach it tried again under the same weather report and missed again, because it treated the miss as bad luck.
+
+The agent now treats a missed approach as evidence (W10/W11). If no new report has arrived since the miss, an approach before the next routine report is expected to fail. On the 2022–23 training flights this lowered the agent's mean cost from $2,695 to $2,425; the oracle's is $1,877.
+
+The change applies in the realistic world only, so the strict-world control is unaffected. Tuning is re-run with the changed agent. The comparisons, statistics and claim rules above are unchanged.
