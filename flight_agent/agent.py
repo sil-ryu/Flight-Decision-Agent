@@ -220,6 +220,7 @@ class FlightDecisionAgent:
         fc = self.hmm.forecast(store, sit.dest, sit.time, horizon_steps=horizon, durations=self.durations,
                                hazard=hz)
         det["forecast"] = {
+            "p_meets_minimums_within_hold": fc.p_meets_minimums_within(sit.holding_fuel_min // cfg.hold_step_min),
             "durations": fc.durations,
             "current_category_age_min": round(fc.expected_dwell_min(0), 0),
             "times": [str(x) for x in fc.times],
@@ -548,6 +549,7 @@ class FlightDecisionAgent:
             "destination": sit.dest, "decision_time_utc": f"{sit.time:%Y-%m-%d %H:%MZ}",
             "arrival_at_approach_fix_utc": f"{arrival:%Y-%m-%d %H:%MZ}",
             "holding_fuel_min": int(sit.holding_fuel_min),
+            "hold_step_min": self.cfg.hold_step_min,
             "fuel_to_alternate_min": int(sit.alternate_fuel_min),
             "missed_approaches_so_far": int(sit.missed_so_far),
             "planned_alternate": alt,

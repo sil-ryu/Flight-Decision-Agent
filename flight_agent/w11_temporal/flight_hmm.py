@@ -163,6 +163,15 @@ class CategoryForecast:
     def p_at_or_better(self, step: int, cat: int) -> float:
         return float(self.beliefs[step][: cat + 1].sum())
 
+    def p_meets_minimums_within(self, steps: int) -> float:
+        """Chance of reaching landing minimums at any of the next `steps` grid points."""
+        below = C.CAT_INDEX["BLM"] * self.n_dwell
+        remaining = self.joint_beliefs[0].copy()
+        for transition in self.transitions[:steps]:
+            remaining = remaining @ transition
+            remaining[:below] = 0.0
+        return float(np.clip(1.0 - remaining.sum(), 0, 1)) if steps else 0.0
+
     def expected_clearing_step(self, target: int = 2) -> Optional[int]:
         """First step where the Viterbi path reaches category <= target (e.g. IFR or better)."""
         for k, c in enumerate(self.viterbi):
