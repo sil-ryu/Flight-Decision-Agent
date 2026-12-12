@@ -164,6 +164,20 @@ with tabs[4]:
 with tabs[5]:
     st.subheader("Optimal contingency policy (expectimax)")
     st.code("\n".join(det["decision_model"]["policy_tree"]), language=None)
+    upd = det["week12"].get("wait_for_update")
+    if upd:
+        st.subheader("Wait for the next weather update? (information gathering, W12)")
+        names = {"PROCEED": "approach now", "REROUTE": "divert now", "WAIT": "hold, then approach",
+                 "WAIT_FOR_UPDATE": "wait for the next update, then decide"}
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Expected wait for the update", f"{upd['expected_wait_min']:.0f} min")
+        c2.metric("P(update at or above minimums)", f"{upd['p_update_at_or_above_minimums']:.0%}")
+        c3.metric("Value of perfect information", f"${upd['vpi_usd']:,.0f}")
+        c4.metric("Cost of waiting", f"${upd['information_cost_usd']:,.0f}")
+        st.write(f"Choice with the update as an option: **{names.get(upd['choice'], upd['choice'])}**"
+                 + (f" (net value of waiting ${upd['net_value_of_waiting_usd']:,.0f})"
+                    if upd["net_value_of_waiting_usd"] is not None else " (not enough fuel to wait)")
+                 + f". Myopic rule VPI > cost: {names.get(upd['myopic_choice'], upd['myopic_choice'])}.")
     st.subheader("Week 12 analyses")
     st.json(det["week12"], expanded=False)
     if "cross_checks" in det:

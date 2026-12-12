@@ -46,6 +46,8 @@ from .w11_temporal.particle import particle_filter
 from .w12_decisions.calibration import HoldCalibration, recalibrated_value
 from .w12_decisions.decision_network import sensitivity_threshold
 from .w12_decisions.flight_dn import analyse_flight_dn, build_flight_dn
+from .w12_decisions.update_value import (analyse_update, minutes_to_routine, report_gaps, routine_minutes,
+                                         wait_distribution)
 from .w12_decisions.utility import exponential, prune_dominated, risk_neutral
 
 ACTION_LABEL = {APPROACH: "PROCEED - fly the approach now", HOLD: "WAIT - hold 15 min and re-evaluate",
@@ -127,6 +129,18 @@ class FlightDecisionAgent:
         self._pmiss_cache: Dict = {}
 
     # ------------------------------------------------------------------ helpers
+    def routine_minute(self, station: str) -> int:
+        """Minute of the hour of the station's routine report, learned from training data only."""
+        if not hasattr(self, "_routine"):
+            self._routine = routine_minutes(self.store.metar, C.TRAIN_END)
+        return self._routine.get(station, 51)
+
+    def report_gaps(self) -> Dict:
+        """Minutes between consecutive reports by category, from training data only (W12 update timing)."""
+        if not hasattr(self, "_gaps"):
+            self._gaps = report_gaps(self.store.metar, C.TRAIN_END)
+        return self._gaps
+
     def _p_missed_table(self, evidence: Dict) -> np.ndarray:
         key = tuple(sorted(evidence.items()))
         if key not in self._pmiss_cache:
@@ -352,12 +366,26 @@ class FlightDecisionAgent:
         dn = build_flight_dn(belief_eta, trans30, p_land[0], p_land[min(2, len(p_land) - 1)], p_alt,
                              divert_minutes, costs, U)
         dn_res = analyse_flight_dn(dn, U)
+        # W12 information gathering: wait for the destination's next routine report, and its value
+        last_cat = int(metar["category"]) if metar is not None else C.CATEGORIES.index("BLM")
+        elapsed = (sit.time - metar["time"]).total_seconds() / 60 if metar is not None else 0.0
+        q_wait = wait_distribution(self.report_gaps().get(last_cat, np.array([])), elapsed,
+                                   minutes_to_routine(sit.time, self.routine_minute(sit.dest)), cfg.hold_step_min)
+        trans_k, acc = [], np.eye(len(C.CATEGORIES))
+        for k in range(len(q_wait)):
+            acc = acc @ model.category_transition(k)
+            trans_k.append(acc.copy())
+        p_land_k = [p_land[min(k, len(p_land) - 1)] for k in range(1, len(q_wait) + 1)]
+        upd = analyse_update(belief_eta, q_wait, trans_k, p_land[0], p_land_k, p_alt, divert_minutes, costs, U,
+                             approach_allowed=bool(verdict.permitted.get(APPROACH, True)),
+                             fuel_min=sit.holding_fuel_min, step_min=cfg.hold_step_min)
         det["week12"] = {
             "non_dominated": nondom, "dominated_by": removed,
             "risk_neutral_choice": max((a for a in qn if a in allowed), key=lambda a: qn[a]),
             "risk_neutral_expected_cost": {a: -v for a, v in qn.items()},
             "risk_premium": {a: round(ce_cost[a] - (-qn[a]), 0) for a in q},
             "decision_network": dn_res,
+            "wait_for_update": upd,
         }
         if full:
             det["week12"]["sensitivity_diversion_cost"] = self._sensitivity(

@@ -1,0 +1,235 @@
+{
+  "n": 1120,
+  "by_period": {
+    "pooled_rolling": {
+      "n": 1000,
+      "base_rate_next_at_or_above_minimums": 0.798,
+      "now_below_minimums": 214,
+      "forecast_of_update": {
+        "agent": {
+          "brier": 0.0815,
+          "log_loss": 0.294
+        },
+        "report_to_report_baseline": {
+          "brier": 0.0847,
+          "log_loss": 0.2986
+        },
+        "persistence": {
+          "brier": 0.102,
+          "log_loss": 0.7055
+        },
+        "agent_minus_baseline_brier": {
+          "mean": -0.003,
+          "ci95": [
+            -0.008,
+            0.002
+          ],
+          "p_bootstrap": 0.2026
+        },
+        "reliability": [
+          {
+            "bin": "0.0-0.2",
+            "n": 130,
+            "mean_p": 0.088,
+            "observed": 0.2
+          },
+          {
+            "bin": "0.2-0.4",
+            "n": 54,
+            "mean_p": 0.28,
+            "observed": 0.278
+          },
+          {
+            "bin": "0.4-0.6",
+            "n": 20,
+            "mean_p": 0.456,
+            "observed": 0.5
+          },
+          {
+            "bin": "0.6-0.8",
+            "n": 12,
+            "mean_p": 0.723,
+            "observed": 0.667
+          },
+          {
+            "bin": "0.8-1.0",
+            "n": 784,
+            "mean_p": 0.949,
+            "observed": 0.943
+          }
+        ]
+      },
+      "next_report_minutes_median": 24.0,
+      "expected_wait_min_mean": 23.6,
+      "vpi_positive": 223,
+      "vpi_usd_mean_when_positive": 2253.0,
+      "information_cost_usd_mean": 4123.0,
+      "hold_for_update_preferred": 128,
+      "wait_for_update_chosen": 53,
+      "myopic_rule_chooses_it": 0,
+      "predicted_vs_realized_gain_of_holding": [
+        {
+          "predicted": "-20,000 to -5,000",
+          "n": 513,
+          "mean_predicted": -6997.0,
+          "mean_realized": -15571.0
+        },
+        {
+          "predicted": "-5,000 to 0",
+          "n": 359,
+          "mean_predicted": -3455.0,
+          "mean_realized": -14670.0
+        },
+        {
+          "predicted": "0 to inf",
+          "n": 128,
+          "mean_predicted": 6662.0,
+          "mean_realized": 5561.0
+        }
+      ],
+      "choices": {
+        "PROCEED": 764,
+        "REROUTE": 108,
+        "WAIT": 75,
+        "WAIT_FOR_UPDATE": 53
+      },
+      "realized_gain_of_waiting_when_chosen": {
+        "mean": 5561.103,
+        "ci95": [
+          1960.861,
+          9262.378
+        ],
+        "p_bootstrap": 0.0016
+      },
+      "realized_gain_of_waiting_when_not_chosen": {
+        "mean": -15199.834,
+        "ci95": [
+          -16444.021,
+          -13966.206
+        ],
+        "p_bootstrap": 0.0
+      },
+      "agent_action_when_chosen": {
+        "HOLD": 104,
+        "DIVERT": 24
+      },
+      "cost_if_following_choice_minus_agent": {
+        "mean": -77.413,
+        "ci95": [
+          -484.559,
+          319.56
+        ],
+        "p_bootstrap": 0.714
+      }
+    },
+    "headline": {
+      "n": 120,
+      "base_rate_next_at_or_above_minimums": 0.708,
+      "now_below_minimums": 31,
+      "forecast_of_update": {
+        "agent": {
+          "brier": 0.0742,
+          "log_loss": 0.2702
+        },
+        "report_to_report_baseline": {
+          "brier": 0.081,
+          "log_loss": 0.3008
+        },
+        "persistence": {
+          "brier": 0.0833,
+          "log_loss": 0.5766
+        },
+        "agent_minus_baseline_brier": {
+          "mean": -0.007,
+          "ci95": [
+            -0.012,
+            -0.001
+          ],
+          "p_bootstrap": 0.0334
+        },
+        "reliability": [
+          {
+            "bin": "0.0-0.2",
+            "n": 21,
+            "mean_p": 0.099,
+            "observed": 0.0
+          },
+          {
+            "bin": "0.2-0.4",
+            "n": 10,
+            "mean_p": 0.291,
+            "observed": 0.3
+          },
+          {
+            "bin": "0.8-1.0",
+            "n": 87,
+            "mean_p": 0.946,
+            "observed": 0.92
+          }
+        ]
+      },
+      "next_report_minutes_median": 31.0,
+      "expected_wait_min_mean": 23.9,
+      "vpi_positive": 29,
+      "vpi_usd_mean_when_positive": 2505.0,
+      "information_cost_usd_mean": 4187.0,
+      "hold_for_update_preferred": 16,
+      "wait_for_update_chosen": 3,
+      "myopic_rule_chooses_it": 0,
+      "predicted_vs_realized_gain_of_holding": [
+        {
+          "predicted": "-20,000 to -5,000",
+          "n": 57,
+          "mean_predicted": -6919.0,
+          "mean_realized": -20560.0
+        },
+        {
+          "predicted": "-5,000 to 0",
+          "n": 47,
+          "mean_predicted": -3564.0,
+          "mean_realized": -18298.0
+        },
+        {
+          "predicted": "0 to inf",
+          "n": 16,
+          "mean_predicted": 2683.0,
+          "mean_realized": 1848.0
+        }
+      ],
+      "choices": {
+        "PROCEED": 87,
+        "REROUTE": 17,
+        "WAIT": 13,
+        "WAIT_FOR_UPDATE": 3
+      },
+      "realized_gain_of_waiting_when_chosen": {
+        "mean": 1848.083,
+        "ci95": [
+          -5048.077,
+          7495.654
+        ],
+        "p_bootstrap": 0.6204
+      },
+      "realized_gain_of_waiting_when_not_chosen": {
+        "mean": -19537.633,
+        "ci95": [
+          -23323.357,
+          -15013.841
+        ],
+        "p_bootstrap": 0.0
+      },
+      "agent_action_when_chosen": {
+        "HOLD": 11,
+        "DIVERT": 5
+      },
+      "cost_if_following_choice_minus_agent": {
+        "mean": 458.288,
+        "ci95": [
+          -187.74,
+          1707.43
+        ],
+        "p_bootstrap": 0.3824
+      }
+    }
+  }
+}

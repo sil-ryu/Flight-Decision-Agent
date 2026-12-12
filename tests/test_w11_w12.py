@@ -230,3 +230,47 @@ def test_freezing_rain_makes_holding_unattractive():
     d = agent.decide(FlightSituation("KBDL", "2026-01-07 06:52", holding_fuel_min=90))
     assert "freezing_precip" in d.details and not d.permitted["APPROACH"]
     assert d.action == "DIVERT"                           # held into hours of freezing drizzle before
+
+
+# ---------------------------------------------------------------- W12: waiting for the next weather update
+def _update_case(belief, p_alt=0.9, fuel=60):
+    from flight_agent.config import CostModel
+    from flight_agent.w12_decisions.update_value import analyse_update
+    from flight_agent.w12_decisions.utility import exponential
+    stay = np.eye(5)
+    lift = np.zeros((5, 5)); lift[:, 2] = 0.5; lift[:, 4] = 0.5          # update: IFR or BLM, 50/50
+    p_land = np.array([0.99, 0.98, 0.95, 0.9, 0.02])
+    costs = CostModel()
+    return analyse_update(np.asarray(belief, float), np.array([1.0]), [lift if belief[4] else stay],
+                          p_land, [p_land], p_alt, 40.0, costs, exponential(costs.risk_tolerance),
+                          approach_allowed=not belief[4], fuel_min=fuel)
+
+
+def test_update_vpi_is_zero_when_nothing_is_uncertain():
+    r = _update_case([1, 0, 0, 0, 0])           # VFR now and in the update: the decision cannot change
+    assert abs(r["vpi_usd"]) < 1e-6 and r["choice"] == "PROCEED"
+
+
+def test_update_vpi_positive_and_waiting_pays_when_a_coin_flip_decides():
+    r = _update_case([0, 0, 0, 0, 1])           # below minimums now; 50/50 the update allows an approach
+    assert r["vpi_usd"] > 0
+    assert r["decision_given_update_now"]["BLM"] == "REROUTE"
+    assert r["decision_given_update_now"]["IFR"] == "WAIT"
+    assert r["choice"] in ("WAIT", "WAIT_FOR_UPDATE")
+    assert r["net_value_of_waiting_usd"] is not None
+
+
+def test_update_not_possible_without_fuel():
+    r = _update_case([0, 0, 0, 0, 1], fuel=5)
+    assert r["choice"] == "REROUTE" and r["wait_for_update_ce_cost"] is None
+
+
+def test_wait_distribution_is_a_distribution_and_ends_at_the_routine_report():
+    from flight_agent.w12_decisions.update_value import minutes_to_routine, wait_distribution
+    gaps = np.r_[np.full(50, 10.0), np.full(50, 40.0)]
+    q = wait_distribution(gaps, elapsed_min=5, routine_wait_min=50)
+    assert len(q) == 4 and abs(q.sum() - 1) < 1e-9 and q[0] > 0.4
+    assert wait_distribution(np.array([]), 5, 50)[-1] == 1.0
+    import pandas as pd
+    assert minutes_to_routine(pd.Timestamp("2026-01-01 10:52"), 54) == 2
+    assert minutes_to_routine(pd.Timestamp("2026-01-01 10:55"), 54) == 59
