@@ -395,7 +395,243 @@ def fig_jev() -> None:
     save(fig, "fig_jev")
 
 
+# ------------------------------------------------------------------ Fig: waiting for the next weather update (W12)
+UPD_FOLDS = FOLDS + ["headline"]
+
+
+def _rel(p: np.ndarray, y: np.ndarray, bins=(0, .2, .4, .6, .8, 1.0001)) -> tuple:
+    b = np.array(bins)
+    idx = np.digitize(p, b) - 1
+    keep = [i for i in range(len(b) - 1) if (idx == i).sum() >= 5]
+    return (np.array([p[idx == i].mean() for i in keep]), np.array([y[idx == i].mean() for i in keep]),
+            np.array([(idx == i).sum() for i in keep]))
+
+
+def fig_update() -> None:
+    """reports/update_value: VPI of the next report, what holding for it gained, and the forecast of it."""
+    d = pd.concat([pd.read_csv(REP / "update_value" / f / "rows.csv") for f in UPD_FOLDS])
+    fig = plt.figure(figsize=(PAGE_W, 2.05))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.05, 1.0, 0.95], wspace=0.42)
+
+    ax = fig.add_subplot(gs[0, 0])
+    g = d[d["vpi_usd"] > 1]
+    hold = g["choice"].isin(["WAIT", "WAIT_FOR_UPDATE"])
+    for m, lab, col, mk in [(~hold, "acts now", INK2, "o"), (hold, "holds for the report", AGENT, "^")]:
+        ax.plot(g.loc[m, "information_cost_usd"] / 1e3, g.loc[m, "vpi_usd"] / 1e3, mk, color=col, ms=3.2,
+                mec="white", mew=0.3, alpha=0.85, label=f"{lab} ({int(m.sum())})")
+    lim = 7
+    ax.plot([0, lim], [0, lim], color=INK2, lw=0.8, ls="--")
+    ax.text(6.9, 6.3, "VPI = cost", ha="right", va="top", fontsize=6, color=INK2)
+    ax.set_xlim(0, lim)
+    ax.set_ylim(0, lim)
+    ax.set_xlabel("Expected cost of waiting for it, k\\$")
+    ax.set_ylabel("VPI of the next report, k\\$")
+    ax.set_title(f"(a) {len(g)} of {len(d)} decisions with VPI > 0", pad=3)
+    ax.legend(loc="upper left", handletextpad=0.2, fontsize=6)
+
+    ax = fig.add_subplot(gs[0, 1])
+    gain = (d["cost_immediate"] - d["cost_wait_for_update"]).to_numpy(float)
+    pred = d["predicted_gain_of_holding_usd"].to_numpy(float)
+    edges = [-np.inf, -10000, -5000, -2000, 0, np.inf]
+    labs = ["<-10", "-10..-5", "-5..-2", "-2..0", ">0"]
+    x, pm, rm, n = [], [], [], []
+    for k, (lo, hi) in enumerate(zip(edges[:-1], edges[1:])):
+        m = (pred > lo) & (pred <= hi)
+        if m.sum() >= 5:
+            x.append(k), pm.append(pred[m].mean() / 1e3), rm.append(gain[m].mean() / 1e3), n.append(int(m.sum()))
+    x = np.array(x)
+    ax.bar(x - 0.19, pm, width=0.36, color=GRID, edgecolor=INK2, linewidth=0.5, label="predicted")
+    ax.bar(x + 0.19, rm, width=0.36, color=AGENT, label="realized")
+    for xi, ni, v in zip(x, n, np.minimum(pm, rm)):
+        ax.text(xi, min(v, 0) - 1.2, f"{ni}", ha="center", va="top", fontsize=5.6, color=INK2)
+    ax.axhline(0, color=INK2, lw=0.6)
+    ax.set_xticks(x, [labs[i] for i in x], fontsize=6)
+    ax.set_xlabel("Predicted gain of holding for the report, k\\$")
+    ax.set_ylabel("Mean gain, k\\$")
+    ax.set_ylim(-27, 11)
+    ax.grid(axis="x", visible=False)
+    ax.set_title("(b) Holding for it, replayed", pad=3)
+    ax.legend(loc="upper left", handletextpad=0.3, fontsize=6)
+
+    ax = fig.add_subplot(gs[0, 2])
+    k = d["next_at_or_above_minimums"].notna()
+    y = d.loc[k, "next_at_or_above_minimums"].astype(float).to_numpy()
+    ax.plot([0, 1], [0, 1], color=INK2, lw=0.8, ls="--")
+    for col_, lab, col, mk in [("p_update_ok", "Agent", AGENT, "o"), ("p_baseline_ok", "Report-to-report", C2, "s")]:
+        p = d.loc[k, col_].to_numpy(float)
+        mp, ob, nn = _rel(p, y)
+        br = np.mean((p - y) ** 2)
+        ax.plot(mp, ob, "-", marker=mk, color=col, ms=3.5, label=f"{lab} (Brier {br:.3f})")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.set_xlabel("Predicted P(next report $\\geq$ minimums)")
+    ax.set_ylabel("Observed frequency")
+    ax.set_title(f"(c) Forecast of the report, n = {int(k.sum())}", pad=3)
+    ax.legend(loc="upper left", handletextpad=0.3, fontsize=6)
+    save(fig, "fig_update")
+
+
+def fig_jev_update() -> None:
+    """reports/jev_update (cached answers; no JEV calls): JEV and the agent on the same held-out decisions."""
+    J = REP / "jev_update"
+    now = pd.concat([pd.read_csv(J / f / "rows.csv") for f in UPD_FOLDS])
+    old = pd.concat([pd.read_csv(J / "minimums_not_stated" / f / "rows.csv") for f in UPD_FOLDS])
+    summ = json.loads((J / "summary.json").read_text())["by_set"]
+    fig = plt.figure(figsize=(PAGE_W, 2.05))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.15, 0.95, 0.95], wspace=0.45)
+
+    ax = fig.add_subplot(gs[0, 0])
+    sets = [("Headline", now["fold"] == "headline"), ("Hard cases", ~now["now_legal"].astype(bool))]
+    order = [("APPROACH", "approach", C3), ("HOLD", "hold", AGENT), ("DIVERT", "divert", C2)]
+    cols = []
+    for name, m in sets:
+        g = now[m]
+        jev = g["jev_move"].map({"PROCEED": "APPROACH", "WAIT": "HOLD", "WAIT_FOR_UPDATE": "HOLD", "REROUTE": "DIVERT"})
+        cols += [(f"{name}\nagent", g["agent_action"]), (f"{name}\nJEV", jev)]
+    xs = np.array([0, 0.9, 2.3, 3.2])
+    for xi, (lab, s) in zip(xs, cols):
+        bottom = 0
+        for key, nm, col in order:
+            v = 100 * float((s == key).mean())
+            ax.bar(xi, v, bottom=bottom, width=0.75, color=col, edgecolor="white", linewidth=0.6,
+                   label=nm if xi == 0 else None)
+            if v >= 9:
+                ax.text(xi, bottom + v / 2, f"{v:.0f}", ha="center", va="center", fontsize=6, color="white")
+            bottom += v
+    ax.set_xticks(xs, ["agent", "JEV", "agent", "JEV"], fontsize=6.5)
+    for xc, (name, m) in zip([0.45, 2.75], sets):
+        ax.text(xc, -13, f"{name}\n(n = {int(m.sum())})", ha="center", va="top", fontsize=5.8, color=INK,
+                linespacing=1.1)
+    ax.set_ylim(0, 100)
+    ax.set_ylabel("First move, % of decisions")
+    ax.grid(axis="x", visible=False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.13), ncol=3, handlelength=0.9, columnspacing=0.8, fontsize=6)
+    ax.set_title("(a) What each chose", pad=14)
+
+    ax = fig.add_subplot(gs[0, 1])
+    ax.plot([0, 1], [0, 1], color=INK2, lw=0.8, ls="--")
+    k = now["next_ok"].notna()
+    y = now.loc[k, "next_ok"].astype(float).to_numpy()
+    for p, lab, col, mk in [(now.loc[k, "agent_p_next_ok"], "Agent", AGENT, "o"),
+                            (now.loc[k, "jev_p_next_ok"], "JEV", C2, "s")]:
+        p = p.to_numpy(float)
+        mp, ob, _ = _rel(p, y)
+        ax.plot(mp, ob, "-", marker=mk, color=col, ms=3.5, label=f"{lab} (Brier {np.mean((p - y) ** 2):.3f})")
+    ko = old["next_ok"].notna()
+    po, yo = old.loc[ko, "jev_p_next_ok"].to_numpy(float), old.loc[ko, "next_ok"].astype(float).to_numpy()
+    mp, ob, _ = _rel(po, yo)
+    ax.plot(mp, ob, ":", marker="s", color=C2, mfc="white", ms=3.2, lw=1.0,
+            label=f"JEV, minimums not stated ({np.mean((po - yo) ** 2):.3f})")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.set_xlabel("Predicted P(next report $\\geq$ minimums)")
+    ax.set_ylabel("Observed frequency")
+    ax.set_title(f"(b) Calibration, all {len(now)} decisions", pad=3)
+    ax.legend(loc="upper left", handletextpad=0.3, fontsize=5.6)
+
+    ax = fig.add_subplot(gs[0, 2])
+    rows = [("Headline, all 120", summ["headline (all 120)"]["cost"]["jev_minus_agent"]),
+            ("Hard, all periods", summ["hard cases, all periods (approach banned now)"]["cost"]["jev_minus_agent"]),
+            ("Hard, rolling folds", summ["hard cases, rolling folds"]["cost"]["jev_minus_agent"])]
+    yv = np.arange(len(rows))[::-1]
+    for yi, (lab, b) in zip(yv, rows):
+        m, (lo, hi) = b["mean"] / 1e3, (b["ci95"][0] / 1e3, b["ci95"][1] / 1e3)
+        ax.plot([lo, hi], [yi, yi], color=C2, lw=1.6)
+        ax.plot(m, yi, "s", color=C2, ms=4)
+        ax.text(hi + 0.8, yi, f"+\\${m:.1f}k", va="center", fontsize=6, color=INK)
+        ax.text(0.3, yi + 0.3, lab, va="bottom", fontsize=6, color=INK)
+    ax.axvline(0, color=INK2, lw=0.7)
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlim(-2, 32)
+    ax.set_ylim(-0.5, len(rows) - 0.2)
+    ax.set_xlabel("JEV's first move minus the agent, k\\$/flight")
+    ax.set_title("(c) Cost of following JEV", pad=3)
+    save(fig, "fig_jev_update")
+
+
+# ------------------------------------------------------------------ Fig: real flights (BTS)
+def fig_bts() -> None:
+    """reports/bts: real arrivals at the 12 airports (BTS on-time records) against the weather."""
+    r = json.loads((REP / "bts" / "summary.json").read_text())
+    fig = plt.figure(figsize=(PAGE_W, 2.25))
+    gs = fig.add_gridspec(1, 4, width_ratios=[1, 1, 1.0, 0.9], wspace=0.55)
+    cats = ["VFR", "MVFR", "IFR", "LIFR", "BLM"]
+    for k, (y, title, scale) in enumerate([("diverted", "(a) Diverted", 100), ("delay15", "(b) Arrived 15+ min late", 100)]):
+        ax = fig.add_subplot(gs[0, k])
+        bw = {d["weather"]: d for d in r["pooled_rolling_folds"][y]["by_weather"]}
+        x = np.arange(len(cats))
+        ob = [bw[c]["observed"] * scale for c in cats]
+        pr = [bw[c]["predicted"] * scale for c in cats]
+        ax.bar(x, ob, width=0.62, color=AGENT, label="observed")
+        ax.plot(x, pr, "D", color=C2, ms=3.6, mec="white", mew=0.4, label="predicted")
+        for xi, v in zip(x, ob):
+            if y == "diverted":
+                ax.text(xi, max(v, pr[xi]) + 0.25, f"{v:.1f}" if v >= 1 else f"{v:.2f}",
+                        ha="center", va="bottom", fontsize=5.4, color=INK)
+            else:
+                ax.text(xi, v / 2, f"{v:.0f}", ha="center", va="center", fontsize=5.6, color="white")
+        ax.set_xticks(x, cats, fontsize=5.6, rotation=45)
+        ax.set_ylabel("% of operated flights")
+        ax.set_ylim(0, 9 if y == "diverted" else 45)
+        ax.grid(axis="x", visible=False)
+        sk = np.mean([p[y]["skill_vs_climatology_%"]["weather"] for n, p in r["periods"].items() if n != "headline"])
+        ax.set_title(f"{title}\nlog-loss {sk:.1f}% better than base rate", pad=3, fontsize=7)
+        if k == 0:
+            ax.legend(loc="upper left", handletextpad=0.3, fontsize=6)
+        ax.set_xlabel("Weather at scheduled arrival", fontsize=6.5)
+
+    ax = fig.add_subplot(gs[0, 2])
+    sc = r["simulator_check"]
+    groups = [("FZ", sc["scheduled_into_freezing"]), ("< CAT I", sc["scheduled_below_minimums"]),
+              ("other", sc["scheduled_otherwise"])]
+    x = np.arange(len(groups))
+    for xi, (lab, g) in zip(x, groups):
+        canc = g["cancelled_%"]
+        div = (100 - canc) * g["diverted_%_of_operated"] / 100
+        landed = 100 - canc - div
+        bottom = 0
+        for v, col, nm in [(landed, AGENT, "landed at destination"), (div, C2, "diverted"), (canc, GRID, "cancelled")]:
+            ax.bar(xi, v, bottom=bottom, width=0.62, color=col, edgecolor="white", linewidth=0.5,
+                   label=nm if xi == 0 else None)
+            if v >= 8:
+                ax.text(xi, bottom + v / 2, f"{v:.0f}", ha="center", va="center", fontsize=6,
+                        color="white" if col == AGENT else INK)
+            bottom += v
+    ax.set_xticks(x, [g[0] for g in groups], fontsize=6)
+    ax.set_xlabel("Weather at scheduled arrival", fontsize=6.5)
+    ax.set_ylim(0, 100)
+    ax.set_ylabel("% of scheduled flights")
+    ax.grid(axis="x", visible=False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.32), ncol=3, fontsize=5.4, handlelength=0.8,
+              columnspacing=0.5, handletextpad=0.3)
+    ax.set_title(f"(c) {sc['landed_under_freezing_report']:,} landings in freezing\nprecip., "
+                 f"{sc['landed_under_below_minimums_report']:,} below CAT I", pad=3, fontsize=7)
+
+    ax = fig.add_subplot(gs[0, 3])
+    a = r["agent_vs_real_headline"]
+    acts = [("APPROACH", "approach", C3), ("HOLD", "hold", AGENT), ("DIVERT", "divert", C2)]
+    y0 = np.arange(len(acts))[::-1]
+    for yi, (key, lab, col) in zip(y0, acts):
+        g = a["real_share_diverted_by_agent_action"][key]
+        v = 100 * g["share_of_flights_diverted"]
+        ax.barh(yi, v, height=0.5, color=col)
+        ax.text(v + 0.1, yi, f"{v:.1f}%\n({g['flights']} flights)", va="center", fontsize=5.6, color=INK, linespacing=1.1)
+    ax.set_yticks(y0, [l for _, l, _ in acts], fontsize=6)
+    ax.set_ylabel("Agent's choice", fontsize=6.5)
+    ax.set_xlim(0, 5)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Real flights diverted, %", fontsize=6.5)
+    ax.set_title(f"(d) Approach banned, Feb-Mar 2026:\n{a['real_flights']:,} real flights, {a['real_flights_diverted']} diverted",
+                 pad=3, fontsize=7)
+    save(fig, "fig_bts")
+
+
 if __name__ == "__main__":
+    fig_bts()
+    fig_update()
+    fig_jev_update()
     fig_jev()
     fig_winters()
     fig_tail()

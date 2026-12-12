@@ -340,6 +340,70 @@ its summary: `reports/hazard_eval/` (item 5), `reports/pooling_eval/` (item 4), 
 `reports/policy_eval/` (item 6), `reports/stacking/` (item 7), `reports/aggrevate/` (item 9). The single-winter
 run is in `reports/single_winter_2025-26/`.
 
+## The course instructor's pointers
+
+The instructor asked for three changes: an information-gathering action ("wait for the next forecast update") with
+its value of perfect information, the same decision put to JEV as a typed question and compared with the agent on
+the same historical cases, and real flight data (BTS) to estimate and test P(delay | weather).
+
+**Wait for the next weather update (Week 12, `w12_decisions/update_value.py`).** A decision network with the
+decision PROCEED / REROUTE / WAIT and chance nodes WaitSteps (15-min epochs until the next report, learned from the
+gaps between reports in the training winters, capped at the station's routine report), CatUpdate (weather model),
+LandUpdate (Bayesian network) and AltOK. It gives the VPI of the next report, the myopic rule "ask if VPI > cost of
+waiting", and the exact value of holding for the report and then approaching or diverting. The agent computes it
+at every decision (`details["week12"]["wait_for_update"]`) and the dashboard shows it; it does not choose the
+action. Evaluated on all 1,120 held-out first decisions (`python -m flight_agent.evaluation.update_value_eval`,
+`reports/update_value/`):
+
+| | Rolling folds (1,000) | Headline (120) |
+|---|---|---|
+| Brier of P(next report at or above minimums): agent / report-to-report table / persistence | 0.082 / 0.085 / 0.102 | 0.074 / 0.081 / 0.083 |
+| Decisions with VPI > 0 (mean VPI) | 223 ($2,253) | 29 ($2,505) |
+| Myopic rule asks for the report | 0 | 0 |
+| Exact analysis holds for the report | 128 | 16 |
+| Realized gain of holding for it, vs the best immediate action, when chosen | $5,561 [$1,961, $9,262] | $1,848 [−$5,048, $7,496] |
+| Following the analysis for the first move, minus the full agent | −$77 [−$485, $320] | $458 [−$188, $1,707] |
+
+The myopic rule never asks because it prices the wait (about $2.6k–$6.1k) as a separate cost, while holding has
+value of its own; the planner, which holds and decides again after every report, already captures the value.
+
+**JEV on the same decisions (`evaluation/jev_update_eval.py`, `reports/jev_update/`).** JEV was asked PROCEED /
+WAIT / WAIT_FOR_UPDATE / REROUTE, P(next report at or above minimums) and P(landable before the fuel runs out) on all
+120 headline first decisions and the 268 first decisions of all periods that start with the approach banned (355
+cases, one call each, about 940k tokens, cached). Its input was the briefing evidence plus the landing minimums, the
+cost assumptions and the time of the next routine report, with every calendar year masked. A first run without the
+minimums (kept in `reports/jev_update/minimums_not_stated/`) had JEV treat LIFR as below minimums.
+
+| | Headline (120) | Approach banned (268) |
+|---|---|---|
+| JEV's first moves | REROUTE 103, PROCEED 12, WAIT_FOR_UPDATE 5 | REROUTE 262, WAIT_FOR_UPDATE 6 |
+| Agent's first moves | APPROACH 87, DIVERT 21, HOLD 12 | DIVERT 142, HOLD 126 |
+| Agreement (approach / hold / divert) | 31% | 54% |
+| Brier, P(next report OK): agent / JEV | 0.074 / 0.158 | 0.161 / 0.180 |
+| AUC, P(landable in time): agent / JEV | 0.79 / 0.93 | 0.72 / 0.63 |
+| JEV's first move minus the agent, per decision | +$21,303 [+$17,650, +$24,441] | +$2,535 [+$862, +$4,283] |
+
+**Real flights (BTS, `data/fetch_bts.py`, `evaluation/bts_eval.py`, `reports/bts/`).** The BTS on-time records of
+about 2.5 million flights scheduled to arrive at the 12 airports (Nov–Mar, 2015-16 to 2025-26) are downloaded
+month by month, reduced to our airports (`python -m flight_agent.data.fetch_bts --winters 2015-2025`, about
+40 min, into `processed/bts_arrivals.parquet`, not committed) and joined to the destination's latest report at the
+scheduled arrival time. Then (`python -m flight_agent.evaluation.bts_eval learn | simcheck | agent | summarize`):
+
+- **P(outcome | weather), learned on earlier months and tested on each held-out period (Week 10, Laplace-smoothed
+  tables).** Diversions go from 0.11% of operated flights in VFR to 7.4% below minimums; the table beats the base
+  rate by 7–13% in log-loss in every rolling test winter (3% on Feb–Mar 2026, interval includes zero). Late
+  arrivals (18% in VFR, 36% below minimums) and extra airborne time depend on the destination's weather much less
+  (0.6–1.6% and at most 1.1% better than the base rate).
+- **The simulator's rules against real landings.** 8,017 real landings happened while the latest report showed
+  freezing precipitation, and 12,598 below CAT I minimums (median visibility 1/4 SM, mostly CAT II/III airports).
+  Of operated flights scheduled into freezing precipitation, 98.9% reached the destination (27% of those flights
+  were cancelled before departure). The simulator fails every such approach, and that rule gives the agent most of
+  its lead over the baselines, so **this lead does not carry over to real operations**.
+- **The agent against real flights.** In the 479 slots of Feb–Mar 2026 in which 1,239 real flights were due while
+  the approach was banned, the agent (60 min of holding fuel) held in 322, diverted in 117 and approached in 40;
+  only 24 real flights diverted, no more often where the agent diverted (1.5%) than where it held (2.2%). The
+  agent's mean P(land if it holds) was 0.35; 98% of the real flights landed.
+
 ## JEV second opinion
 
 JEV (TypeSafe) is a decision model that returns probabilities for typed questions. The agent uses it as an

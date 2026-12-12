@@ -70,14 +70,20 @@ precipitation, the agent is cheaper than the two reflex baselines and the learni
 [\usd{-384}, \usd{428}]). Of eight refinements suggested by a literature review, several improved held-out probability
 scores without improving decisions; no decision effect survives a multiple-comparison correction, and the one
 nominally significant pooled effect (modelling how long bad weather lasts) did not hold up in other
-configurations. An external decision model (JEV), used as a second opinion, recommended diverting in 99 of 100 hard
-cases. Model defaults were chosen after looking at the test periods, so all results for the final agent are
-optimistic.
+configurations. Following the course instructor's suggestions, we added an information-gathering action, waiting
+for the next weather report: the lecture's myopic VPI rule never asks for it, while an exact analysis holds for it
+in 144 of 1{,}120 held-out decisions, and in the 128 rolling-origin ones holding saved \usd{5{,}561}
+[\usd{1{,}961}, \usd{9{,}262}] per decision. Asked the same decision as a typed question on 355 held-out cases, an external decision model
+(JEV) diverted far more often than the agent and cost more (\usd{2{,}535} [\usd{862}, \usd{4{,}283}] more per
+hard case). Finally, 2.4 million real flights (BTS) show that diversions rise from 0.1\% in VFR to 7.4\% below
+minimums, which a learned table predicts on unused winters, but also that flights landed 8{,}017 times in freezing
+precipitation, which the simulator---and so most of the agent's advantage---treats as impossible. Model defaults
+were chosen after looking at the test periods, so all results for the final agent are optimistic.
 \end{abstract}
 
 \begin{IEEEkeywords}
-decision making under uncertainty, expected utility, hidden semi-Markov models, Bayesian networks, safety shield,
-flight diversion, aviation weather
+decision making under uncertainty, expected utility, value of information, hidden semi-Markov models, Bayesian
+networks, safety shield, flight diversion, aviation weather
 \end{IEEEkeywords}
 
 %=====================================================================================================
@@ -101,7 +107,10 @@ evaluate the result in a way that could show us when a method did \emph{not} hel
   \item an analysis of where the agent's advantage over the baselines comes from, and how much of it depends on
         one simulator rule and a cost placeholder (\cref{sec:baselines});
   \item mostly negative refinement results, and a small pilot of an external decision model, JEV, as a second
-        opinion (\cref{sec:refine,sec:jev}).
+        opinion (\cref{sec:refine,sec:jev});
+  \item following the course instructor's suggestions, an information-gathering action (wait for the next weather
+        report) with its value of information, the same decision put to JEV on the agent's held-out cases, and a
+        check against 2.4 million real flights (\cref{sec:update,sec:jevupdate,sec:bts}).
 \end{itemize}
 
 \begin{figure*}[t]
@@ -147,6 +156,11 @@ over eleven winters (November--March, 2015--16 to 2025--26): 579{,}077 METARs, 1
 example a visibility of ``62~1/2'' statute miles for ``2~1/2'') are applied in code and logged. Each observation
 is mapped to one of five categories, VFR, MVFR, IFR, LIFR and BLM (below landing minimums, ceiling under 200~ft or
 visibility under 0.5~SM).
+
+\paragraph{Real flights} To check the simulator and the agent against what airlines did, we also use the BTS
+on-time records \cite{bts}: about 2.5 million flights scheduled to arrive at the 12 airports in the same months,
+2{,}445{,}531 of which operated, each joined to the destination's latest report at the scheduled arrival time
+(\cref{sec:bts}). The agent and the simulator do not use them.
 
 \paragraph{Scenarios} The test cases are simulated arrivals on real weather, not recorded flights. A scenario
 starts at a randomly sampled station-hour whose report is LIFR or BLM (200 of the 2{,}083--2{,}895 such
@@ -206,9 +220,9 @@ connect. We describe the four that determine the action, then the advisory secon
     6  & Propositional logic    & Rule book: approach ban \cite{cfr121651}, freezing precipitation, fuel rules; it removes forbidden actions before planning \\
     7  & First-order logic      & $\mathit{SuitableAlternate}(x)$ by forward chaining over runway, range, alternate minimums and hazards \\
     9  & Knowledge graphs, RAG  & Snapshot graph with provenance; TAF base group as default, TEMPO/PROB as exceptions; cited briefing; external second opinion (advisory) \\
-    10 & Bayesian networks      & P(missed approach $\mid$ category, precipitation, crosswind, icing, runway, wind shear); partly learned CPTs, noisy-OR; variable elimination \\
+    10 & Bayesian networks      & P(missed approach $\mid$ category, precipitation, crosswind, icing, runway, wind shear); partly learned CPTs, noisy-OR; variable elimination; P(diversion, delay $\mid$ weather) learned from real flights \\
     11 & Temporal models        & Hidden semi-Markov model of the weather category; TAF as a noisy sensor; covariate duration hazard; freezing-precipitation survival curve \\
-    12 & Simple decisions       & Exponential utility, certainty equivalents, VPI of waiting, sensitivity analysis, calibration, Venn-Abers intervals \\
+    12 & Simple decisions       & Exponential utility, certainty equivalents, decision network for waiting for the next report (VPI, myopic and exact information gathering), sensitivity analysis, calibration, Venn-Abers intervals \\
     \bottomrule
   \end{tabular}
   \par\smallskip\parbox{\textwidth}{\footnotesize Weeks 5 and 8 had no lecture deck. ``Cross-check''
@@ -254,6 +268,22 @@ same costs it is scored with. Candidate alternates come from forward chaining ov
 minimums and hazards (W7); for each airport in range the agent forecasts the chance of a missed approach on
 arrival (weather model and network), and A* trades that risk against distance (W2).
 
+\paragraph{Waiting for the next report (W12)} At the course instructor's suggestion the agent also analyses an
+information-gathering action, \emph{wait for the update}: hold until the destination's next weather report is
+issued, read it, and then approach if it allows an approach or divert otherwise. A decision network has the
+decision PROCEED / REROUTE / WAIT and the chance nodes \emph{WaitSteps} (15-minute epochs until the next report),
+\emph{CatUpdate} (that report's category, from the weather model), \emph{LandUpdate} (from the network) and
+\emph{AltOK}. Stations issue a routine report once an hour at a fixed minute and special reports in between when
+conditions change; the distribution of WaitSteps is learned from the gaps between reports in the training winters,
+by category, given the time since the last report, and is capped at the next routine report (median gap 23~min
+below minimums, 60~min in VFR). From the network we compute the value of perfect information about the
+update, $\mathrm{VPI} = \mathrm{CE}(\text{best action given CatUpdate}) - \mathrm{CE}(\text{best action})$ in
+certainty-equivalent dollars, and apply the myopic rule of the lecture: ask for the information if VPI exceeds
+its cost, here the expected wait priced at \usd{175} per minute. We also compute the exact value of the
+information action by taking, for every possible report and arrival time, the better of approaching and diverting.
+The analysis is shown in the briefing and the dashboard at every decision; it does not choose the action, because
+the planner already holds and decides again at every report.
+
 \paragraph{Second opinion from JEV (W9)} The agent's briefing is retrieval-grounded: every sentence cites the
 snapshot-graph record it comes from (METAR, TAF, PIREP or runway fact). The same retrieved records, without any of
 the agent's own computations, and the scenario's situation (airport, times, fuel, planned alternate, forbidden
@@ -262,7 +292,11 @@ actions; not the cost model) are sent to JEV, an external decision model (TypeSa
 and REROUTE), whether the destination will be landable before the holding fuel runs out (a probability), and the
 risk of an approach now (four levels). JEV never decides: the rule book still binds, the expected-utility choice
 stands, and a disagreement is printed in the briefing, flagged as strong when JEV gives the agent's action less
-than 20\%. JEV is called only when a dashboard user asks for a briefing, and in the pilot of \cref{sec:jev}.
+than 20\%. JEV is called only when a dashboard user asks for a briefing, and in the two studies of
+\cref{sec:jev,sec:jevupdate}. For the second study we put the instructor's version of the decision to JEV:
+PROCEED, WAIT (hold, committed to the destination), WAIT\_FOR\_UPDATE (hold only until the next report, then
+decide) or REROUTE, with two probability questions---will the next report be at or above minimums, and will the
+destination be landable before the holding fuel runs out.
 
 %=====================================================================================================
 \section{Evaluation protocol}
@@ -564,6 +598,157 @@ model, so it had no way to weigh a lost hold against an unneeded diversion. It s
 before the queries; if its training data included archived reports of those days, its answers could be
 flattered. We did not test for this.
 
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_update}
+  \caption{Waiting for the next weather report, on the first decision of all 1{,}120 held-out scenarios (1{,}000
+  rolling-origin and 120 headline). \textbf{(a)} The value of perfect information about the next report against
+  the expected cost of waiting for it, for the 252 decisions in which the VPI is positive; blue: the exact analysis
+  prefers to hold for the report. No point lies above the diagonal, so the myopic rule never asks for the report.
+  \textbf{(b)} The gain of holding for the report over the best immediate action (approach or divert, chosen by the
+  model), predicted by the decision network and realized when both are replayed on the observed weather, grouped by
+  the prediction; numbers under the bars are decisions. \textbf{(c)} Reliability of P(next report at or above
+  minimums), against the frequency of the real next reports, for the agent and for a report-to-report table
+  learned from the training winters.}
+  \label{fig:update}
+\end{figure*}
+
+\subsection{Waiting for the next report}
+\label{sec:update}
+
+We evaluated the information-gathering analysis on the first decision of every held-out scenario, with each
+fold's models, against the real next report (\cref{fig:update}). The real next report came a median of 24~minutes
+after the decision (31 in the headline period); the model expected 23.6. It was at or above minimums in 79.8\% of
+the rolling-origin decisions and 70.8\% of the headline ones.
+
+\emph{The forecast of the report is good, but so is a simple table.} The agent's P(next report at or above
+minimums) has a Brier score of 0.082 on the 1{,}000 rolling-origin decisions, against 0.085 for a table of
+P(next report at or above minimums $\mid$ current category) learned from the training winters (difference
+$-0.003$, 95\% interval $[-0.008, 0.002]$) and 0.102 for persistence. On the headline period it is 0.074 against
+0.081 ($[-0.012, -0.001]$). Most decisions sit near 0 or 1 (\cref{fig:update}c).
+
+\emph{The myopic rule never asks for the report; the exact analysis sometimes does.} The VPI of the report is
+positive in 252 decisions, with a mean of \usd{2{,}282} and a maximum of \usd{4{,}753}; the expected cost of
+waiting for it is \usd{2.6}k to \usd{6.1}k, and always larger (\cref{fig:update}a). So the lecture's myopic rule, which treats the waiting time as a
+separate price of the information, never asks for it. The exact analysis prefers to hold for the report in 144
+decisions (56 as the information action, 88 as a plain hold until the report). The two disagree because waiting is
+not a separate price here: a hold is worth something even without the information, and the myopic rule charges
+its time a second time.
+
+\emph{Where holding was predicted to pay, it paid.} In the 128 rolling-origin decisions where the model preferred
+to hold, holding for the report and then approaching or diverting saved \usd{5{,}561} per decision against the best
+immediate action (95\% interval [\usd{1{,}961}, \usd{9{,}262}]; predicted \usd{6{,}662}); in the headline period,
+16 decisions, \usd{1{,}848} [\usd{-5{,}048}, \usd{7{,}496}]. Where it predicted a loss, the realized loss was larger
+than predicted (\cref{fig:update}b), so the model is optimistic about holding when holding is a bad idea, but ranks
+the cases correctly. Using this analysis for the first move instead of the full planner changed the mean cost by
+\usd{-77} [\usd{-485}, \usd{320}] on the rolling folds and \usd{458} [\usd{-188}, \usd{1{,}707}] on the headline
+period: the planner, which holds and decides again at each report, already captures this value; it held in 104
+of the 128 cases.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_jev_update}
+  \caption{JEV and the agent on the same held-out first decisions: all 120 headline decisions and the 268
+  decisions of all periods in which the approach was banned at the start (355 decisions, 33 in both sets). JEV saw
+  the briefing evidence, the landing minimums and the agent's cost assumptions, with every calendar year masked.
+  \textbf{(a)} First moves; WAIT and WAIT\_FOR\_UPDATE are both ``hold''. \textbf{(b)} Reliability of P(next report at
+  or above minimums) on all 355 decisions; dotted: JEV in a first run whose input did not state the minimums.
+  \textbf{(c)} Cost of JEV's first move, replayed on the observed weather (holds follow the option's definition),
+  minus the agent's cost, with storm-day bootstrap 95\% intervals.}
+  \label{fig:jevupdate}
+\end{figure*}
+
+\subsection{JEV and the agent on the same decisions}
+\label{sec:jevupdate}
+
+As the instructor suggested, we put the same decision to JEV as a typed question---PROCEED, WAIT, WAIT\_FOR\_UPDATE
+or REROUTE---on the same held-out cases as the agent (\cref{fig:jevupdate}): all 120 headline first decisions, on
+which the final agent is out of sample, and all 268 first decisions of the six test periods in which the approach
+was banned at the start, the cases where waiting matters. JEV saw what the briefing would send it, plus the landing
+minimums, the cost assumptions and the time of the next routine report; we masked every calendar year in its input,
+so that it could not look up how a storm went. Each case was asked once (\texttt{jev-1.14.0}, about 940k tokens);
+the answers are cached.
+
+\emph{The first run was unfair to JEV.} Our first input did not say what ``landing minimums'' are. JEV then treated
+LIFR as below minimums: it gave the next report a mean 19\% chance of being at or above minimums in the headline
+cases, where 71\% were, and recommended REROUTE in 119 of 120. Stating the minimums (200~ft and 0.5~SM) cut its Brier
+score on that question from 0.468 to 0.158. We report the second run and keep the first.
+
+\emph{Where they agree and where they differ.} JEV recommends diverting far more often than the agent. In the
+headline period it chose REROUTE 103 times, PROCEED 12 and WAIT\_FOR\_UPDATE 5; the agent approached 87 times,
+diverted 21 and held 12. They agree on 31\% of first moves: on 67\% of the 33 decisions with the approach banned,
+but on only 17\% of the 87 in which an approach was allowed, mostly LIFR, where JEV diverts and the agent approaches.
+On all 268 banned cases JEV diverted in 262 and held for the update in 6; the agent diverted in 142 and held in
+126, and they agree on 54\%. Both chose the information action in only 2 cases.
+
+\emph{Calibration against the real outcomes.} For the next report, the agent is better calibrated: Brier 0.074 vs
+0.158 on the headline cases (difference $[+0.032, +0.130]$), and 0.161 vs 0.180 on the banned cases, where the
+difference is not resolved ($[-0.005, +0.043]$; the report-to-report table scores 0.173). For ``landable before the
+fuel runs out'' the result is mixed: on the banned cases the agent ranks better (AUC 0.72 vs 0.63) but JEV has the
+lower log-loss (0.61 vs 0.67); on the headline cases JEV is better on both (AUC 0.93 vs 0.79, log-loss 0.59 vs
+1.28). The two numbers do not answer quite the same question: the agent's is the probability that it lands at the
+destination if it holds now and then follows its own plan, which is low whenever that plan would divert later
+even if the airport becomes landable. It gave 37 headline cases less than 5\%, and 20 of them became landable; this
+is the over-confidence of \cref{fig:reliability}, made worse by the mismatch.
+
+\emph{Decisions.} Following JEV's first move costs more: \usd{21{,}303} more per headline decision
+([\usd{17{,}650}, \usd{24{,}441}]), mostly unneeded diversions from LIFR, and \usd{2{,}535} more per banned decision
+([\usd{862}, \usd{4{,}283}]). On the banned cases JEV's move was cheaper in 87 of the 124 disagreements, but the
+agent's holds that succeeded saved more than the ones that failed lost. Neither had a fuel emergency.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_bts}
+  \caption{Real flights (BTS) to the 12 airports, by the destination's latest report at the scheduled arrival time.
+  \textbf{(a, b)} Share of operated flights that diverted, and that arrived 15 or more minutes late, in the five
+  rolling test winters (blue), and the probability table learned from the winters before each (orange); weather
+  without freezing precipitation. The titles give the mean log-loss improvement over a single base rate.
+  \textbf{(c)} What happened to flights scheduled while the report showed freezing precipitation (FZ), was below
+  CAT I minimums, or neither; the simulator fails every approach in the first two. The title counts landings made
+  while such a report was the latest. \textbf{(d)} The 1{,}239 real flights due while the approach was banned in
+  February--March 2026, grouped by what the agent chose at that time with 60 minutes of holding fuel.}
+  \label{fig:bts}
+\end{figure*}
+
+\subsection{Real flights}
+\label{sec:bts}
+
+The instructor suggested real flight data. The BTS records do not tell us what a pilot saw or how much fuel was
+left, so we use them for three checks (\cref{fig:bts}).
+
+\emph{P(outcome $\mid$ weather), learned and tested on unused months (W10).} For each test period we learned, from
+the flights of all earlier months, Laplace-smoothed tables of P(diverted), P(15+ minutes late) and P(15+ minutes
+longer airborne than the route's median, a sign of holding), given the category and freezing precipitation, and a
+second table per airport shrunk toward the first (prior weight 20). Diversions depend strongly on the weather:
+0.11\% of operated flights diverted in VFR and 7.4\% below minimums. The table's log-loss is 7--13\% lower than the
+base rate's in each rolling test winter, with storm-day intervals that exclude zero, and 3\% lower in the headline
+period, where the interval includes zero ($[-1.6, +0.3]\times10^{-3}$); below minimums it under-predicts (5.8\%
+against 7.4\%). Lateness and holding depend on the destination's weather much less: 18\% of flights were late in VFR
+and 36\% below minimums, and the table improves the log-loss by only 0.6--1.6\% (intervals excluding zero in four of
+six periods); for holding the improvement is at most 1.1\%. Most delay comes from elsewhere in the network.
+Adding the airport helped the diversion table in two periods and hurt the lateness table in three.
+
+\emph{The simulator's rules against real landings.} Real flights land where our simulator fails every approach.
+Of 2.44 million landings, 12{,}598 touched down while the latest report was below CAT I minimums (median visibility
+0.25~SM; 5{,}879 of them at KJFK), presumably on CAT II/III approaches, which the agent does not model, and 8{,}017
+while it reported freezing precipitation (3{,}897 ice pellets, 3{,}030 freezing rain, 1{,}090 freezing drizzle). Of
+the flights scheduled while freezing precipitation was reported, 27\% were cancelled; of those that operated, 1.2\%
+diverted and the rest reached the destination. Below minimums, 24\% were cancelled and 6\% of the rest diverted.
+(Touchdown times are estimated from the arrival delay and taxi time.) The freezing-precipitation rule, which gives
+the agent most of its lead over the baselines (\cref{sec:baselines}), is therefore not how real operations work:
+approaches in freezing precipitation mostly succeed, and airlines act on the ground, by cancelling, more than in the
+air.
+
+\emph{The agent against real flights.} At each airport and 15-minute slot of February--March 2026 in which a real
+flight was due while the approach was banned (479 slots, 1{,}239 flights), we asked the headline agent what it would
+do with 60 minutes of holding fuel. It held in 322 slots, diverted in 117 and approached in 40 (at the start of the slot the latest
+report still allowed an approach). Only 24 of the real flights diverted (1.9\%), and they did not divert more often where the
+agent diverted (1.5\%) than where it held (2.2\%). The agent's mean probability of landing at the destination if it
+held was 0.35; 98\% of the real flights landed there. The real diversions went mostly to airports outside our 12
+(PHL~5, SYR~3, PIT~2), which our alternate list cannot choose. Real flights carry unknown fuel and many were
+delayed before departure, so this is a comparison of worlds, not a test of decisions: the agent's world, with CAT I
+minimums and a freezing-precipitation ban, is much more pessimistic than real operations.
+
 %=====================================================================================================
 \section{Discussion: links to the lectures}
 
@@ -594,9 +779,26 @@ probability gains fell relative to the decision threshold. The optimizer's curse
 against reading much into the small ablation differences in \cref{tab:refine}, several of which were obtained
 after choosing among configurations.
 
+\paragraph{Information costs time (W12)} The myopic rule of the lecture---gather information if its VPI exceeds its
+cost---never asked for the next report, while the exact analysis held for it in 144 decisions, and holding paid
+where the model said it would (\cref{sec:update}). The rule assumes that information is bought separately from the
+actions. Here the information is bought by holding, and holding has value of its own, so pricing the wait as a
+separate cost counts it twice. The planner, which holds and decides again after every report, already gathers
+information this way, which is why using the analysis to choose the first move changed little.
+
+\paragraph{Learning from real outcomes checks the model of the world (W10)} Counting real flights gave a
+probability table for diversions that held up on unused winters, which is the Laplace-smoothed learning of the
+Bayesian-network lecture at work. The same records showed that two rules of our simulated world are wrong for real
+operations. An agent is only as good as its model of the environment; in a simulator, the environment's model
+and the agent's can share the same mistake, and only outside data can show it.
+
 \paragraph{A second opinion is not a policy (W9, W12)} Grounding JEV in the same cited evidence as the briefing
-made its answers checkable, but a recommendation produced without the costs is not an expected-utility choice. Its
-use is as evidence for the person reading the briefing.
+made its answers checkable. Giving it the costs and the minimums did not turn its answer into an expected-utility
+choice: it still diverted in 86\% of the headline decisions, at \usd{21}k more per decision than the agent. Its
+probabilities are another matter: once the minimums were stated, its forecast of the next report on the banned cases was close
+to the simple report-to-report table (Brier 0.180 vs 0.173), though worse on the headline cases, and its ``landable in time'' probability was better calibrated than the agent's on the headline
+cases. The first run also showed how much a typed question depends on its wording. Its use is as evidence for the
+person reading the briefing.
 
 %=====================================================================================================
 \section{Limitations}
@@ -604,8 +806,9 @@ use is as evidence for the person reading the briefing.
 
 \paragraph{The test periods are not clean} The final defaults (hold calibration off, per-airport models off,
 ordered-logit tilt off) were chosen after seeing rolling-origin and headline results, which are also the results
-we report. The test periods were scored in 37 logged runs, at least 8 of them on the headline period (the last seven
-re-scored only the repaired model-based baseline), and in earlier unlogged ones; the log began on 9 December 2026,
+we report. The test periods were scored in 62 logged runs, at least 13 of them on the headline period (seven
+re-scored only the repaired model-based baseline, and 25 belong to the analyses of \cref{sec:update,sec:jevupdate,sec:bts}),
+and in earlier unlogged ones; the log began on 9 December 2026,
 and 9 of its entries carry no commit. Other analyses read test data without
 being logged, among them the learning curve and the scoring of the ordered-logit forecasts. The headline scenario
 set itself changed during development: only 37 of its 120 scenarios are shared with an earlier version. One stray
@@ -617,7 +820,9 @@ winter that was never looked at.
 \paragraph{The simulator decides the main result} The baseline gap rests on one simulator rule (freezing
 precipitation fails every approach) that the agent's rule book copies, on a \usd{2}M placeholder, on charging an
 emergency as a diversion, and on the minimum fuel setting. Approach outcomes now are determined by the visible report, the alternate fuel is never
-used, and success is judged by the next report rather than by what a pilot would see on the approach.
+used, and success is judged by the next report rather than by what a pilot would see on the approach. Real flights
+contradict two of its rules: they landed 8{,}017 times while freezing precipitation was reported and 12{,}598 times
+below CAT I minimums (\cref{sec:bts}).
 
 \paragraph{The baselines are weak} They are cost-blind and ignore freezing precipitation, and the learning
 baseline queries the network without evidence. The model-based agent was fixed and re-run only after the other
@@ -637,11 +842,17 @@ differs from the simulator's; the hazard coefficients have no intervals; the rel
 the weather model. The weather model is not compared with persistence, climatology or operational guidance
 \cite{ghirardelli2010lamp,glahn1972mos}. The TAF sensor model ignores how long the current spell has lasted.
 
-\paragraph{The JEV pilot is small and dated} It used 100 training decisions, a single-winter agent trained on
-the same months, and the hindsight oracle of that time, which diverted only to the nearest usable airport; it was
-not re-run, to avoid uncached calls. Its cost interval cannot be reproduced from the committed code, possible
-pretraining exposure to the same weather cannot be excluded, and the default model name (\texttt{jev-latest}) can
-change underneath the agent.
+\paragraph{The JEV studies} The pilot used 100 training decisions, a single-winter agent trained on the same
+months, and the hindsight oracle of that time, which diverted only to the nearest usable airport; it was not re-run,
+to avoid uncached calls, and its cost interval cannot be reproduced from the committed code. The second study asked
+each case once, of one model version; we changed the input once after seeing the results (to state the minimums),
+and it is the second run we report. Masking the year does not hide the station, the day and the month, so
+pretraining exposure to the same weather cannot be excluded. JEV's moves were replayed by fixed scripts, while the
+agent's later decisions are its own. The default model name (\texttt{jev-latest}) can change underneath the agent.
+
+\paragraph{The update analysis} It was added after all other results were known and evaluated on the same test
+periods. The data do not mark which reports are specials, so the waiting-time distribution mixes routine and special
+reports; the replay of holding for the report approaches as soon as a report allows it.
 
 \paragraph{Scope} Twelve airports in one region and one simplified simulator; results may not transfer to other
 climates, fleets, or real operations.
@@ -654,15 +865,19 @@ winter weather. Most of its advantage over textbook baselines comes from a freez
 shares with the simulator, priced in part by a placeholder; on scenarios without freezing precipitation it beats the
 reflex and learning baselines by roughly \usd{400}--\usd{800} per scenario and is not distinguishable from a
 TAF-following goal-based agent. None of eight refinements produced a decision effect that survives correction, and
-the one nominally significant effect depends on the configuration chosen. The lessons for us are to judge
-components by the decisions they change, to check that a probability improvement reaches the planner, to build
-baselines that share the agent's safety rules, and to keep one winter unseen.
+the one nominally significant effect depends on the configuration chosen. Waiting for the next weather report is
+worth something when holding already is, which the myopic VPI rule misses; JEV, asked the same question, diverts
+too often; and real flights show that the freezing-precipitation rule behind most of the agent's advantage does not
+hold in real operations. The lessons for us are to judge components by the decisions they change, to check that a
+probability improvement reaches the planner, to build baselines that share the agent's safety rules, to test the
+simulator's rules against real outcomes, and to keep one winter unseen.
 
 \paragraph{Reproducibility and use of AI assistance} All numbers in this paper are taken from the reports
 committed with the code or computed from them, except the JEV cost interval, which is quoted from the pilot report.
 The figures and the analyses of \cref{sec:baselines,sec:jev} are regenerated from those reports (and, for
 \cref{fig:episode} and the freezing-precipitation split, the weather archive) by the scripts in the repository's
-\texttt{paper/figures} folder; the JEV results use only the cached pilot answers. The test suite (142 tests) includes the worked
+\texttt{paper/figures} folder; the JEV results use only cached answers. The BTS records are downloaded and reduced by a
+script in the repository and are not committed. The test suite (153 tests) includes the worked
 examples from the lectures. Large parts of the code and a first draft of this text were written with an AI coding
 assistant, and an AI reviewer's critique prompted this revision; the authors are responsible for the content.
 
