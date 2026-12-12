@@ -1,0 +1,78 @@
+{
+  "landings_with_a_report": 2439448,
+  "landed_under_below_minimums_report": 12598,
+  "below_minimums_landings_by_airport": {
+    "JFK": 5879,
+    "BOS": 1522,
+    "LGA": 1466,
+    "EWR": 1426,
+    "BDL": 694,
+    "HPN": 602,
+    "ISP": 316,
+    "PVD": 247,
+    "ALB": 181,
+    "MHT": 157,
+    "ORH": 108
+  },
+  "visibility_sm_at_those_landings": {
+    "count": 12598.0,
+    "mean": 0.22,
+    "std": 0.11,
+    "min": 0.0,
+    "25%": 0.12,
+    "50%": 0.25,
+    "75%": 0.25,
+    "max": 3.0
+  },
+  "landed_under_freezing_report": 8017,
+  "freezing_landings_by_kind": {
+    "ice pellets": 3897,
+    "freezing rain": 3030,
+    "freezing drizzle": 1090
+  },
+  "freezing_landings_by_airport": {
+    "EWR": 1875,
+    "LGA": 1662,
+    "BOS": 1623,
+    "JFK": 1074,
+    "BDL": 783,
+    "ALB": 381,
+    "PVD": 200,
+    "HPN": 169,
+    "MHT": 165,
+    "ISP": 56,
+    "ORH": 29
+  },
+  "scheduled_into_freezing": {
+    "flights": 11723,
+    "cancelled_%": 27.25,
+    "diverted_%_of_operated": 1.15,
+    "landed_%_of_operated": 98.85,
+    "by_kind": {
+      "freezing rain": {
+        "flights": 4200,
+        "diverted_%_of_operated": 1.55
+      },
+      "freezing drizzle": {
+        "flights": 1329,
+        "diverted_%_of_operated": 0.36
+      },
+      "ice pellets": {
+        "flights": 6194,
+        "diverted_%_of_operated": 1.05
+      }
+    }
+  },
+  "scheduled_below_minimums": {
+    "flights": 18383,
+    "cancelled_%": 24.45,
+    "diverted_%_of_operated": 6.01,
+    "landed_%_of_operated": 93.99
+  },
+  "scheduled_otherwise": {
+    "flights": 2491642,
+    "cancelled_%": 2.75,
+    "diverted_%_of_operated": 0.19,
+    "landed_%_of_operated": 99.81
+  }
+}

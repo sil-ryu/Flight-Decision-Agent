@@ -1,0 +1,1057 @@
+{
+  "flights_operated": 2445531,
+  "periods": {
+    "headline": {
+      "train_flights": 2358950,
+      "test_flights": 86407,
+      "diverted": {
+        "n": 86407,
+        "rate": 0.0028238452903121274,
+        "rate_when_banned": 0.01937046004842615,
+        "n_banned": 1239,
+        "scores": {
+          "climatology": {
+            "brier": 0.00282,
+            "log_loss": 0.01947
+          },
+          "weather": {
+            "brier": 0.00281,
+            "log_loss": 0.01881
+          },
+          "weather+airport": {
+            "brier": 0.00284,
+            "log_loss": 0.0189
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -0.65,
+          "ci95": [
+            -1.639,
+            0.326
+          ],
+          "p_bootstrap": 0.1812
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": 0.089,
+          "ci95": [
+            -0.244,
+            0.425
+          ],
+          "p_bootstrap": 0.6072
+        },
+        "skill_vs_climatology_%": {
+          "weather": 3.34,
+          "weather+airport": 2.89
+        }
+      },
+      "delay15": {
+        "n": 86163,
+        "rate": 0.2675974606269512,
+        "rate_when_banned": 0.3695473251028807,
+        "n_banned": 1215,
+        "scores": {
+          "climatology": {
+            "brier": 0.1992,
+            "log_loss": 0.58993
+          },
+          "weather": {
+            "brier": 0.19754,
+            "log_loss": 0.58636
+          },
+          "weather+airport": {
+            "brier": 0.19795,
+            "log_loss": 0.58783
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -3.572,
+          "ci95": [
+            -9.957,
+            2.052
+          ],
+          "p_bootstrap": 0.2364
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": 1.464,
+          "ci95": [
+            0.693,
+            2.218
+          ],
+          "p_bootstrap": 0.0004
+        },
+        "skill_vs_climatology_%": {
+          "weather": 0.61,
+          "weather+airport": 0.36
+        }
+      },
+      "airborne15": {
+        "n": 86139,
+        "rate": 0.10096471981332497,
+        "rate_when_banned": 0.1838417147568013,
+        "n_banned": 1213,
+        "scores": {
+          "climatology": {
+            "brier": 0.09301,
+            "log_loss": 0.3449
+          },
+          "weather": {
+            "brier": 0.09273,
+            "log_loss": 0.34478
+          },
+          "weather+airport": {
+            "brier": 0.09234,
+            "log_loss": 0.34337
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -0.126,
+          "ci95": [
+            -5.489,
+            4.252
+          ],
+          "p_bootstrap": 0.9976
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": -1.409,
+          "ci95": [
+            -3.942,
+            1.111
+          ],
+          "p_bootstrap": 0.2688
+        },
+        "skill_vs_climatology_%": {
+          "weather": 0.04,
+          "weather+airport": 0.44
+        }
+      }
+    },
+    "2020-21": {
+      "train_flights": 1137350,
+      "test_flights": 97234,
+      "diverted": {
+        "n": 97234,
+        "rate": 0.002056893679165724,
+        "rate_when_banned": 0.03901996370235935,
+        "n_banned": 1102,
+        "scores": {
+          "climatology": {
+            "brier": 0.00205,
+            "log_loss": 0.01478
+          },
+          "weather": {
+            "brier": 0.00203,
+            "log_loss": 0.01303
+          },
+          "weather+airport": {
+            "brier": 0.00201,
+            "log_loss": 0.01309
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -1.756,
+          "ci95": [
+            -3.226,
+            -0.589
+          ],
+          "p_bootstrap": 0.0002
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": 0.066,
+          "ci95": [
+            -0.327,
+            0.453
+          ],
+          "p_bootstrap": 0.7322
+        },
+        "skill_vs_climatology_%": {
+          "weather": 11.88,
+          "weather+airport": 11.43
+        }
+      },
+      "delay15": {
+        "n": 97034,
+        "rate": 0.10914730919059298,
+        "rate_when_banned": 0.2521246458923513,
+        "n_banned": 1059,
+        "scores": {
+          "climatology": {
+            "brier": 0.10841,
+            "log_loss": 0.38334
+          },
+          "weather": {
+            "brier": 0.108,
+            "log_loss": 0.3797
+          },
+          "weather+airport": {
+            "brier": 0.10981,
+            "log_loss": 0.3838
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -3.641,
+          "ci95": [
+            -7.354,
+            0.352
+          ],
+          "p_bootstrap": 0.0704
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": 4.101,
+          "ci95": [
+            3.345,
+            4.898
+          ],
+          "p_bootstrap": 0.0
+        },
+        "skill_vs_climatology_%": {
+          "weather": 0.95,
+          "weather+airport": -0.12
+        }
+      },
+      "airborne15": {
+        "n": 96727,
+        "rate": 0.042263277058112,
+        "rate_when_banned": 0.07027540360873694,
+        "n_banned": 1053,
+        "scores": {
+          "climatology": {
+            "brier": 0.04072,
+            "log_loss": 0.17753
+          },
+          "weather": {
+            "brier": 0.04077,
+            "log_loss": 0.17724
+          },
+          "weather+airport": {
+            "brier": 0.04092,
+            "log_loss": 0.17783
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -0.294,
+          "ci95": [
+            -2.145,
+            1.351
+          ],
+          "p_bootstrap": 0.759
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": 0.594,
+          "ci95": [
+            -0.539,
+            1.802
+          ],
+          "p_bootstrap": 0.336
+        },
+        "skill_vs_climatology_%": {
+          "weather": 0.17,
+          "weather+airport": -0.17
+        }
+      }
+    },
+    "2021-22": {
+      "train_flights": 1234655,
+      "test_flights": 241872,
+      "diverted": {
+        "n": 241872,
+        "rate": 0.0026377588145796126,
+        "rate_when_banned": 0.05314345258770407,
+        "n_banned": 2879,
+        "scores": {
+          "climatology": {
+            "brier": 0.00263,
+            "log_loss": 0.01835
+          },
+          "weather": {
+            "brier": 0.00258,
+            "log_loss": 0.01607
+          },
+          "weather+airport": {
+            "brier": 0.00254,
+            "log_loss": 0.01557
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -2.279,
+          "ci95": [
+            -5.313,
+            -0.48
+          ],
+          "p_bootstrap": 0.0
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": -0.498,
+          "ci95": [
+            -1.073,
+            -0.049
+          ],
+          "p_bootstrap": 0.0238
+        },
+        "skill_vs_climatology_%": {
+          "weather": 12.42,
+          "weather+airport": 15.13
+        }
+      },
+      "delay15": {
+        "n": 241234,
+        "rate": 0.21809943871925186,
+        "rate_when_banned": 0.3628026412325752,
+        "n_banned": 2726,
+        "scores": {
+          "climatology": {
+            "brier": 0.17067,
+            "log_loss": 0.52489
+          },
+          "weather": {
+            "brier": 0.16924,
+            "log_loss": 0.52109
+          },
+          "weather+airport": {
+            "brier": 0.16944,
+            "log_loss": 0.52186
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -3.801,
+          "ci95": [
+            -6.592,
+            -1.132
+          ],
+          "p_bootstrap": 0.004
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": 0.771,
+          "ci95": [
+            -0.294,
+            1.83
+          ],
+          "p_bootstrap": 0.1644
+        },
+        "skill_vs_climatology_%": {
+          "weather": 0.72,
+          "weather+airport": 0.58
+        }
+      },
+      "airborne15": {
+        "n": 238884,
+        "rate": 0.04660002344234022,
+        "rate_when_banned": 0.10987791342952276,
+        "n_banned": 2703,
+        "scores": {
+          "climatology": {
+            "brier": 0.04454,
+            "log_loss": 0.18953
+          },
+          "weather": {
+            "brier": 0.04449,
+            "log_loss": 0.18873
+          },
+          "weather+airport": {
+            "brier": 0.04433,
+            "log_loss": 0.18646
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -0.799,
+          "ci95": [
+            -2.203,
+            0.505
+          ],
+          "p_bootstrap": 0.2366
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": -2.269,
+          "ci95": [
+            -3.104,
+            -1.471
+          ],
+          "p_bootstrap": 0.0
+        },
+        "skill_vs_climatology_%": {
+          "weather": 0.42,
+          "weather+airport": 1.62
+        }
+      }
+    },
+    "2022-23": {
+      "train_flights": 1476670,
+      "test_flights": 264528,
+      "diverted": {
+        "n": 264528,
+        "rate": 0.001935522893606726,
+        "rate_when_banned": 0.04652173913043478,
+        "n_banned": 2300,
+        "scores": {
+          "climatology": {
+            "brier": 0.00193,
+            "log_loss": 0.01405
+          },
+          "weather": {
+            "brier": 0.0019,
+            "log_loss": 0.01249
+          },
+          "weather+airport": {
+            "brier": 0.00186,
+            "log_loss": 0.01213
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -1.557,
+          "ci95": [
+            -3.713,
+            -0.287
+          ],
+          "p_bootstrap": 0.0004
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": -0.357,
+          "ci95": [
+            -0.956,
+            0.049
+          ],
+          "p_bootstrap": 0.1244
+        },
+        "skill_vs_climatology_%": {
+          "weather": 11.08,
+          "weather+airport": 13.62
+        }
+      },
+      "delay15": {
+        "n": 264016,
+        "rate": 0.23686443245863886,
+        "rate_when_banned": 0.3739170086639307,
+        "n_banned": 2193,
+        "scores": {
+          "climatology": {
+            "brier": 0.18156,
+            "log_loss": 0.5498
+          },
+          "weather": {
+            "brier": 0.17932,
+            "log_loss": 0.54414
+          },
+          "weather+airport": {
+            "brier": 0.17941,
+            "log_loss": 0.5447
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -5.666,
+          "ci95": [
+            -9.53,
+            -1.951
+          ],
+          "p_bootstrap": 0.0024
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": 0.562,
+          "ci95": [
+            -0.259,
+            1.351
+          ],
+          "p_bootstrap": 0.1842
+        },
+        "skill_vs_climatology_%": {
+          "weather": 1.03,
+          "weather+airport": 0.93
+        }
+      },
+      "airborne15": {
+        "n": 261079,
+        "rate": 0.0464227302847031,
+        "rate_when_banned": 0.09765085214187011,
+        "n_banned": 2171,
+        "scores": {
+          "climatology": {
+            "brier": 0.04435,
+            "log_loss": 0.18863
+          },
+          "weather": {
+            "brier": 0.04417,
+            "log_loss": 0.18678
+          },
+          "weather+airport": {
+            "brier": 0.0441,
+            "log_loss": 0.18576
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -1.847,
+          "ci95": [
+            -3.278,
+            -0.48
+          ],
+          "p_bootstrap": 0.0066
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": -1.027,
+          "ci95": [
+            -1.756,
+            -0.326
+          ],
+          "p_bootstrap": 0.0032
+        },
+        "skill_vs_climatology_%": {
+          "weather": 0.98,
+          "weather+airport": 1.52
+        }
+      }
+    },
+    "2023-24": {
+      "train_flights": 1741394,
+      "test_flights": 243955,
+      "diverted": {
+        "n": 243955,
+        "rate": 0.002422577934455125,
+        "rate_when_banned": 0.07279489904357067,
+        "n_banned": 1882,
+        "scores": {
+          "climatology": {
+            "brier": 0.00242,
+            "log_loss": 0.01702
+          },
+          "weather": {
+            "brier": 0.00237,
+            "log_loss": 0.0148
+          },
+          "weather+airport": {
+            "brier": 0.00233,
+            "log_loss": 0.01466
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -2.219,
+          "ci95": [
+            -3.967,
+            -0.917
+          ],
+          "p_bootstrap": 0.0
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": -0.147,
+          "ci95": [
+            -0.637,
+            0.301
+          ],
+          "p_bootstrap": 0.5394
+        },
+        "skill_vs_climatology_%": {
+          "weather": 13.04,
+          "weather+airport": 13.9
+        }
+      },
+      "delay15": {
+        "n": 243364,
+        "rate": 0.17736394865304647,
+        "rate_when_banned": 0.4681948424068768,
+        "n_banned": 1745,
+        "scores": {
+          "climatology": {
+            "brier": 0.14716,
+            "log_loss": 0.47129
+          },
+          "weather": {
+            "brier": 0.14601,
+            "log_loss": 0.46731
+          },
+          "weather+airport": {
+            "brier": 0.14774,
+            "log_loss": 0.47196
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -3.978,
+          "ci95": [
+            -8.105,
+            -0.278
+          ],
+          "p_bootstrap": 0.035
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": 4.647,
+          "ci95": [
+            3.946,
+            5.343
+          ],
+          "p_bootstrap": 0.0
+        },
+        "skill_vs_climatology_%": {
+          "weather": 0.84,
+          "weather+airport": -0.14
+        }
+      },
+      "airborne15": {
+        "n": 243124,
+        "rate": 0.0661966733025123,
+        "rate_when_banned": 0.16503737780333524,
+        "n_banned": 1739,
+        "scores": {
+          "climatology": {
+            "brier": 0.06196,
+            "log_loss": 0.24501
+          },
+          "weather": {
+            "brier": 0.06158,
+            "log_loss": 0.24236
+          },
+          "weather+airport": {
+            "brier": 0.06121,
+            "log_loss": 0.23901
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -2.657,
+          "ci95": [
+            -4.851,
+            -0.653
+          ],
+          "p_bootstrap": 0.007
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": -3.345,
+          "ci95": [
+            -4.353,
+            -2.309
+          ],
+          "p_bootstrap": 0.0
+        },
+        "skill_vs_climatology_%": {
+          "weather": 1.08,
+          "weather+airport": 2.45
+        }
+      }
+    },
+    "2024-25": {
+      "train_flights": 1985525,
+      "test_flights": 238706,
+      "diverted": {
+        "n": 238706,
+        "rate": 0.0022621970122242425,
+        "rate_when_banned": 0.034916201117318434,
+        "n_banned": 2148,
+        "scores": {
+          "climatology": {
+            "brier": 0.00226,
+            "log_loss": 0.01604
+          },
+          "weather": {
+            "brier": 0.00224,
+            "log_loss": 0.01485
+          },
+          "weather+airport": {
+            "brier": 0.00223,
+            "log_loss": 0.01443
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -1.193,
+          "ci95": [
+            -2.423,
+            -0.306
+          ],
+          "p_bootstrap": 0.0024
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": -0.419,
+          "ci95": [
+            -0.793,
+            -0.101
+          ],
+          "p_bootstrap": 0.0088
+        },
+        "skill_vs_climatology_%": {
+          "weather": 7.44,
+          "weather+airport": 10.05
+        }
+      },
+      "delay15": {
+        "n": 238166,
+        "rate": 0.20530638294298933,
+        "rate_when_banned": 0.37771345875542695,
+        "n_banned": 2073,
+        "scores": {
+          "climatology": {
+            "brier": 0.16317,
+            "log_loss": 0.5077
+          },
+          "weather": {
+            "brier": 0.16027,
+            "log_loss": 0.49963
+          },
+          "weather+airport": {
+            "brier": 0.16014,
+            "log_loss": 0.49912
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -8.073,
+          "ci95": [
+            -12.172,
+            -4.322
+          ],
+          "p_bootstrap": 0.0
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": -0.507,
+          "ci95": [
+            -1.275,
+            0.249
+          ],
+          "p_bootstrap": 0.1904
+        },
+        "skill_vs_climatology_%": {
+          "weather": 1.59,
+          "weather+airport": 1.69
+        }
+      },
+      "airborne15": {
+        "n": 237709,
+        "rate": 0.05703191717604298,
+        "rate_when_banned": 0.11545893719806763,
+        "n_banned": 2070,
+        "scores": {
+          "climatology": {
+            "brier": 0.05379,
+            "log_loss": 0.21882
+          },
+          "weather": {
+            "brier": 0.05362,
+            "log_loss": 0.21742
+          },
+          "weather+airport": {
+            "brier": 0.05331,
+            "log_loss": 0.21435
+          }
+        },
+        "weather_minus_climatology_logloss_x1000": {
+          "mean": -1.403,
+          "ci95": [
+            -3.114,
+            0.191
+          ],
+          "p_bootstrap": 0.0882
+        },
+        "airport_minus_weather_logloss_x1000": {
+          "mean": -3.064,
+          "ci95": [
+            -3.97,
+            -2.201
+          ],
+          "p_bootstrap": 0.0
+        },
+        "skill_vs_climatology_%": {
+          "weather": 0.64,
+          "weather+airport": 2.04
+        }
+      }
+    }
+  },
+  "pooled_rolling_folds": {
+    "diverted": {
+      "rolling_pooled": {
+        "climatology": {
+          "brier": 0.00228,
+          "log_loss": 0.01618
+        },
+        "weather": {
+          "brier": 0.00225,
+          "log_loss": 0.01437
+        },
+        "weather+airport": {
+          "brier": 0.00221,
+          "log_loss": 0.01406
+        }
+      },
+      "by_weather": [
+        {
+          "weather": "VFR",
+          "n": 897028,
+          "observed": 0.0011,
+          "predicted": 0.0012
+        },
+        {
+          "weather": "VFR +FZ",
+          "n": 577,
+          "observed": 0.0017,
+          "predicted": 0.0016
+        },
+        {
+          "weather": "MVFR",
+          "n": 90026,
+          "observed": 0.0028,
+          "predicted": 0.0024
+        },
+        {
+          "weather": "MVFR +FZ",
+          "n": 821,
+          "observed": 0.0024,
+          "predicted": 0.0086
+        },
+        {
+          "weather": "IFR",
+          "n": 64345,
+          "observed": 0.006,
+          "predicted": 0.005
+        },
+        {
+          "weather": "IFR +FZ",
+          "n": 2077,
+          "observed": 0.0101,
+          "predicted": 0.0204
+        },
+        {
+          "weather": "LIFR",
+          "n": 24585,
+          "observed": 0.013,
+          "predicted": 0.0142
+        },
+        {
+          "weather": "LIFR +FZ",
+          "n": 325,
+          "observed": 0.0246,
+          "predicted": 0.0308
+        },
+        {
+          "weather": "BLM",
+          "n": 6507,
+          "observed": 0.0742,
+          "predicted": 0.0578
+        }
+      ]
+    },
+    "delay15": {
+      "rolling_pooled": {
+        "climatology": {
+          "brier": 0.16082,
+          "log_loss": 0.50247
+        },
+        "weather": {
+          "brier": 0.15903,
+          "log_loss": 0.49725
+        },
+        "weather+airport": {
+          "brier": 0.15962,
+          "log_loss": 0.49886
+        }
+      },
+      "by_weather": [
+        {
+          "weather": "VFR",
+          "n": 896015,
+          "observed": 0.1819,
+          "predicted": 0.1873
+        },
+        {
+          "weather": "VFR +FZ",
+          "n": 576,
+          "observed": 0.2691,
+          "predicted": 0.3101
+        },
+        {
+          "weather": "MVFR",
+          "n": 89778,
+          "observed": 0.2635,
+          "predicted": 0.2649
+        },
+        {
+          "weather": "MVFR +FZ",
+          "n": 819,
+          "observed": 0.3468,
+          "predicted": 0.3784
+        },
+        {
+          "weather": "IFR",
+          "n": 63960,
+          "observed": 0.3095,
+          "predicted": 0.3419
+        },
+        {
+          "weather": "IFR +FZ",
+          "n": 2056,
+          "observed": 0.4475,
+          "predicted": 0.4823
+        },
+        {
+          "weather": "LIFR",
+          "n": 24265,
+          "observed": 0.3167,
+          "predicted": 0.3675
+        },
+        {
+          "weather": "LIFR +FZ",
+          "n": 317,
+          "observed": 0.4479,
+          "predicted": 0.5573
+        },
+        {
+          "weather": "BLM",
+          "n": 6024,
+          "observed": 0.3606,
+          "predicted": 0.3971
+        }
+      ]
+    },
+    "airborne15": {
+      "rolling_pooled": {
+        "climatology": {
+          "brier": 0.05012,
+          "log_loss": 0.20722
+        },
+        "weather": {
+          "brier": 0.04995,
+          "log_loss": 0.20566
+        },
+        "weather+airport": {
+          "brier": 0.04976,
+          "log_loss": 0.20353
+        }
+      },
+      "by_weather": [
+        {
+          "weather": "VFR",
+          "n": 890845,
+          "observed": 0.0472,
+          "predicted": 0.0485
+        },
+        {
+          "weather": "VFR +FZ",
+          "n": 568,
+          "observed": 0.0229,
+          "predicted": 0.0487
+        },
+        {
+          "weather": "MVFR",
+          "n": 89238,
+          "observed": 0.0706,
+          "predicted": 0.0708
+        },
+        {
+          "weather": "MVFR +FZ",
+          "n": 817,
+          "observed": 0.0453,
+          "predicted": 0.065
+        },
+        {
+          "weather": "IFR",
+          "n": 63588,
+          "observed": 0.0867,
+          "predicted": 0.0916
+        },
+        {
+          "weather": "IFR +FZ",
+          "n": 2041,
+          "observed": 0.0441,
+          "predicted": 0.0847
+        },
+        {
+          "weather": "LIFR",
+          "n": 24116,
+          "observed": 0.0828,
+          "predicted": 0.1108
+        },
+        {
+          "weather": "LIFR +FZ",
+          "n": 313,
+          "observed": 0.0895,
+          "predicted": 0.0853
+        },
+        {
+          "weather": "BLM",
+          "n": 5993,
+          "observed": 0.157,
+          "predicted": 0.1926
+        }
+      ]
+    }
+  },
+  "headline_training_tables": {
+    "diverted": {
+      "VFR": 0.0012,
+      "VFR +FZ": 0.0013,
+      "MVFR": 0.0025,
+      "MVFR +FZ": 0.0056,
+      "IFR": 0.0054,
+      "IFR +FZ": 0.0165,
+      "LIFR": 0.0141,
+      "LIFR +FZ": 0.0303,
+      "BLM": 0.0614,
+      "BLM +FZ": 0.04
+    },
+    "delay15": {
+      "VFR": 0.1898,
+      "VFR +FZ": 0.3029,
+      "MVFR": 0.2705,
+      "MVFR +FZ": 0.3674,
+      "IFR": 0.3367,
+      "IFR +FZ": 0.4798,
+      "LIFR": 0.3531,
+      "LIFR +FZ": 0.5326,
+      "BLM": 0.3892,
+      "BLM +FZ": 0.56
+    },
+    "airborne15": {
+      "VFR": 0.0472,
+      "VFR +FZ": 0.0379,
+      "MVFR": 0.0703,
+      "MVFR +FZ": 0.0561,
+      "IFR": 0.0904,
+      "IFR +FZ": 0.0692,
+      "LIFR": 0.0998,
+      "LIFR +FZ": 0.0842,
+      "BLM": 0.177,
+      "BLM +FZ": 0.08
+    }
+  },
+  "cancelled_by_weather": [
+    {
+      "weather": "VFR",
+      "n": 2048779,
+      "cancelled": 0.0187
+    },
+    {
+      "weather": "VFR +FZ",
+      "n": 1880,
+      "cancelled": 0.0941
+    },
+    {
+      "weather": "MVFR",
+      "n": 221862,
+      "cancelled": 0.0493
+    },
+    {
+      "weather": "MVFR +FZ",
+      "n": 2226,
+      "cancelled": 0.2035
+    },
+    {
+      "weather": "IFR",
+      "n": 157442,
+      "cancelled": 0.0747
+    },
+    {
+      "weather": "IFR +FZ",
+      "n": 5960,
+      "cancelled": 0.2914
+    },
+    {
+      "weather": "LIFR",
+      "n": 63559,
+      "cancelled": 0.1164
+    },
+    {
+      "weather": "LIFR +FZ",
+      "n": 1569,
+      "cancelled": 0.4863
+    },
+    {
+      "weather": "BLM",
+      "n": 18295,
+      "cancelled": 0.2421
+    },
+    {
+      "weather": "BLM +FZ",
+      "n": 88,
+      "cancelled": 0.7386
+    }
+  ]
+}
