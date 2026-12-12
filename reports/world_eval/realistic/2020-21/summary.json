@@ -1,0 +1,120 @@
+{
+ "fold": "2020-21",
+ "world": "realistic",
+ "fallback_scale": 1.0,
+ "train_end": "2020-11-01 00:00",
+ "test_end": "2021-04-01 00:00",
+ "settings": {
+  "risk_tolerance": 150000.0,
+  "hold_penalty_per_min": 0.0,
+  "tuned": false
+ },
+ "oracle_mean_cost_usd": 2084,
+ "results": {
+  "simple reflex": {
+   "scenarios": 200,
+   "mean_cost_usd": 18067.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 78.0,
+   "diverted_%": 21.5,
+   "second_diversion_%": 0.0,
+   "emergency_%": 0.5,
+   "missed_approaches_per_flight": 0.02,
+   "mean_hold_min": 0.3,
+   "mean_regret_usd": 15982,
+   "seconds": 0.3
+  },
+  "model-based reflex": {
+   "scenarios": 200,
+   "mean_cost_usd": 17799.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 79.0,
+   "diverted_%": 20.5,
+   "second_diversion_%": 0.0,
+   "emergency_%": 0.5,
+   "missed_approaches_per_flight": 0.02,
+   "mean_hold_min": 0.8,
+   "mean_regret_usd": 15715,
+   "seconds": 4.2
+  },
+  "goal-based (TAF)": {
+   "scenarios": 200,
+   "mean_cost_usd": 17411.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 82.5,
+   "diverted_%": 17.0,
+   "second_diversion_%": 0.0,
+   "emergency_%": 0.5,
+   "missed_approaches_per_flight": 0.02,
+   "mean_hold_min": 5.8,
+   "mean_regret_usd": 15327,
+   "seconds": 0.4
+  },
+  "rule-book reflex": {
+   "scenarios": 200,
+   "mean_cost_usd": 3450.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 92.5,
+   "diverted_%": 7.5,
+   "second_diversion_%": 0.5,
+   "emergency_%": 0.0,
+   "missed_approaches_per_flight": 0.1,
+   "mean_hold_min": 1.6,
+   "mean_regret_usd": 1366,
+   "seconds": 1.0
+  },
+  "rule-book goal-based (TAF)": {
+   "scenarios": 200,
+   "mean_cost_usd": 3307.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 92.5,
+   "diverted_%": 7.5,
+   "second_diversion_%": 0.0,
+   "emergency_%": 0.0,
+   "missed_approaches_per_flight": 0.1,
+   "mean_hold_min": 2.6,
+   "mean_regret_usd": 1222,
+   "seconds": 0.9
+  },
+  "utility-based, strict rules (ablation)": {
+   "scenarios": 200,
+   "mean_cost_usd": 8463.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 78.5,
+   "diverted_%": 21.5,
+   "second_diversion_%": 0.0,
+   "emergency_%": 0.0,
+   "missed_approaches_per_flight": 0.0,
+   "mean_hold_min": 3.8,
+   "mean_regret_usd": 6379,
+   "seconds": 186.3
+  },
+  "utility-based, expert BN below minimums (ablation)": {
+   "scenarios": 200,
+   "mean_cost_usd": 6344.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 84.0,
+   "diverted_%": 16.0,
+   "second_diversion_%": 0.0,
+   "emergency_%": 0.0,
+   "missed_approaches_per_flight": 0.02,
+   "mean_hold_min": 2.9,
+   "mean_regret_usd": 4260,
+   "seconds": 173.4
+  },
+  "utility-based (full agent)": {
+   "scenarios": 200,
+   "mean_cost_usd": 2858.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 93.5,
+   "diverted_%": 6.5,
+   "second_diversion_%": 0.0,
+   "emergency_%": 0.0,
+   "missed_approaches_per_flight": 0.08,
+   "mean_hold_min": 2.2,
+   "mean_regret_usd": 774,
+   "seconds": 166.3
+  }
+ },
+ "control_reproduces_final_eval": null
+}

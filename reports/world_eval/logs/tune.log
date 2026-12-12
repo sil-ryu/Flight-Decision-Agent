@@ -1,0 +1,187 @@
+=== headline 00:15:20
+200 training flights x 9 settings (2000 replays, 2 workers)
+  200/2000
+  400/2000
+  600/2000
+  800/2000
+  1000/2000
+  1200/2000
+  1400/2000
+  1600/2000
+  1800/2000
+  2000/2000
+best (75000.0, 0.0), chosen (150000.0, 0.0) (defaults kept)
+# Tuning the utility-based agent's settings (Weeks 3 and 12)
+
+200 training-month flights on 153 storm days (before 2026-02-01 00:00:00); objective = mean regret + 0.1 x CVaR95 regret against the hindsight oracle. The hold penalty is used in planning only. One-standard-error rule toward the defaults ($150,000 risk tolerance, no hold penalty).
+
+| risk tolerance $ | hold penalty $/min | mean regret $ | CVaR95 regret $ | objective $ | SE $ | note |
+|---|---|---|---|---|---|---|
+| 75,000 | 0 | 677 | 11436 | 1820 | 582 | best |
+| 75,000 | 50 | 677 | 11436 | 1820 | 582 |  |
+| 75,000 | 100 | 677 | 11436 | 1820 | 582 |  |
+| 150,000 | 0 | 677 | 11436 | 1820 | 582 |  chosen (defaults) |
+| 150,000 | 50 | 677 | 11436 | 1820 | 582 |  |
+| 150,000 | 100 | 677 | 11436 | 1820 | 582 |  |
+| 400,000 | 0 | 677 | 11436 | 1820 | 582 |  |
+| 400,000 | 50 | 677 | 11436 | 1820 | 582 |  |
+| 400,000 | 100 | 677 | 11436 | 1820 | 582 |  |
+
+Chosen: risk tolerance $150,000, hold penalty $0/min -> **defaults kept**.
+
+=== 2020-21 00:24:26
+200 training flights x 9 settings (2000 replays, 2 workers)
+  200/2000
+  400/2000
+  600/2000
+  800/2000
+  1000/2000
+  1200/2000
+  1400/2000
+  1600/2000
+  1800/2000
+  2000/2000
+best (75000.0, 0.0), chosen (150000.0, 0.0) (defaults kept)
+# Tuning the utility-based agent's settings (Weeks 3 and 12)
+
+200 training-month flights on 130 storm days (before 2020-11-01 00:00:00); objective = mean regret + 0.1 x CVaR95 regret against the hindsight oracle. The hold penalty is used in planning only. One-standard-error rule toward the defaults ($150,000 risk tolerance, no hold penalty).
+
+| risk tolerance $ | hold penalty $/min | mean regret $ | CVaR95 regret $ | objective $ | SE $ | note |
+|---|---|---|---|---|---|---|
+| 75,000 | 0 | 504 | 8717 | 1376 | 346 | best |
+| 75,000 | 50 | 504 | 8717 | 1376 | 346 |  |
+| 75,000 | 100 | 504 | 8717 | 1376 | 346 |  |
+| 150,000 | 0 | 504 | 8717 | 1376 | 346 |  chosen (defaults) |
+| 150,000 | 50 | 504 | 8717 | 1376 | 346 |  |
+| 150,000 | 100 | 504 | 8717 | 1376 | 346 |  |
+| 400,000 | 0 | 504 | 8717 | 1376 | 346 |  |
+| 400,000 | 50 | 504 | 8717 | 1376 | 346 |  |
+| 400,000 | 100 | 504 | 8717 | 1376 | 346 |  |
+
+Chosen: risk tolerance $150,000, hold penalty $0/min -> **defaults kept**.
+
+=== 2021-22 00:38:52
+200 training flights x 9 settings (2000 replays, 2 workers)
+  200/2000
+  400/2000
+  600/2000
+  800/2000
+  1000/2000
+  1200/2000
+  1400/2000
+  1600/2000
+  1800/2000
+  2000/2000
+best (75000.0, 0.0), chosen (150000.0, 0.0) (defaults kept)
+# Tuning the utility-based agent's settings (Weeks 3 and 12)
+
+200 training-month flights on 125 storm days (before 2021-11-01 00:00:00); objective = mean regret + 0.1 x CVaR95 regret against the hindsight oracle. The hold penalty is used in planning only. One-standard-error rule toward the defaults ($150,000 risk tolerance, no hold penalty).
+
+| risk tolerance $ | hold penalty $/min | mean regret $ | CVaR95 regret $ | objective $ | SE $ | note |
+|---|---|---|---|---|---|---|
+| 75,000 | 0 | 575 | 10749 | 1650 | 577 | best |
+| 75,000 | 50 | 575 | 10749 | 1650 | 577 |  |
+| 75,000 | 100 | 575 | 10749 | 1650 | 577 |  |
+| 150,000 | 0 | 575 | 10749 | 1650 | 577 |  chosen (defaults) |
+| 150,000 | 50 | 575 | 10749 | 1650 | 577 |  |
+| 150,000 | 100 | 575 | 10749 | 1650 | 577 |  |
+| 400,000 | 0 | 575 | 10749 | 1650 | 577 |  |
+| 400,000 | 50 | 575 | 10749 | 1650 | 577 |  |
+| 400,000 | 100 | 575 | 10749 | 1650 | 577 |  |
+
+Chosen: risk tolerance $150,000, hold penalty $0/min -> **defaults kept**.
+
+=== 2022-23 00:52:53
+200 training flights x 9 settings (2000 replays, 2 workers)
+  200/2000
+  400/2000
+  600/2000
+  800/2000
+  1000/2000
+  1200/2000
+  1400/2000
+  1600/2000
+  1800/2000
+  2000/2000
+best (75000.0, 0.0), chosen (150000.0, 0.0) (defaults kept)
+# Tuning the utility-based agent's settings (Weeks 3 and 12)
+
+200 training-month flights on 141 storm days (before 2022-11-01 00:00:00); objective = mean regret + 0.1 x CVaR95 regret against the hindsight oracle. The hold penalty is used in planning only. One-standard-error rule toward the defaults ($150,000 risk tolerance, no hold penalty).
+
+| risk tolerance $ | hold penalty $/min | mean regret $ | CVaR95 regret $ | objective $ | SE $ | note |
+|---|---|---|---|---|---|---|
+| 75,000 | 0 | 853 | 14352 | 2288 | 744 | best |
+| 75,000 | 50 | 853 | 14352 | 2288 | 744 |  |
+| 75,000 | 100 | 853 | 14352 | 2288 | 744 |  |
+| 150,000 | 0 | 853 | 14352 | 2288 | 744 |  chosen (defaults) |
+| 150,000 | 50 | 853 | 14352 | 2288 | 744 |  |
+| 150,000 | 100 | 853 | 14352 | 2288 | 744 |  |
+| 400,000 | 0 | 853 | 14352 | 2288 | 744 |  |
+| 400,000 | 50 | 853 | 14352 | 2288 | 744 |  |
+| 400,000 | 100 | 853 | 14352 | 2288 | 744 |  |
+
+Chosen: risk tolerance $150,000, hold penalty $0/min -> **defaults kept**.
+
+=== 2023-24 01:06:57
+200 training flights x 9 settings (2000 replays, 2 workers)
+  200/2000
+  400/2000
+  600/2000
+  800/2000
+  1000/2000
+  1200/2000
+  1400/2000
+  1600/2000
+  1800/2000
+  2000/2000
+best (75000.0, 0.0), chosen (150000.0, 0.0) (defaults kept)
+# Tuning the utility-based agent's settings (Weeks 3 and 12)
+
+200 training-month flights on 138 storm days (before 2023-11-01 00:00:00); objective = mean regret + 0.1 x CVaR95 regret against the hindsight oracle. The hold penalty is used in planning only. One-standard-error rule toward the defaults ($150,000 risk tolerance, no hold penalty).
+
+| risk tolerance $ | hold penalty $/min | mean regret $ | CVaR95 regret $ | objective $ | SE $ | note |
+|---|---|---|---|---|---|---|
+| 75,000 | 0 | 663 | 11657 | 1829 | 903 | best |
+| 75,000 | 50 | 663 | 11657 | 1829 | 903 |  |
+| 75,000 | 100 | 663 | 11657 | 1829 | 903 |  |
+| 150,000 | 0 | 663 | 11657 | 1829 | 903 |  chosen (defaults) |
+| 150,000 | 50 | 663 | 11657 | 1829 | 903 |  |
+| 150,000 | 100 | 663 | 11657 | 1829 | 903 |  |
+| 400,000 | 0 | 663 | 11657 | 1829 | 903 |  |
+| 400,000 | 50 | 663 | 11657 | 1829 | 903 |  |
+| 400,000 | 100 | 663 | 11657 | 1829 | 903 |  |
+
+Chosen: risk tolerance $150,000, hold penalty $0/min -> **defaults kept**.
+
+=== 2024-25 01:21:09
+200 training flights x 9 settings (2000 replays, 2 workers)
+  200/2000
+  400/2000
+  600/2000
+  800/2000
+  1000/2000
+  1200/2000
+  1400/2000
+  1600/2000
+  1800/2000
+  2000/2000
+best (75000.0, 0.0), chosen (150000.0, 0.0) (defaults kept)
+# Tuning the utility-based agent's settings (Weeks 3 and 12)
+
+200 training-month flights on 152 storm days (before 2024-11-01 00:00:00); objective = mean regret + 0.1 x CVaR95 regret against the hindsight oracle. The hold penalty is used in planning only. One-standard-error rule toward the defaults ($150,000 risk tolerance, no hold penalty).
+
+| risk tolerance $ | hold penalty $/min | mean regret $ | CVaR95 regret $ | objective $ | SE $ | note |
+|---|---|---|---|---|---|---|
+| 75,000 | 0 | 378 | 7265 | 1105 | 345 | best |
+| 75,000 | 50 | 378 | 7265 | 1105 | 345 |  |
+| 75,000 | 100 | 378 | 7265 | 1105 | 345 |  |
+| 150,000 | 0 | 378 | 7265 | 1105 | 345 |  chosen (defaults) |
+| 150,000 | 50 | 378 | 7265 | 1105 | 345 |  |
+| 150,000 | 100 | 378 | 7265 | 1105 | 345 |  |
+| 400,000 | 0 | 378 | 7265 | 1105 | 345 |  |
+| 400,000 | 50 | 378 | 7265 | 1105 | 345 |  |
+| 400,000 | 100 | 378 | 7265 | 1105 | 345 |  |
+
+Chosen: risk tolerance $150,000, hold penalty $0/min -> **defaults kept**.
+
+=== done 01:35:41

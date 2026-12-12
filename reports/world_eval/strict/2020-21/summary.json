@@ -1,0 +1,98 @@
+{
+ "fold": "2020-21",
+ "world": "strict",
+ "fallback_scale": 1.0,
+ "train_end": "2020-11-01 00:00",
+ "test_end": "2021-04-01 00:00",
+ "settings": {
+  "risk_tolerance": 150000.0,
+  "hold_penalty_per_min": 0.0,
+  "tuned": false
+ },
+ "oracle_mean_cost_usd": 7747,
+ "results": {
+  "simple reflex": {
+   "scenarios": 200,
+   "mean_cost_usd": 18610.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 77.5,
+   "diverted_%": 22.0,
+   "second_diversion_%": 0.5,
+   "emergency_%": 0.5,
+   "missed_approaches_per_flight": 0.04,
+   "mean_hold_min": 0.5,
+   "mean_regret_usd": 10863,
+   "seconds": 0.3
+  },
+  "model-based reflex": {
+   "scenarios": 200,
+   "mean_cost_usd": 18343.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 78.5,
+   "diverted_%": 21.0,
+   "second_diversion_%": 0.5,
+   "emergency_%": 0.5,
+   "missed_approaches_per_flight": 0.04,
+   "mean_hold_min": 1.0,
+   "mean_regret_usd": 10596,
+   "seconds": 3.8
+  },
+  "goal-based (TAF)": {
+   "scenarios": 200,
+   "mean_cost_usd": 17955.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 82.0,
+   "diverted_%": 17.5,
+   "second_diversion_%": 0.5,
+   "emergency_%": 0.5,
+   "missed_approaches_per_flight": 0.04,
+   "mean_hold_min": 6.1,
+   "mean_regret_usd": 10208,
+   "seconds": 0.3
+  },
+  "rule-book reflex": {
+   "scenarios": 200,
+   "mean_cost_usd": 9144.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 76.5,
+   "diverted_%": 23.5,
+   "second_diversion_%": 1.0,
+   "emergency_%": 0.0,
+   "missed_approaches_per_flight": 0.0,
+   "mean_hold_min": 0.0,
+   "mean_regret_usd": 1397,
+   "seconds": 0.9
+  },
+  "rule-book goal-based (TAF)": {
+   "scenarios": 200,
+   "mean_cost_usd": 9314.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 78.5,
+   "diverted_%": 21.5,
+   "second_diversion_%": 0.5,
+   "emergency_%": 0.0,
+   "missed_approaches_per_flight": 0.0,
+   "mean_hold_min": 6.9,
+   "mean_regret_usd": 1567,
+   "seconds": 0.9
+  },
+  "utility-based (full agent)": {
+   "scenarios": 200,
+   "mean_cost_usd": 8763.0,
+   "median_cost_usd": 0.0,
+   "landed_at_destination_%": 78.5,
+   "diverted_%": 21.5,
+   "second_diversion_%": 0.5,
+   "emergency_%": 0.0,
+   "missed_approaches_per_flight": 0.0,
+   "mean_hold_min": 3.8,
+   "mean_regret_usd": 1016,
+   "seconds": 184.0
+  }
+ },
+ "control_reproduces_final_eval": {
+  "simple reflex": true,
+  "goal-based (TAF)": true,
+  "utility-based (full agent)": true
+ }
+}
