@@ -1,4 +1,4 @@
-% Course paper in the IEEE conference format (IEEEtran class, conference mode), two columns.
+% IEEE conference manuscript.
 \documentclass[conference]{IEEEtran}
 
 \usepackage[utf8]{inputenc}
@@ -27,26 +27,22 @@
 \newcommand{\usd}[1]{\$#1}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
-\title{Flight Decision Agent:\\
-A Wait-or-Divert Agent Built from Classical AI, Evaluated on Replayed Winter Weather}
+\title{Flight Decision Agent: Approach, Hold, or Divert in Winter-Weather Replay}
 
 \author{
 \IEEEauthorblockN{Ahmed Boray}
 \IEEEauthorblockA{M.Sc. AI Engineering\\
 \.{I}stinye University\\
-Student ID 2633275031\\
 2633275031@stu.istinye.edu.tr}
 \and
 \IEEEauthorblockN{Abdelrahman Ismail}
 \IEEEauthorblockA{M.Sc. AI Engineering\\
 \.{I}stinye University\\
-Student ID 2633275072\\
 2633275072@stu.istinye.edu.tr}
 \and
 \IEEEauthorblockN{G\"{o}khan Sal}
 \IEEEauthorblockA{M.Sc. Computer Engineering\\
 \.{I}stinye University\\
-Student ID 2633031002\\
 2633031002@stu.istinye.edu.tr}
 }
 
@@ -54,31 +50,23 @@ Student ID 2633031002\\
 \maketitle
 
 \begin{abstract}
-An aircraft at the approach fix of a winter-bound US-Northeast airport must decide every 15 minutes whether to
-fly the approach, hold, or divert. We build the Flight Decision Agent for this decision from the methods of an
-introductory AI course---a rule book as a safety shield, a hidden semi-Markov weather model that treats TAF
-forecasts as a noisy sensor, a Bayesian network for missed-approach risk, and expectimax with a risk-averse
-utility---and replay it, with textbook baselines, in a simulator driven by eleven winters of observed weather at
-12 airports. In the original simulator most of the agent's advantage comes from one rule that it shares with the
-simulator: every approach in freezing precipitation fails. Five baseline fuel emergencies, charged a \usd{2}M
-placeholder, produce the large gap in mean regret (\usd{1{,}533} vs \usd{12{,}066}); without freezing
-precipitation the agent is cheaper than the reflex and learning baselines by \usd{421}--\usd{790} per scenario and
-indistinguishable from a TAF-following agent. Of eight refinements suggested by a literature review, none has a
-decision effect that survives a multiple-comparison correction. Following the course instructor's suggestions we
-added waiting for the next weather report as an information-gathering action (the myopic VPI rule never asks for it;
-holding for it saved \usd{5{,}561} [\usd{1{,}961}, \usd{9{,}262}] per decision where an exact analysis chose it), put
-the same decision to an external decision model, JEV, which diverted far more often and cost more, and checked the
-simulator against 2.4 million real flights (BTS). Real flights landed 8{,}017 times in freezing precipitation and
-12{,}598 times below CAT I minimums, which the simulator treats as impossible. We therefore built a second, realistic
-world: approach rules taken from the regulations (visibility only, per-airport CAT II/III minimums, no freezing ban),
-an approach outcome taken from whether real flights landed under the same weather report, landing chances that the
-agent learns from real flights, and two fair baselines that share the agent's rule book, all under an analysis plan
-committed before scoring. As planned, the agent's lead over the fairest baseline came from seven baseline fuel
-emergencies. After two fixes made after seeing those results (fuel for a missed approach in the shared rule book, and
-weather persistence in the simulator), the agent is cheaper by \usd{286} [\usd{36}, \usd{569}] per flight with no
-emergencies, a difference that is not significant on flights decided only by observed traffic, and learning landing
-chances from real flights saves \usd{3{,}414} [\usd{2{,}686}, \usd{4{,}156}] per flight over expert numbers. The test
-periods were looked at many times, so all results for the final agent are optimistic.
+An aircraft approaching a destination in winter weather must decide whether to approach, hold, or divert.
+The Flight Decision Agent combines a rule book, a hidden semi-Markov weather model that treats terminal
+forecasts as noisy observations, a Bayesian network for missed-approach risk, and risk-averse expectimax.
+We evaluate the agent with eleven winters of weather observations at 12 airports in the northeastern United
+States. In the strict simulator, mean regret was \usd{1{,}533} for the agent and \usd{12{,}066} for the
+terminal-forecast baseline. Five baseline fuel emergencies, each charged a \usd{2} million placeholder,
+accounted for most of the gap. The uncertainty interval for their difference included zero after excluding
+scenarios that started in freezing precipitation. In a matched comparison, following the external decision
+model JEV's first action cost \usd{21{,}303} [\usd{17{,}650}, \usd{24{,}441}] more per decision in the
+February--March 2026 evaluation period, chiefly because JEV diverted more often. Records from about 2.4 million
+landings showed 8{,}017 landings in reported freezing precipitation and 12{,}598 below CAT~I minimums. We used
+these records and charted visibility minimums to build a second simulator and gave the agent and its baselines
+a shared rule book. After two post hoc changes, the agent's mean regret was \usd{286} lower per scenario
+[\usd{36}, \usd{569}] than the matched goal-based baseline's. The interval included zero on scenarios decided
+entirely by observed traffic. Learning landing probabilities from flight records reduced mean regret by
+\usd{3{,}414} [\usd{2{,}686}, \usd{4{,}156}] relative to expert-specified probabilities. Repeated reuse of
+test periods during development makes the final estimates exploratory.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -89,40 +77,32 @@ networks, safety shield, flight diversion, aviation weather, simulator validatio
 %=====================================================================================================
 \section{Introduction}
 
-Diverting an airliner costs tens of thousands of dollars; holding too long in the hope that fog lifts can end in
-a second diversion or a fuel emergency. The decision is a textbook case of acting under uncertainty with
-asymmetric costs, and it is fed by public data: routine weather observations (METAR), terminal forecasts (TAF),
-pilot reports (PIREP) and runway data.
+Diverting an airliner costs tens of thousands of dollars. Holding for better weather can avoid a diversion,
+but each additional hold reduces the fuel available for later options. Routine weather observations (METARs),
+terminal aerodrome forecasts (TAFs), pilot reports (PIREPs), and runway data provide evidence for this decision.
 
-This paper reports the Flight Decision Agent, a course project that uses that decision to tie together the
-topics of an AI Principles course (\cref{fig:arch}). It is a case study, not a new method, and its evaluation
-runs in a simplified simulator. Our aims were to put each lecture topic \emph{inside} one decision loop, and to
-evaluate the result in a way that could show us when a method did \emph{not} help. We report:
+We study whether a utility-based planner reduces the cost of approaching, holding, or diverting in
+winter-weather replay (\cref{fig:arch}). The evaluation asks how much of the observed advantage comes from
+planning, how an external decision model performs on the same cases, and whether the advantage persists
+when flight records inform the simulator and competing policies share its safety rules. We report:
 \begin{itemize}
-  \item an agent that combines search, logic, probabilistic temporal models, Bayesian networks and expected
-        utility in one wait-or-divert decision (\cref{sec:agent});
-  \item a replay evaluation against a hindsight oracle, with paired storm-day bootstrap intervals and
-        rolling-origin folds over eleven winters (\cref{sec:eval}), and a list of the ways in which our use of it
-        falls short of a clean held-out test (\cref{sec:limits});
-  \item an analysis of where the agent's advantage over the baselines comes from, and how much of it depends on
-        one simulator rule and a cost placeholder (\cref{sec:baselines});
-  \item mostly negative refinement results, and a small pilot of an external decision model, JEV, as a second
-        opinion (\cref{sec:refine,sec:jev});
-  \item following the course instructor's suggestions, an information-gathering action (wait for the next weather
-        report) with its value of information, the same decision put to JEV on the agent's held-out cases, and a
-        check against 2.4 million real flights (\cref{sec:update,sec:jevupdate,sec:bts});
-  \item a second, realistic world built from those flights and the regulations, an agent that learns its landing
-        chances from them, fair baselines with the agent's rule book, and a pre-registered evaluation, reported
-        together with the two post-hoc fixes it led to (\cref{sec:world}).
+  \item an agent that combines safety rules, probabilistic weather and approach models, alternate selection,
+        and expected utility (\cref{sec:agent});
+  \item paired comparisons with baseline policies and JEV, with storm-day bootstrap intervals and
+        rolling-origin tests (\cref{tab:comparisons,sec:eval});
+  \item an analysis of the decision effects of model refinements and holding for the next weather report
+        (\cref{sec:refine,sec:update});
+  \item a check of simulator assumptions against airline records and a second replay evaluation with
+        traffic-informed outcomes and shared safety rules, including the prespecified and post hoc results
+        (\cref{sec:bts,sec:world}).
 \end{itemize}
 
 \begin{figure*}[t]
   \centering
   \input{figures/architecture}
-  \caption{The agent in its replay loop. Blue boxes choose the action; the lecture week that supplies each part
-  is given in brackets. Every 15 minutes the agent sees only reports issued up to that time. The rule book removes
-  forbidden actions \emph{before} the planner runs, so no utility can override a rule. Dashed boxes are computed
-  and reported but never used to act.}
+  \caption{Replay architecture. Blue boxes contribute to action selection. Every 15 minutes the agent can
+  use reports issued up to that decision time. The rule book filters the available actions before expectimax
+  evaluates them. Dashed boxes show advisory outputs, diagnostic checks, and evaluation.}
   \label{fig:arch}
 \end{figure*}
 
@@ -133,7 +113,7 @@ evaluate the result in a way that could show us when a method did \emph{not} hel
 \paragraph{Forecast quality vs value} That a better-scored probability forecast need not lead to better
 decisions is well established in meteorology: the value of a forecast depends on the user's cost-loss ratio and
 on where the decision threshold lies \cite{murphy1977value,murphy1993good,richardson2000skill}. Proper scoring
-rules such as log-loss reward accuracy everywhere \cite{gneiting2007scoring}, while a decision rewards it only near
+rules such as log loss reward accuracy everywhere \cite{gneiting2007scoring}, while a decision rewards it only near
 the threshold; decision-focused learning trains predictors for the downstream decision instead
 \cite{elmachtoub2022spo}. We did not try that.
 
@@ -149,8 +129,8 @@ known as shielding in safe reinforcement learning \cite{alshiekh2018shield}. We 
 diversion decision support, and we do not compare with it.
 
 \paragraph{Operating rules and simulator validation} The US approach rule tests the reported visibility against the
-minimum of the approach being flown, and sets no ceiling test \cite{cfr121651}; authorized crews fly CAT II/III
-approaches below CAT I minimums \cite{faa8900443}, and the charts give each runway's minimum \cite{faadtpp}. No rule
+minimum of the approach being flown, and sets no ceiling test \cite{cfr121651}; authorized crews fly CAT~II/III
+approaches below CAT~I minimums \cite{faa8900443}, and the charts give each runway's minimum \cite{faadtpp}. No rule
 bans landing in freezing precipitation: icing is left to the crew's judgment \cite{cfr121629}, and a runway closes
 when braking is reported nil \cite{faaac1505200}. A simulator that shares a model with the method it tests flatters
 it (the ``inverse crime'' \cite{wirgin2004inverse}), and reusing a test set adaptively overfits it
@@ -168,10 +148,11 @@ example a visibility of ``62~1/2'' statute miles for ``2~1/2'') are applied in c
 is mapped to one of five categories, VFR, MVFR, IFR, LIFR and BLM (below landing minimums, ceiling under 200~ft or
 visibility under 0.5~SM).
 
-\paragraph{Real flights} To check the simulator and the agent against what airlines did, we also use the BTS
-on-time records \cite{bts}: about 2.5 million flights scheduled to arrive at the 12 airports in the same months,
+\paragraph{Real flights} We use Bureau of Transportation Statistics (BTS) on-time records \cite{bts} for
+about 2.5 million flights scheduled to arrive at the 12 airports in the same months,
 2{,}445{,}531 of which operated, each joined to the destination's latest report at the scheduled arrival time
-(\cref{sec:bts}). The agent and the simulator do not use them.
+(\cref{sec:bts}). The strict simulator and its agent use weather and runway records. The realistic simulator and the
+corresponding agent also use flight records (\cref{sec:world}).
 
 \paragraph{Scenarios} The test cases are simulated arrivals on real weather, not recorded flights. A scenario
 starts at a randomly sampled station-hour whose report is LIFR or BLM (200 of the 2{,}083--2{,}895 such
@@ -181,8 +162,8 @@ agent chooses APPROACH, HOLD or DIVERT. Only reports issued at or before the dec
 scenarios are easy: in 763 of the 1{,}000 rolling-origin scenarios every agent lands at no cost, and in 792 all
 agents incur the same cost; 208 scenarios, on 114 storm days, separate at least two agents.
 
-\paragraph{Simulator rules} The simulator is deliberately simple, and its rules shape the results. An approach
-succeeds if and only if the destination's \emph{latest report} is at or above minimums, has no freezing
+\paragraph{Strict simulator} In the original replay environment, an approach succeeds if and only if the destination's
+\emph{latest report} is at or above minimums, has no freezing
 precipitation, and is within a 35-kt crosswind; since that report is visible to every agent, the outcome of an
 approach \emph{now} is determined by information the agent already has, and only later approaches are uncertain.
 A failed approach costs 15 minutes. A diversion succeeds under the same test applied to the alternate's latest
@@ -211,45 +192,22 @@ conclusions depend on the placeholder.
 \section{The agent}
 \label{sec:agent}
 
-The Flight Decision Agent is a utility-based agent; we call it ``the agent'' below. \Cref{tab:weeks} lists its
-components by lecture week (the methods follow~\cite{russell2020aima}), and \cref{fig:arch} shows how they
-connect. We describe the four that determine the action, then the advisory second opinion.
+The Flight Decision Agent combines a safety shield, a weather model, a missed-approach risk model, and a
+finite-horizon planner (\cref{fig:arch}). Alternate selection uses forward chaining and $A^*$. The architecture
+also produces diagnostic outputs from minimax with alpha-beta pruning, Monte Carlo tree search, and
+AND-OR contingency planning \cite{russell2020aima}. The next-report analysis and JEV second opinion are
+available alongside these outputs.
 
-\begin{table*}[t]
-  \centering
-  \caption{Course topics and where they enter the decision}
-  \label{tab:weeks}
-  \small
-  \begin{tabular}{@{}lL{3.3cm}L{12.4cm}@{}}
-    \toprule
-    Week & Topic & Use in the agent \\
-    \midrule
-    1  & Intelligent agents     & PEAS description; simple-reflex, model-based, goal-based, learning and utility-based agents in one replay environment, scored by one performance measure; rule-book reflex and goal-based agents as fair baselines; two worlds (strict, realistic) \\
-    2  & Search                 & A* over airway legs to the alternate, with PIREP hazard penalties \\
-    3  & Beyond classical search & Hill climbing, simulated annealing, beam search and a genetic algorithm tune the learning baseline; AND-OR contingency plan and MCTS (cross-checks) \\
-    4  & Adversarial search     & Expectimax with nature as a chance player (the main solver); minimax with alpha-beta and an evaluation function, nature as adversary (cross-check) \\
-    6  & Propositional logic    & Rule book: approach ban \cite{cfr121651}, freezing precipitation, fuel rules including fuel for a missed approach; per-airport visibility minimums in the realistic world; it removes forbidden actions before planning \\
-    7  & First-order logic      & $\mathit{SuitableAlternate}(x)$ by forward chaining over runway, range, alternate minimums and hazards \\
-    9  & Knowledge graphs, RAG  & Snapshot graph with provenance; TAF base group as default, TEMPO/PROB as exceptions; cited briefing; external second opinion (advisory) \\
-    10 & Bayesian networks      & P(missed approach $\mid$ category, precipitation, crosswind, icing, runway, wind shear); partly learned CPTs, noisy-OR; variable elimination; P(diversion, delay $\mid$ weather) and, in the realistic world, landing chances below CAT I and in freezing precipitation learned from real flights; a missed approach as evidence \\
-    11 & Temporal models        & Hidden semi-Markov model of the weather category; TAF as a noisy sensor; covariate duration hazard; freezing-precipitation survival curve; persistence of airport availability within a bad-weather spell (realistic simulator) \\
-    12 & Simple decisions       & Exponential utility, certainty equivalents, decision network for waiting for the next report (VPI, myopic and exact information gathering), sensitivity analysis, calibration, Venn-Abers intervals \\
-    \bottomrule
-  \end{tabular}
-  \par\smallskip\parbox{\textwidth}{\footnotesize Weeks 5 and 8 had no lecture deck. ``Cross-check''
-  components are computed and reported, but do not choose the action.}
-\end{table*}
+\paragraph{Safety shield} Before planning, a propositional rule book filters actions according to the
+simulator's approach restrictions and fuel policy. In the strict simulator, the rule book removes APPROACH
+when the latest report is below landing minimums or reports freezing precipitation (freezing rain, freezing
+drizzle, or ice pellets). A learned survival curve for freezing-precipitation spells lowers the planner's
+estimated chance of landing at later times. Expectimax evaluates only actions permitted by the rule book
+\cite{alshiekh2018shield}. \Cref{sec:baselines} quantifies the effect of sharing the freezing-precipitation
+restriction with the strict simulator. \Cref{sec:world} describes the different approach restrictions in the
+realistic simulator and the fuel rule later added to both simulators.
 
-\paragraph{Safety shield (W6--7)} Before any planning, a propositional rule book removes actions that regulations
-or fuel rules forbid. APPROACH is removed while the latest report is below landing minimums or reports freezing
-precipitation (freezing rain or drizzle, or ice pellets). A learned survival curve of freezing-precipitation
-spells then lowers the planner's chance of landing at later times; it is not a rule. The planner never
-sees a forbidden action, so no utility can override a rule \cite{alshiekh2018shield}. Because the simulator fails
-every approach in freezing precipitation, this rule matches a simulator rule exactly; \cref{sec:baselines} shows
-how much of the result that explains. \Cref{sec:world} replaces it with the regulations' rules in a second world,
-and adds a rule that an approach needs fuel for a possible missed approach.
-
-\paragraph{Weather model (W11)} The weather category follows a hidden semi-Markov model \cite{yu2010hsmm}
+\paragraph{Weather model} The weather category follows a hidden semi-Markov model \cite{yu2010hsmm}
 implemented by state augmentation: the hidden state is $(c, d)$, a category and its dwell time in 15-minute
 steps (capped at 4~h). From $(c,d)$ the chain stays with probability $1-h(c,d)$ and otherwise jumps to $c'\neq c$
 with probability $h(c,d)\,J(c,c')$. Recent METARs are filtered as near-certain observations; the TAF enters as
@@ -266,22 +224,22 @@ one-hour trends, dew-point spread, wind, precipitation type, hour of day, and wh
 within the hour), and airport effects shrunk toward zero by an L2 penalty. \Cref{fig:hazard} shows the fitted
 model.
 
-\paragraph{Missed-approach risk (W10)} A Bayesian network gives the probability that an approach fails given the
+\paragraph{Missed-approach risk} A Bayesian network gives the probability that an approach fails given the
 category and hazards. The parent distributions are learned from METARs joined with nearby PIREPs (Laplace
 smoothed); the noisy-OR inhibition probabilities and the runway-contamination table are stated expert
 assumptions, and the network's crosswind threshold (25~kt) is stricter than the simulator's (35~kt). It is queried
 by variable elimination.
 
-\paragraph{Decision (W4, W12)} The agent solves the finite-horizon problem by expectimax over 15-minute epochs,
+\paragraph{Decision} The agent solves the finite-horizon problem by expectimax over 15-minute epochs,
 with nature as a chance player whose outcome distribution comes from the weather model and the network. Outcomes
 are valued by the exponential utility $U(x) = R\,(1-e^{-x/R})$ of the negative cost $x$, with $R=\usd{150{,}000}$
 (constant absolute risk aversion; $U'(0)=1$, so certainty equivalents are in dollars). The agent plans with the
 same costs it is scored with. Candidate alternates come from forward chaining over runway length, range, alternate
-minimums and hazards (W7); for each airport in range the agent forecasts the chance of a missed approach on
-arrival (weather model and network), and A* trades that risk against distance (W2).
+minimums and hazards; for each airport in range the agent forecasts the chance of a missed approach on
+arrival (weather model and network), and $A^*$ trades that risk against distance.
 
-\paragraph{Waiting for the next report (W12)} At the course instructor's suggestion the agent also analyses an
-information-gathering action, \emph{wait for the update}: hold until the destination's next weather report is
+\paragraph{Waiting for the next report} The agent also evaluates an
+information-gathering option: hold until the destination's next weather report is
 issued, read it, and then approach if it allows an approach or divert otherwise. A decision network has the
 decision PROCEED / REROUTE / WAIT and the chance nodes \emph{WaitSteps} (15-minute epochs until the next report),
 \emph{CatUpdate} (that report's category, from the weather model), \emph{LandUpdate} (from the network) and
@@ -290,13 +248,13 @@ conditions change; the distribution of WaitSteps is learned from the gaps betwee
 by category, given the time since the last report, and is capped at the next routine report (median gap 23~min
 below minimums, 60~min in VFR). From the network we compute the value of perfect information about the
 update, $\mathrm{VPI} = \mathrm{CE}(\text{best action given CatUpdate}) - \mathrm{CE}(\text{best action})$ in
-certainty-equivalent dollars, and apply the myopic rule of the lecture: ask for the information if VPI exceeds
-its cost, here the expected wait priced at \usd{175} per minute. We also compute the exact value of the
+certainty-equivalent dollars, and apply a myopic rule that favors holding for the report when VPI exceeds
+the expected waiting cost, priced at \usd{175} per minute. We also compute the exact value of the
 information action by taking, for every possible report and arrival time, the better of approaching and diverting.
 The analysis is shown in the briefing and the dashboard at every decision; it does not choose the action, because
 the planner already holds and decides again at every report.
 
-\paragraph{Second opinion from JEV (W9)} The agent's briefing is retrieval-grounded: every sentence cites the
+\paragraph{Second opinion from JEV} The agent's briefing is retrieval-grounded: every sentence cites the
 snapshot-graph record it comes from (METAR, TAF, PIREP or runway fact). The same retrieved records, without any of
 the agent's own computations, and the scenario's situation (airport, times, fuel, planned alternate, forbidden
 actions; not the cost model) are sent to JEV, an external decision model (TypeSafe's System One API
@@ -305,7 +263,7 @@ and REROUTE), whether the destination will be landable before the holding fuel r
 risk of an approach now (four levels). JEV never decides: the rule book still binds, the expected-utility choice
 stands, and a disagreement is printed in the briefing, flagged as strong when JEV gives the agent's action less
 than 20\%. JEV is called only when a dashboard user asks for a briefing, and in the two studies of
-\cref{sec:jev,sec:jevupdate}. For the second study we put the instructor's version of the decision to JEV:
+\cref{sec:jev,sec:jevupdate}. The matched evaluation gave JEV four options:
 PROCEED, WAIT (hold, committed to the destination), WAIT\_FOR\_UPDATE (hold only until the next report, then
 decide) or REROUTE, with two probability questions---will the next report be at or above minimums, and will the
 destination be landable before the holding fuel runs out.
@@ -338,15 +296,14 @@ a development test set; \cref{sec:limits} lists what was done after seeing test 
 otherwise diverts; a model-based reflex agent may also hold if the ceiling or visibility has improved over the last two
 hours and 30 minutes of fuel remain; a goal-based agent holds while the TAF forecasts the airport at or above minimums before the fuel
 runs out; a learning agent applies thresholds to the weather model's forecast and to the network's missed-approach
-probability (queried without evidence, so by category only), tuned by local search (W3) on 80 training scenarios.
+probability (queried without evidence, so by category only), tuned by local search on 80 training scenarios.
 All divert after two missed approaches, to the nearest airport that meets alternate minimums, or to the nearest
 airport when none does. None of them consults the rule book, checks for freezing precipitation, or plans with the
 cost model. An earlier version of the model-based agent judged the trend by the weather category, which is
 always the worst one below minimums, so it could never hold and behaved exactly like the simple-reflex agent; we
 fixed it to judge the trend by ceiling and visibility (improving if the latest report is better than the lowest
 of the last two hours) and re-ran it on the same scenarios, which changes its actions in 5--11 scenarios per test
-period. We did not test a baseline that uses the
-agent's rule book, or an ``always divert when the approach is banned'' rule.
+period. The later evaluation adds two baselines that share the agent's rule book (\cref{sec:world}).
 
 \paragraph{Adoption rule} A refinement is switched on by default only if it improves \emph{decisions} on held-out
 winters, not only a probability score. \Cref{sec:limits} lists where this rule was applied after looking at
@@ -355,6 +312,43 @@ test folds.
 %=====================================================================================================
 \section{Results}
 \label{sec:results}
+
+\Cref{tab:comparisons} places the three main decision comparisons side by side. Each difference is
+the comparator's mean cost minus the agent's mean cost within the indicated evaluation set.
+
+\begin{table*}[t]
+  \centering
+  \caption{Three main decision comparisons}
+  \label{tab:comparisons}
+  \small
+  \begin{tabular}{@{}L{3.1cm}L{4.4cm}L{4.3cm}L{4.6cm}@{}}
+    \toprule
+    Evaluation & Comparator & Mean cost difference & Interpretation \\
+    \midrule
+    Strict simulator (\cref{sec:baselines}) &
+    TAF goal-based baseline, 1{,}000 rolling-origin scenarios &
+    \usd{10{,}533} [\usd{2{,}462}, \usd{20{,}460}] per scenario overall;
+    \usd{27} [\usd{-384}, \usd{428}]
+    after excluding 24 scenarios that started in freezing precipitation &
+    Five baseline fuel emergencies account for most of the overall gap. \\
+    \addlinespace
+    Matched JEV evaluation (\cref{sec:jevupdate}) &
+    JEV's first action, 120 February--March 2026 decisions &
+    \usd{21{,}303} [\usd{17{,}650}, \usd{24{,}441}] per decision &
+    JEV recommended diversion in 103 decisions; the agent diverted in 21. \\
+    \addlinespace
+    Realistic simulator (\cref{sec:worldresults}) &
+    Rule-book goal-based baseline, 1{,}120 scenarios &
+    \usd{12{,}650} [\usd{3{,}694}, \usd{24{,}113}] prespecified;
+    \usd{286} [\usd{36}, \usd{569}] after two post hoc changes, per scenario &
+    The prespecified gap was concentrated in seven emergencies. The post hoc
+    interval included zero on scenarios decided entirely by observed traffic. \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\parbox{\textwidth}{\footnotesize Positive values favor the agent. Brackets give
+  95\% storm-day bootstrap intervals. Paired cost and regret differences are equal within each evaluation.
+  The test sets and replay conditions differ across rows.}
+\end{table*}
 
 \begin{table*}[t]
   \centering
@@ -399,7 +393,7 @@ test folds.
   \label{fig:tail}
 \end{figure}
 
-\subsection{Against the baselines}
+\subsection{Baseline comparisons in the strict simulator}
 \label{sec:baselines}
 
 \paragraph{The five fuel emergencies} \Cref{tab:main} gives the agent a mean regret of \usd{1{,}533} against
@@ -456,21 +450,21 @@ decisions.
   \small
   \begin{tabular}{@{}L{4.4cm}L{4.6cm}L{5.8cm}l@{}}
     \toprule
-    Refinement (week) & Probability (held out) & Decisions, \$ per scenario [95\% CI] (scenarios with different actions) & Default \\
+    Refinement & Probability (held out) & Decisions, \$ per scenario [95\% CI] (scenarios with different actions) & Default \\
     \midrule
-    Duration modelling: semi-Markov with \cref{eq:hazard} vs Markov (W11) & --- & \mbox{$-146$ [$-312$, $-11$] (26)}, Holm $p=0.13$; headline \mbox{$-485$ [$-859$, $-80$] (4)} & on \\
-    Covariate BLM hazard, \cref{eq:hazard}, vs age-only table (W11) & hazard 0.3435 $\to$ 0.3285; better in 11/11 winters & \mbox{$-105$ [$-234$, 17] (33)}; headline \mbox{$-427$ [$-823$, $-6$] (5)} & on \\
-    Platt/beta recalibration of P(land $\mid$ hold) (W12) & 0.788 $\to$ 0.539 (576 hard training decisions; see text) & \mbox{$+182$ [$-27$, 382] (81)}; agreement $-4.4$ pts; headline \mbox{$+477$ [133, 765] (7)} & off \\
-    Per-airport models, empirical-Bayes pooling (W10--11) & transitions 0.1574 $\to$ 0.1563 & \mbox{$+36$ [$-5$, 107] (3)} & off \\
-    Ordered-logit transitions (W10--11) & 15-min 0.1574 $\to$ 0.1488, 11/11 winters; 2-h worse in 4/6 folds & \mbox{$+2$ [$-2$, 8]}; headline \mbox{$+501$ [0, 1{,}243] (1)} & off \\
-    Venn-Abers interval on P(landable) (W12) & 0.6198 $\to$ 0.6155 (60 min); mean width 0.002 & advisory only & on \\
-    Stacking HMM + TAF (+ JEV) (W9, W12) & 0.539 $\to$ 0.537 (+TAF) & below adoption margin & not used \\
-    Tuning risk tolerance and a hold penalty (W3, W12) & --- & best setting within 0.14 SE of defaults & defaults \\
-    AggreVaTe evaluation function (W4) & --- & no effect (agent plans exactly) & not used \\
+    Duration modeling: semi-Markov with \cref{eq:hazard} vs Markov & --- & \mbox{$-146$ [$-312$, $-11$] (26)}, Holm $p=0.13$; headline \mbox{$-485$ [$-859$, $-80$] (4)} & on \\
+    Covariate BLM hazard, \cref{eq:hazard}, vs age-only table & hazard 0.3435 $\to$ 0.3285; better in 11/11 winters & \mbox{$-105$ [$-234$, 17] (33)}; headline \mbox{$-427$ [$-823$, $-6$] (5)} & on \\
+    Platt/beta recalibration of P(land $\mid$ hold) & 0.788 $\to$ 0.539 (576 hard training decisions; see text) & \mbox{$+182$ [$-27$, 382] (81)}; agreement $-4.4$ pts; headline \mbox{$+477$ [133, 765] (7)} & off \\
+    Per-airport models, empirical-Bayes pooling & transitions 0.1574 $\to$ 0.1563 & \mbox{$+36$ [$-5$, 107] (3)} & off \\
+    Ordered-logit transitions & 15-min 0.1574 $\to$ 0.1488, 11/11 winters; 2-h worse in 4/6 folds & \mbox{$+2$ [$-2$, 8]}; headline \mbox{$+501$ [0, 1{,}243] (1)} & off \\
+    Venn-Abers interval on P(landable) & 0.6198 $\to$ 0.6155 (60 min); mean width 0.002 & advisory only & on \\
+    Stacking HMM + TAF (+ JEV) & 0.539 $\to$ 0.537 (+TAF) & below adoption margin & not used \\
+    Tuning risk tolerance and a hold penalty & --- & best setting within 0.14 SE of defaults & defaults \\
+    AggreVaTe evaluation function & --- & no effect (agent plans exactly) & not used \\
     \bottomrule
   \end{tabular}
   \par\smallskip\parbox{\textwidth}{\footnotesize Each refinement is compared with the same agent without it, on the same scenarios. ``Probability'' is
-  the held-out score the refinement targets (log-loss, lower is better). ``Decisions'' is the pooled rolling-origin
+  the held-out score the refinement targets (log loss, lower is better). ``Decisions'' is the pooled rolling-origin
   cost of the agent \emph{with} the refinement minus without it, with a 95\% storm-day bootstrap interval
   (negative = refinement is cheaper) and, in brackets, the number of scenarios in which the agent's actions
 differ (its cost differs in slightly fewer or more). Holm adjustment
@@ -484,7 +478,7 @@ differ (its cost differs in slightly fewer or more). Holm adjustment
   \includegraphics[width=\textwidth]{figures/fig_refinements}
   \caption{Decision effect of the four refinements that change the final agent's decisions, per test period, with
   95\% storm-day bootstrap intervals (blue: pooled over 2020--25). Each value is the cost with the refinement
-  minus without it, so negative is better; ``(on)'' and ``(off)'' give the final default. ``Duration modelling''
+  minus without it, so negative is better; ``(on)'' and ``(off)'' give the final default. ``Duration modeling''
   compares the final agent with a Markov agent that has neither semi-Markov durations nor the covariate hazard.
   Headline intervals rest on 0--7 scenarios with different decisions. The x-axes differ between panels.}
   \label{fig:refine}
@@ -494,31 +488,31 @@ differ (its cost differs in slightly fewer or more). Holm adjustment
 \label{sec:refine}
 
 \Cref{tab:refine,fig:refine} summarize eight refinements suggested by a literature review, plus duration
-modelling itself. None of the four that change decisions has a pooled effect that survives a Holm correction, and
+modeling itself. None of the four that change decisions has a pooled effect that survives a Holm correction, and
 the headline intervals rest on one to seven scenarios each, so the results below are descriptive.
 
-\emph{Duration modelling.} Below, ``saves'' means the cost without the refinement minus the cost with it, the
+\emph{Duration modeling.} Below, ``saves'' means the cost without the refinement minus the cost with it, the
 negative of \cref{tab:refine}. Semi-Markov durations together with the covariate hazard are the only change whose
 pooled interval excludes zero: they save \usd{146} [\usd{11}, \usd{312}] per scenario (unadjusted $p=0.033$, Holm
 $p=0.13$; 26 scenarios with different actions). The saving depends on the configuration: \usd{37} [\usd{-100},
 \usd{219}] with the earlier age-only hazard table, \usd{92} [\usd{-81}, \usd{236}] with per-airport models on,
 and \usd{-76} [\usd{-259}, \usd{75}] (Markov cheaper) with the ordered-logit tilt on. The \usd{146} was first
 measured when the covariate hazard was added, before the other two were tried; the final defaults returned to that
-configuration after them. We therefore do not count it as evidence that duration modelling helps. The covariate hazard on its own
-beat the age-only table in held-out log-loss in all 11 leave-one-winter-out folds; its strongest terms are the
+configuration after them. We therefore do not count it as evidence that duration modeling helps. The covariate hazard on its own
+beat the age-only table in held-out log loss in all 11 leave-one-winter-out folds; its strongest terms are the
 ceiling and visibility margins (odds ratios 1.49 and 1.37 per SD) and a TAF that lifts the airport within the
 hour (1.31; \cref{fig:hazard}a), with no intervals computed. Its pooled saving is not resolved (\usd{105}
 [\usd{-17}, \usd{234}]).
 
 \emph{Recalibration changed decisions, for the worse.} Platt or beta scaling \cite{platt1999probabilistic,kull2017beta},
-chosen per fold by cross-validation, lowers the log-loss of the agent's P(landable in time) on hard training
+chosen per fold by cross-validation, lowers the log loss of the agent's P(landable in time) on hard training
 decisions from 0.788 to 0.539 (\cref{fig:reliability}). Most of that gain comes from the 137 of 576 decisions where
 the model's probability is exactly 0, and those are the cases the planner never sees recalibrated: the
 recalibration is applied only to the value of HOLD at the root of the search, and it leaves a probability of
 exactly 0 or 1 unchanged. Where it did act, the calibrated agent changed 81 decisions, cost \usd{182} per scenario
 more pooled (interval includes zero) and \usd{477} [\usd{133}, \usd{765}] more on the headline months, and agreed
 with the oracle 4.4 points less often ($p<0.001$). So this is not a case of better probabilities leaving decisions
-unchanged: the log-loss gain and the decision change come largely from different cases.
+unchanged: the log loss gain and the decision change come largely from different cases.
 
 \emph{Better probabilities, few changed decisions.} Per-airport models shrunk toward the pooled model
 \cite{efron1975stein} improved held-out likelihood slightly and changed 3 of 1{,}000 decisions. A proportional-odds
@@ -533,9 +527,9 @@ enough that their low-confidence flag almost never fires.
   \caption{Reliability of the agent's P(landable before the fuel runs out) on 576 hard \emph{training} decisions
   (approach banned, holding allowed; 26\% landable in time), bins of width 0.2 with at least 5 decisions. The
   weather model was fitted on the same winters, so the ``as is'' curve is in-sample for it; the recalibration is
-  fitted by storm-day-grouped 5-fold cross-validation. 137 decisions have a probability of exactly 0 (log-loss
+  fitted by storm-day-grouped 5-fold cross-validation. 137 decisions have a probability of exactly 0 (log loss
   computed with probabilities clipped to $[10^{-4}, 1-10^{-4}]$), and 14.5\% of the 145 below 1\% were landable;
-  these confident errors put the log-loss above the base rate's (0.575). This re-run gives 0.787 and 0.538 (reported:
+  these confident errors put the log loss above the base rate's (0.575). This re-run gives 0.787 and 0.538 (reported:
   0.788 and 0.539, different fold shuffles). Bin sizes: as is 389, 92, 64, 14, 17; recalibrated 145, 391, 37.}
   \label{fig:reliability}
 \end{figure}
@@ -547,7 +541,7 @@ penalty on training scenarios (mean regret $+\,0.1\,$CVaR$_{95}$, one-standard-e
 never moved off the defaults, and the ``best'' setting changed from fold to fold. An AggreVaTe-trained
 \cite{ross2014aggrevate} cutoff evaluation improved on a least-squares fit (depth-6 regret \usd{57} $\to$
 \usd{45}) but stayed behind the hand-written ``divert now'' evaluation (100\% agreement with the exact solver at
-depth 6). Ten more training winters moved the forecast log-loss on 600 headline situations only from 1.173 to
+depth 6). Ten more training winters moved the forecast log loss on 600 headline situations only from 1.173 to
 1.170, and the Markov model scored as well as the semi-Markov one there (\cref{fig:hazard}c).
 
 \begin{figure*}[t]
@@ -557,11 +551,60 @@ depth 6). Ten more training winters moved the forecast log-loss on 600 headline 
   \caption{\textbf{(a, b)} The covariate hazard of \cref{eq:hazard}, fitted on all training winters: odds ratios
   of below-minimums weather ending within 15 minutes, per standard deviation of each covariate (point estimates;
   no intervals were computed), and the 15-minute chance of it ending at mean conditions by how long it has lasted.
-  \textbf{(c)} Forecast log-loss of the weather model on 600 situations from the test periods against the number
+  \textbf{(c)} Forecast log loss of the weather model on 600 situations from the test periods against the number
   of training winters, for semi-Markov and Markov durations. These runs predate the covariate hazard (they use the
   age-only duration table), and they read test data without being logged.}
   \label{fig:hazard}
 \end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_update}
+  \caption{Waiting for the next weather report, on the first decision of all 1{,}120 test scenarios (1{,}000
+  rolling-origin and 120 headline). \textbf{(a)} The value of perfect information about the next report against
+  the expected cost of waiting for it, for the 252 decisions in which the VPI is positive; blue: the exact analysis
+  prefers to hold for the report. No point lies above the diagonal, so the myopic rule never asks for the report.
+  \textbf{(b)} The gain of holding for the report over the best immediate action (approach or divert, chosen by the
+  model), predicted by the decision network and realized when both are replayed on the observed weather, grouped by
+  the prediction; numbers under the bars are decisions. \textbf{(c)} Reliability of P(next report at or above
+  minimums), against the frequency of the real next reports, for the agent and for a report-to-report table
+  learned from the training winters.}
+  \label{fig:update}
+\end{figure*}
+
+\subsection{Waiting for the next report}
+\label{sec:update}
+
+We evaluated the information-gathering analysis on the first decision of every test scenario, with each
+fold's models, against the real next report (\cref{fig:update}). The real next report came a median of 24~minutes
+after the decision (31 in the headline period); the model expected 23.6. It was at or above minimums in 79.8\% of
+the rolling-origin decisions and 70.8\% of the headline ones.
+
+\emph{The forecast of the report is good, but so is a simple table.} The agent's P(next report at or above
+minimums) has a Brier score of 0.082 on the 1{,}000 rolling-origin decisions, against 0.085 for a table of
+P(next report at or above minimums $\mid$ current category) learned from the training winters (difference
+$-0.003$, 95\% interval $[-0.008, 0.002]$) and 0.102 for persistence. On the headline period it is 0.074 against
+0.081 ($[-0.012, -0.001]$). Most decisions sit near 0 or 1 (\cref{fig:update}c).
+
+\emph{The myopic rule never asks for the report; the exact analysis sometimes does.} The VPI of the report is
+positive in 252 decisions, with a mean of \usd{2{,}282} and a maximum of \usd{4{,}753}; the expected cost of
+waiting for it is \usd{2.6}k to \usd{6.1}k, and always larger (\cref{fig:update}a). The myopic rule therefore never selects holding for the next report. The exact analysis prefers to hold for the report in 144
+decisions (56 as the information action, 88 as a plain hold until the report). The two disagree because waiting is
+not a separate price here: a hold is worth something even without the information, and the myopic rule charges
+its time a second time.
+
+\emph{Where holding was predicted to pay, it paid.} In the 128 rolling-origin decisions where the model preferred
+to hold, holding for the report and then approaching or diverting saved \usd{5{,}561} per decision against the best
+immediate action (95\% interval [\usd{1{,}961}, \usd{9{,}262}]; predicted \usd{6{,}662}); in the headline period,
+16 decisions, \usd{1{,}848} [\usd{-5{,}048}, \usd{7{,}496}]. Where it predicted a loss, the realized loss was larger
+than predicted (\cref{fig:update}b), so the model is optimistic about holding when holding is a bad idea, but ranks
+the cases correctly. Using this analysis for the first move instead of the full planner changed the mean cost by
+\usd{-77} [\usd{-485}, \usd{320}] on the rolling folds and \usd{458} [\usd{-188}, \usd{1{,}707}] on the headline
+period: the planner, which holds and decides again at each report, already captures this value; it held in 104
+of the 128 cases.
+
+\subsection{Comparisons with JEV}
+\label{sec:jev}
 
 \begin{figure*}[t]
   \centering
@@ -580,8 +623,7 @@ depth 6). Ten more training winters moved the forecast log-loss on 600 headline 
   \label{fig:jev}
 \end{figure*}
 
-\subsection{JEV as a second opinion}
-\label{sec:jev}
+\subsubsection{Training-set pilot}
 
 Before deciding whether JEV should do more than advise, we ran a pilot on 100 hard decisions from the training
 months, on 19 storm days, in which the approach was banned and the scenario could still hold, so the only choice
@@ -595,9 +637,9 @@ decisions; of the 54 disagreements JEV was right on 28 and the agent on 26.
 
 \emph{Its probability is not shown to rank better.} For ``landable before the fuel runs out'' (true in 35\% of
 cases) JEV's AUC was 0.70 against the pilot agent's 0.66, a difference we cannot resolve (interval
-$[-0.05, 0.12]$), and the final agent's probability on the same cases has an AUC of 0.704. JEV's log-loss (0.71)
+$[-0.05, 0.12]$), and the final agent's probability on the same cases has an AUC of 0.704. JEV's log loss (0.71)
 is lower than the pilot agent's (1.02; difference interval $[-0.67, -0.02]$), but a constant 35\% scores 0.65, better than both, and the agent's figure
-depends on clipping: it gave 22 decisions a probability of exactly 0, 4 of which were landable, and its log-loss
+depends on clipping: it gave 22 decisions a probability of exactly 0, 4 of which were landable, and its log loss
 is 1.02 with probabilities clipped at $10^{-4}$ and 2.03 at $10^{-15}$.
 
 \emph{Following it costs money.} Forcing JEV's first move and letting the agent decide the rest raised the mean
@@ -612,55 +654,8 @@ flattered. We did not test for this.
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig_update}
-  \caption{Waiting for the next weather report, on the first decision of all 1{,}120 held-out scenarios (1{,}000
-  rolling-origin and 120 headline). \textbf{(a)} The value of perfect information about the next report against
-  the expected cost of waiting for it, for the 252 decisions in which the VPI is positive; blue: the exact analysis
-  prefers to hold for the report. No point lies above the diagonal, so the myopic rule never asks for the report.
-  \textbf{(b)} The gain of holding for the report over the best immediate action (approach or divert, chosen by the
-  model), predicted by the decision network and realized when both are replayed on the observed weather, grouped by
-  the prediction; numbers under the bars are decisions. \textbf{(c)} Reliability of P(next report at or above
-  minimums), against the frequency of the real next reports, for the agent and for a report-to-report table
-  learned from the training winters.}
-  \label{fig:update}
-\end{figure*}
-
-\subsection{Waiting for the next report}
-\label{sec:update}
-
-We evaluated the information-gathering analysis on the first decision of every held-out scenario, with each
-fold's models, against the real next report (\cref{fig:update}). The real next report came a median of 24~minutes
-after the decision (31 in the headline period); the model expected 23.6. It was at or above minimums in 79.8\% of
-the rolling-origin decisions and 70.8\% of the headline ones.
-
-\emph{The forecast of the report is good, but so is a simple table.} The agent's P(next report at or above
-minimums) has a Brier score of 0.082 on the 1{,}000 rolling-origin decisions, against 0.085 for a table of
-P(next report at or above minimums $\mid$ current category) learned from the training winters (difference
-$-0.003$, 95\% interval $[-0.008, 0.002]$) and 0.102 for persistence. On the headline period it is 0.074 against
-0.081 ($[-0.012, -0.001]$). Most decisions sit near 0 or 1 (\cref{fig:update}c).
-
-\emph{The myopic rule never asks for the report; the exact analysis sometimes does.} The VPI of the report is
-positive in 252 decisions, with a mean of \usd{2{,}282} and a maximum of \usd{4{,}753}; the expected cost of
-waiting for it is \usd{2.6}k to \usd{6.1}k, and always larger (\cref{fig:update}a). So the lecture's myopic rule, which treats the waiting time as a
-separate price of the information, never asks for it. The exact analysis prefers to hold for the report in 144
-decisions (56 as the information action, 88 as a plain hold until the report). The two disagree because waiting is
-not a separate price here: a hold is worth something even without the information, and the myopic rule charges
-its time a second time.
-
-\emph{Where holding was predicted to pay, it paid.} In the 128 rolling-origin decisions where the model preferred
-to hold, holding for the report and then approaching or diverting saved \usd{5{,}561} per decision against the best
-immediate action (95\% interval [\usd{1{,}961}, \usd{9{,}262}]; predicted \usd{6{,}662}); in the headline period,
-16 decisions, \usd{1{,}848} [\usd{-5{,}048}, \usd{7{,}496}]. Where it predicted a loss, the realized loss was larger
-than predicted (\cref{fig:update}b), so the model is optimistic about holding when holding is a bad idea, but ranks
-the cases correctly. Using this analysis for the first move instead of the full planner changed the mean cost by
-\usd{-77} [\usd{-485}, \usd{320}] on the rolling folds and \usd{458} [\usd{-188}, \usd{1{,}707}] on the headline
-period: the planner, which holds and decides again at each report, already captures this value; it held in 104
-of the 128 cases.
-
-\begin{figure*}[t]
-  \centering
   \includegraphics[width=\textwidth]{figures/fig_jev_update}
-  \caption{JEV and the agent on the same held-out first decisions: all 120 headline decisions and the 268
+  \caption{JEV and the agent on the same first decisions: all 120 headline decisions and the 268
   decisions of all periods in which the approach was banned at the start (355 decisions, 33 in both sets). JEV saw
   the briefing evidence, the landing minimums and the agent's cost assumptions, with every calendar year masked.
   \textbf{(a)} First moves; WAIT and WAIT\_FOR\_UPDATE are both ``hold''. \textbf{(b)} Reliability of P(next report at
@@ -670,18 +665,17 @@ of the 128 cases.
   \label{fig:jevupdate}
 \end{figure*}
 
-\subsection{JEV and the agent on the same decisions}
+\subsubsection{Matched evaluation on the test scenarios}
 \label{sec:jevupdate}
 
-As the instructor suggested, we put the same decision to JEV as a typed question---PROCEED, WAIT, WAIT\_FOR\_UPDATE
-or REROUTE---on the same held-out cases as the agent (\cref{fig:jevupdate}): all 120 headline first decisions, on
-which the final agent is out of sample, and all 268 first decisions of the six test periods in which the approach
-was banned at the start, the cases where waiting matters. JEV saw what the briefing would send it, plus the landing
-minimums, the cost assumptions and the time of the next routine report; we masked every calendar year in its input,
-so that it could not look up how a storm went. Each case was asked once (\texttt{jev-1.14.0}, about 940k tokens);
-the answers are cached.
+We gave JEV four options (PROCEED, WAIT, WAIT\_FOR\_UPDATE, or REROUTE) on the same test scenarios
+as the agent (\cref{fig:jevupdate}). We included all 120 headline first decisions and all 268 first decisions
+across the six test periods for which the approach was banned. JEV received the briefing evidence, the landing
+minimums, the cost assumptions, and the time of the next routine report. We masked calendar years to reduce
+clues that identify the historical weather events. We queried each case once (\texttt{jev-1.14.0}, about
+940{,}000 tokens) and cached the answers.
 
-\emph{The first run was unfair to JEV.} Our first input did not say what ``landing minimums'' are. JEV then treated
+\emph{Sensitivity to the stated minimums.} The first prompt omitted the numeric landing minimums. JEV then treated
 LIFR as below minimums: it gave the next report a mean 19\% chance of being at or above minimums in the headline
 cases, where 71\% were, and recommended REROUTE in 119 of 120. Stating the minimums (200~ft and 0.5~SM) cut its Brier
 score on that question from 0.468 to 0.158. We report the second run and keep the first.
@@ -697,8 +691,8 @@ On all 268 banned cases JEV diverted in 262 and held for the update in 6; the ag
 0.158 on the headline cases (difference $[+0.032, +0.130]$), and 0.161 vs 0.180 on the banned cases, where the
 difference is not resolved ($[-0.005, +0.043]$; the report-to-report table scores 0.173). For ``landable before the
 fuel runs out'' the result is mixed: on the banned cases the agent ranks better (AUC 0.72 vs 0.63) but JEV has the
-lower log-loss (0.61 vs 0.67); on the headline cases JEV is better on both (AUC 0.93 vs 0.79, log-loss 0.59 vs
-1.28). The two numbers do not answer quite the same question: the agent's is the probability that it lands at the
+lower log loss (0.61 vs 0.67); on the headline cases JEV is better on both (AUC 0.93 vs 0.79, log loss 0.59 vs
+1.28). JEV estimated whether conditions would allow a landing. The agent estimated the probability that it lands at the
 destination if it holds now and then follows its own plan, which is low whenever that plan would divert later
 even if the airport becomes landable. It gave 37 headline cases less than 5\%, and 20 of them became landable; this
 is the over-confidence of \cref{fig:reliability}, made worse by the mismatch.
@@ -708,9 +702,9 @@ is the over-confidence of \cref{fig:reliability}, made worse by the mismatch.
 ([\usd{862}, \usd{4{,}283}]). On the banned cases JEV's move was cheaper in 87 of the 124 disagreements, but the
 agent's holds that succeeded saved more than the ones that failed lost. Neither had a fuel emergency.
 
-\emph{A third, independent comparison.} One of us (A.~Ismail) asked JEV a differently worded question, whether the
-ceiling and visibility meet minimums at any 15-minute checkpoint within the available hold, on 23 held-out headline
-cases that began below minimums, and added the ``Ask JEV'' panel to the dashboard (\url{reports/jev_heldout}).
+\subsubsection{Focused evaluation below minimums}
+On 23 headline cases that began below minimums, we asked whether ceiling and visibility would meet minimums at
+any 15-minute checkpoint within the available hold. The dashboard's ``Ask JEV'' panel uses this question (\url{reports/jev_heldout}).
 The agent's forecast scored better (Brier 0.129 vs 0.237; the training base rate scores 0.235), the two agreed on
 the first action in 12 cases (JEV diverted in all 23), and following JEV's first move cost \usd{1{,}153} more per case.
 
@@ -720,42 +714,42 @@ the first action in 12 cases (JEV diverted in all 23), and following JEV's first
   \caption{Real flights (BTS) to the 12 airports, by the destination's latest report at the scheduled arrival time.
   \textbf{(a, b)} Share of operated flights that diverted, and that arrived 15 or more minutes late, in the five
   rolling test winters (blue), and the probability table learned from the winters before each (orange); weather
-  without freezing precipitation. The titles give the mean log-loss improvement over a single base rate.
+  without freezing precipitation. The titles give the mean log loss improvement over a single base rate.
   \textbf{(c)} What happened to flights scheduled while the report showed freezing precipitation (FZ), was below
-  CAT I minimums, or neither; the simulator fails every approach in the first two. The title counts landings made
+  CAT~I minimums, or neither; the simulator fails every approach in the first two. The title counts landings made
   while such a report was the latest. \textbf{(d)} The 1{,}239 real flights due while the approach was banned in
   February--March 2026, grouped by what the agent chose at that time with 60 minutes of holding fuel.}
   \label{fig:bts}
 \end{figure*}
 
-\subsection{Real flights}
+\section{Simulator checks against flight records}
 \label{sec:bts}
 
-The instructor suggested real flight data. The BTS records do not tell us what a pilot saw or how much fuel was
-left, so we use them for three checks (\cref{fig:bts}).
+BTS flight records support three checks of the simulator and the agent (\cref{fig:bts}). The records omit
+the reports pilots saw and the fuel remaining.
 
-\emph{P(outcome $\mid$ weather), learned and tested on unused months (W10).} For each test period we learned, from
+\emph{P(outcome $\mid$ weather), learned and tested on unused months.} For each test period we learned, from
 the flights of all earlier months, Laplace-smoothed tables of P(diverted), P(15+ minutes late) and P(15+ minutes
 longer airborne than the route's median, a sign of holding), given the category and freezing precipitation, and a
 second table per airport shrunk toward the first (prior weight 20). Diversions depend strongly on the weather:
-0.11\% of operated flights diverted in VFR and 7.4\% below minimums. The table's log-loss is 7--13\% lower than the
+0.11\% of operated flights diverted in VFR and 7.4\% below minimums. The table's log loss is 7--13\% lower than the
 base rate's in each rolling test winter, with storm-day intervals that exclude zero, and 3\% lower in the headline
 period, where the interval includes zero ($[-1.6, +0.3]\times10^{-3}$); below minimums it under-predicts (5.8\%
 against 7.4\%). Lateness and holding depend on the destination's weather much less: 18\% of flights were late in VFR
-and 36\% below minimums, and the table improves the log-loss by only 0.6--1.6\% (intervals excluding zero in four of
+and 36\% below minimums, and the table improves the log loss by only 0.6--1.6\% (intervals excluding zero in four of
 six periods); for holding the improvement is at most 1.1\%. Most delay comes from elsewhere in the network.
 Adding the airport helped the diversion table in two periods and hurt the lateness table in three.
 
 \emph{The simulator's rules against real landings.} Real flights land where our simulator fails every approach.
-Of 2.44 million landings, 12{,}598 touched down while the latest report was below CAT I minimums (median visibility
-0.25~SM; 5{,}879 of them at KJFK), presumably on CAT II/III approaches, which the agent does not model, and 8{,}017
+Of 2.44 million landings, 12{,}598 touched down while the latest report was below CAT~I minimums (median visibility
+0.25~SM; 5{,}879 of them at KJFK), presumably on CAT~II/III approaches, which the strict simulator does not model, and 8{,}017
 while it reported freezing precipitation (3{,}897 ice pellets, 3{,}030 freezing rain, 1{,}090 freezing drizzle). Of
-the flights scheduled while freezing precipitation was reported, 27\% were cancelled; of those that operated, 1.2\%
-diverted and the rest reached the destination. Below minimums, 24\% were cancelled and 6\% of the rest diverted.
+the flights scheduled while freezing precipitation was reported, 27\% were canceled; of those that operated, 1.2\%
+diverted and the rest reached the destination. Below minimums, 24\% were canceled and 6\% of the rest diverted.
 (Touchdown times are estimated from the arrival delay and taxi time.) The freezing-precipitation rule, which gives
 the agent most of its lead over the baselines (\cref{sec:baselines}), is therefore not how real operations work:
-approaches in freezing precipitation mostly succeed, and airlines act on the ground, by cancelling, more than in the
-air.
+most operated flights reached their destination despite reports of freezing precipitation, and cancellations
+were more frequent than diversions.
 
 \emph{The agent against real flights.} At each airport and 15-minute slot of February--March 2026 in which a real
 flight was due while the approach was banned (479 slots, 1{,}239 flights), we asked the headline agent what it would
@@ -764,20 +758,20 @@ report still allowed an approach). Only 24 of the real flights diverted (1.9\%),
 agent diverted (1.5\%) than where it held (2.2\%). The agent's mean probability of landing at the destination if it
 held was 0.35; 98\% of the real flights landed there. The real diversions went mostly to airports outside our 12
 (PHL~5, SYR~3, PIT~2), which our alternate list cannot choose. Real flights carry unknown fuel and many were
-delayed before departure, so this is a comparison of worlds, not a test of decisions: the agent's world, with CAT I
+delayed before departure, so this is a comparison of worlds, not a test of decisions: the agent's world, with CAT~I
 minimums and a freezing-precipitation ban, is much more pessimistic than real operations.
 
 %=====================================================================================================
-\section{A realistic world learned from real flights}
+\section{Replay with traffic-informed outcomes}
 \label{sec:world}
 
-\Cref{sec:bts} showed that the simulator's two strictest rules are not how real operations work, and that most of
-the agent's advantage rests on one of them. We therefore built a second world in which the rules come from the
-regulations and the outcomes from real flights, kept the original (``strict'') world unchanged next to it, and
-evaluated both under an analysis plan. The literature review behind the design is in
+\Cref{sec:bts} documented landings under conditions that the strict simulator treats as automatic failures.
+We built a second simulator using regulatory visibility requirements and observed arrivals, which we call
+the \emph{realistic simulator}. We evaluated both simulators under a common analysis plan. The literature
+review behind the design is in
 \url{reports/Realistic landing rules from real flights.md}.
 
-\paragraph{Rules from the regulations (W6)} In the realistic world the rule book permits an approach while the latest
+\paragraph{Rules from the regulations} In the realistic simulator the rule book permits an approach while the latest
 report's visibility is at least the airport's lowest charted minimum: $\tfrac18$~SM at the seven airports with CAT~III
 approaches (600--700~ft RVR: BOS, JFK, EWR, BDL, ORH, PVD, MHT) and $\tfrac14$~SM at the other five (SA CAT~I/II,
 1{,}200--1{,}400~ft) \cite{cfr121651,faa8900443,faadtpp}. There is no ceiling test and no freezing-precipitation ban
@@ -788,11 +782,11 @@ and ignore low minima that need the tower open.
 latest (at most 90 minutes) and those scheduled to arrive. Below CAT~I or in freezing precipitation, an approach
 succeeds if real flights landed under that report and fails if flights were due and none landed. A window with no
 scheduled traffic, mostly at night, takes the status of the nearest window with traffic in the same spell of bad-weather
-reports, at most two hours away (persistence, W11); if there is none, a draw fixed by (airport, report time) against the
+reports, at most two hours away (persistence); if there is none, a draw fixed by (airport, report time) against the
 airport's relative availability decides, so every agent and the oracle see the same outcome. Above CAT~I without
 freezing precipitation, and for crosswind, nothing changes.
 
-\paragraph{What the agent learns (W10)} The agent's chance of landing below CAT~I is its network's chance in the
+\paragraph{What the agent learns} The agent's chance of landing below CAT~I is its network's chance in the
 lowest landable category times the airport's relative availability: the share of windows with traffic that had a
 landing, divided by the same share in ordinary weather, shrunk toward the pooled rate (prior weight 20). It is
 learned only from months before each fold's cut-off (\cref{fig:world}a), while the simulator's table uses all months,
@@ -801,132 +795,112 @@ landing chance is mixed by the survival curve between the learned freezing rate 
 zero. A missed approach counts as evidence: if no new report has arrived since the miss, an approach before the next
 routine report is expected to fail.
 
-\paragraph{Fair baselines (W1)} Two new baselines use the agent's own rule book in either world. The rule-book reflex
+\paragraph{Shared-rule baselines} Two new baselines use the agent's own rule book in both simulators. The rule-book reflex
 agent approaches whenever the rules allow it and diverts otherwise (``always divert when banned''). The rule-book
 goal-based agent also holds while the TAF shows the destination at or above CAT~I minimums before the fuel runs out.
-The original baselines are kept as published.
+The original baselines retain their initial policies.
 
 \paragraph{Protocol} Before any test period was scored, we committed the plan (\url{reports/world_eval/ANALYSIS_PLAN.md}).
-It fixes one primary comparison: in the realistic world, pooled over the six test periods (the same 1{,}120 flights as
+It fixes one primary comparison: in the realistic simulator, pooled over the six test periods (the same 1{,}120 scenarios as
 \cref{tab:main}), the agent against the rule-book goal-based baseline, by the mean paired regret difference with a
 storm-day bootstrap interval. It also fixes eight secondary comparisons with Holm's correction \cite{holm1979simple},
 a stress test that scales the no-traffic availability by 0.8 and 1.2, and a split by whether the table decided any
-window of a flight. The agent's settings were re-tuned on 200 training flights per fold; no setting changed a single
-decision, and the defaults were kept every time. That tuning also revealed the repeated missed approach, and the fix
-above was added as a dated amendment before scoring. In the strict world the agent and the simple-reflex and goal-based
-baselines reproduce their published costs exactly, which checks that the new code and a teammate's merged dashboard changes do
-not alter decisions.
+window of a scenario. Tuning on 200 training scenarios per fold produced identical decisions across all settings,
+so we retained the defaults. Training runs also exposed repeated missed approaches under the same report.
+A dated amendment added the missed-approach evidence update before scoring. In the strict simulator the agent
+and the simple-reflex and goal-based baselines reproduce the costs of the initial evaluation.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_world}
-  \caption{The realistic world. \textbf{(a)} What the agent learned before February 2026: the chance of landing
+  \caption{The realistic simulator. \textbf{(a)} What the agent learned before February 2026: the chance of landing
   relative to ordinary weather at each airport, below CAT~I (filled) and in freezing precipitation above CAT~I (open);
-  blue, airports with CAT~III approaches. \textbf{(b)} Mean regret over the 1{,}120 test flights after the fixes, in the
-  realistic (blue) and strict (orange) worlds; the strict regrets use the amended oracle and are not comparable with
-  \cref{tab:main}. \textbf{(c)} The realistic world's main comparisons, baseline regret minus the agent's, with 95\%
-  storm-day intervals (symmetric-log axis): as pre-registered (grey squares) and after the two post-hoc fixes (blue,
-  values at the right). ``Observed windows'' are the flights in which no window was decided by the table.}
+  blue, airports with CAT~III approaches. \textbf{(b)} Mean regret over the 1{,}120 test scenarios after the fixes, in the
+  realistic (blue) and strict (orange) simulators; the strict regrets use the amended oracle and are not comparable with
+  \cref{tab:main}. \textbf{(c)} The realistic simulator's main comparisons, baseline regret minus the agent's, with 95\%
+  storm-day intervals (symmetric-log axis): as prespecified (grey squares) and after the two post hoc fixes (blue,
+  values at the right). ``Observed windows'' are the scenarios in which no window was decided by the table.}
   \label{fig:world}
 \end{figure*}
 
 \subsection{Results}
 \label{sec:worldresults}
 
-\paragraph{As planned} The primary comparison favoured the agent by \usd{12{,}650} [\usd{3{,}694}, \usd{24{,}113}]
-per flight, but the whole difference came from seven flights in which the rule-book baselines, with 20 minutes of
-holding fuel, missed an approach and started a second one with five minutes left: without those flights it was
-\usd{137} [\usd{-54}, \usd{343}]. The table decided at least one window in 38.5\% of the flights, and with 20\% less
+\paragraph{As planned} The primary comparison favored the agent by \usd{12{,}650} [\usd{3{,}694}, \usd{24{,}113}]
+per scenario, but the whole difference came from seven scenarios in which the rule-book baselines, with 20 minutes of
+holding fuel, missed an approach and started a second one with five minutes left: without those scenarios it was
+\usd{137} [\usd{-54}, \usd{343}]. The table decided at least one window in 38.5\% of the scenarios, and with 20\% less
 availability in no-traffic windows the agent itself had two fuel emergencies the same way. This is the pattern of
 \cref{sec:baselines} again: a large mean difference carried by a few catastrophic outcomes of a missing rule.
 
 \paragraph{After two fixes (post hoc)} We then added the rule that an approach needs fuel for a possible missed
 approach, one 15-minute circuit, to the shared rule book of the agent, the oracle and the rule-book baselines in both
-worlds, and the persistence rule above to the simulator (it decides 4{,}368 of 14{,}957 no-traffic bad-weather
+simulators, and the persistence rule above to the simulator (it decides 4{,}368 of 14{,}957 no-traffic bad-weather
 windows). Both are justified on their own terms, but both were made after seeing test results, so we report them as
 a second amendment next to the planned run, not instead of it (\cref{fig:world}c). After the fixes:
 \begin{itemize}
   \item \emph{No fuel emergencies} for the agent or the rule-book baselines, in any run including the stress tests;
         the original baselines, which do not have the fuel rule, still had three.
-  \item \emph{The agent beats the fair baselines by a small margin:} mean regret \usd{681} against \usd{967} and
+  \item \emph{The agent beats the shared-rule baselines by a small margin:} mean regret \usd{681} against \usd{967} and
         \usd{1{,}082} (CVaR$_{95}$ \usd{12{,}102} against \usd{17{,}387} and \usd{20{,}124}). The primary difference
         is \usd{286} [\usd{36}, \usd{569}]; against the rule-book reflex agent \usd{401} [\usd{81}, \usd{759}].
   \item \emph{It is fragile in places:} with 20\% more no-traffic availability the difference is \usd{145}
-        [\usd{-64}, \usd{398}], and on the 792 flights decided only by observed windows it is \usd{212}
+        [\usd{-64}, \usd{398}], and on the 792 scenarios decided only by observed windows it is \usd{212}
         [\usd{-93}, \usd{572}]; neither excludes zero. The lead is larger where the table decided
         (\usd{462} [\usd{107}, \usd{937}]).
   \item \emph{Learning from real flights pays clearly:} the same agent with the expert network below minimums has
-        \usd{3{,}414} [\usd{2{,}686}, \usd{4{,}156}] more regret per flight, and the original strict agent placed in
-        the realistic world \usd{5{,}347} [\usd{4{,}467}, \usd{6{,}230}] more, landing at the destination in 79\% of
+        \usd{3{,}414} [\usd{2{,}686}, \usd{4{,}156}] more regret per scenario, and the original strict agent placed in
+        the realistic simulator \usd{5{,}347} [\usd{4{,}467}, \usd{6{,}230}] more, landing at the destination in 79\% of
         flights against 94\%. Neither comparison involves an emergency.
-  \item \emph{In the strict world} the agent beats the rule-book goal-based baseline by \usd{1{,}145} [\usd{724},
+  \item \emph{In the strict simulator} the agent beats the rule-book goal-based baseline by \usd{1{,}145} [\usd{724},
         \usd{1{,}608}]: a baseline that shares the agent's rules removes about nine tenths of the gap to the original
         baselines (\usd{10{,}495} against \usd{910} mean regret, amended oracle).
 \end{itemize}
-All secondary comparisons have Holm-adjusted $p < 0.05$, but the realistic world's p-values come from the post-hoc
+All secondary comparisons have Holm-adjusted $p < 0.05$, but the realistic simulator's p-values come from the post hoc
 run, and the test periods had been scored many times before (\cref{sec:limits}).
 
 %=====================================================================================================
-\section{Discussion: links to the lectures}
+\section{Discussion}
 
-\paragraph{The performance measure decides who wins (W1, W12)} By agreement with the oracle the simple-reflex agent
-looks best; by mean cost they are the worst, and that ranking rests on five scenarios and a placeholder price. Rare,
-expensive outcomes dominate a mean, which is why we report CVaR, emergency counts, and the comparison without
-those scenarios.
+\paragraph{Performance measures and rare outcomes}
+The simple-reflex baseline most often matched the oracle's first action, yet had the highest mean cost in
+the rolling-origin evaluation. Five fuel emergencies and the assumed cost of each drove that ranking.
+Agreement, mean regret, CVaR$_{95}$, and emergency counts capture different aspects of replay performance.
 
-\paragraph{Logic matters only where the simulator agrees (W6--7)} The rule book's freezing-precipitation ban
-produced the largest effect in this study---the five emergencies and most of the lead over the goal-based
-agent---but only because the simulator fails every approach in freezing precipitation; whether such a rule pays in reality is not something this simulator can show. The shield's other
-property---the agent never approached under a ban---holds by construction, and we did not compare it with a
-version that penalizes violations instead. The oracle obeys the same rules, so a baseline that breaks a ban and
-gets lucky can show negative regret: on 2021-02-01 at KMHT, four baselines approached through a severe-icing PIREP
-ban and landed.
+\paragraph{Simulator assumptions and shared rules}
+The strict simulator's freezing-precipitation assumption accounts for most of the agent's advantage over
+the original baselines. Sharing the rule book substantially reduced this gap. In the realistic simulator, the
+prespecified comparison was again dominated by emergencies. After the fuel-rule and persistence changes,
+the shared-rule comparison showed a smaller difference that remained sensitive to the treatment of windows
+without traffic. The oracle also uses the rule book, so a baseline can incur negative regret if it takes a
+prohibited action and lands. On 1 February 2021 at KMHT, four baselines landed despite a severe-icing PIREP ban.
 
-\paragraph{Search over alternates (W2, W7, W10)} Outside freezing precipitation, the agent's remaining lead over
-the reflex and learning agents includes avoiding second diversions (\cref{sec:baselines,fig:episode}), which
-combines the first-order alternate check, the network's landing risk and A*. An alternate can also be closed by
-freezing precipitation, so these effects overlap, and we did not ablate the alternate choice separately; we cannot
-say how much of the lead it explains.
+\paragraph{Alternate selection}
+The remaining advantage over the reflex and learning baselines includes fewer second diversions
+(\cref{sec:baselines,fig:episode}). Alternate selection combines forward chaining, forecast landing risk,
+and $A^*$, and freezing precipitation can also close alternates. A separate ablation would be needed to
+estimate the contribution of alternate selection.
 
-\paragraph{Quality is not value (W11, W12)} The forecast-verification literature predicts that log-loss
-improvements spread over all cases need not change decisions that turn on a threshold \cite{murphy1993good}. Our
-results are consistent with that for pooling and the ordered-logit tilt, but the calibration result is better
-explained by how the recalibration was wired into the planner than by this principle. We did not measure where the
-probability gains fell relative to the decision threshold. The optimizer's curse \cite{smith2006curse} is a caution
-against reading much into the small ablation differences in \cref{tab:refine}, several of which were obtained
-after choosing among configurations.
+\paragraph{Forecast scores and decision outcomes}
+Forecast improvements can leave decisions unchanged when they occur away from the relevant decision
+threshold \cite{murphy1993good}. Pooling and the ordered-logit transition model illustrate the gap
+between forecast scores and replay costs. The hold recalibration was also limited by its integration into
+the planner (\cref{sec:refine}). Configuration selection makes small ablation effects susceptible to the
+optimizer's curse \cite{smith2006curse}. In the realistic simulator, replacing expert-specified landing
+probabilities with estimates from flight records reduced mean regret by about \usd{3{,}400} per scenario.
 
-\paragraph{Information costs time (W12)} The myopic rule of the lecture---gather information if its VPI exceeds its
-cost---never asked for the next report, while the exact analysis held for it in 144 decisions, and holding paid
-where the model said it would (\cref{sec:update}). The rule assumes that information is bought separately from the
-actions. Here the information is bought by holding, and holding has value of its own, so pricing the wait as a
-separate cost counts it twice. The planner, which holds and decides again after every report, already gathers
-information this way, which is why using the analysis to choose the first move changed little.
+\paragraph{Holding for information}
+The myopic VPI rule charges the expected wait as the price of the information. An aircraft holding for
+the next report also gains time for conditions to improve. The exact analysis accounted for both effects
+and selected holding in 144 decisions. Substituting it for the planner's first action had little effect
+on mean cost because the planner can already hold and reassess (\cref{sec:update}).
 
-\paragraph{Learning from real outcomes checks the model of the world (W10)} Counting real flights gave a
-probability table for diversions that held up on unused winters, which is the Laplace-smoothed learning of the
-Bayesian-network lecture at work. The same records showed that two rules of our simulated world are wrong for real
-operations. An agent is only as good as its model of the environment; in a simulator, the environment's model
-and the agent's can share the same mistake, and only outside data can show it.
-
-\paragraph{Rules belong to the domain, and baselines should share them (W1, W6)} Taking the rules from the
-regulations instead of from the simulator removed the agent's free advantage, and giving the baselines the same rule
-book removed most of the remaining gap. What is left, a few hundred dollars per flight, is what the planning itself
-adds. Both times the first scoring was dominated by a missing safety rule---freezing precipitation, then fuel for a
-missed approach---which is a lesson about evaluation as much as about agents: rare catastrophes find the rule nobody
-wrote down.
-
-\paragraph{The world model matters more than the planner (W10)} In the realistic world the largest single effect is
-not search or utility but where the landing probabilities come from: replacing two expert numbers with rates counted
-from real flights is worth about \usd{3{,}400} per flight, ten times the agent's lead over the fair baselines.
-
-\paragraph{A second opinion is not a policy (W9, W12)} Grounding JEV in the same cited evidence as the briefing
-made its answers checkable. Giving it the costs and the minimums did not turn its answer into an expected-utility
-choice: it still diverted in 86\% of the headline decisions, at \usd{21}k more per decision than the agent. Its
-probabilities are another matter: once the minimums were stated, its forecast of the next report on the banned cases was close
-to the simple report-to-report table (Brier 0.180 vs 0.173), though worse on the headline cases, and its ``landable in time'' probability was better calibrated than the agent's on the headline
-cases. The first run also showed how much a typed question depends on its wording. Its use is as evidence for the
-person reading the briefing.
+\paragraph{JEV as advisory evidence}
+JEV recommended diversion in 86\% of the headline decisions even after receiving the minimums and cost
+assumptions. Its next-report forecast on the banned cases scored close to the report-to-report table
+(Brier 0.180 vs 0.173). The matched evaluation also showed that the estimated probability of landing
+before fuel runs out depends on whether the target is weather permitting a landing or the planner
+completing one (\cref{sec:jevupdate}).
 
 %=====================================================================================================
 \section{Limitations}
@@ -943,7 +917,7 @@ set itself changed during development: only 37 of its 120 scenarios are shared w
 METAR inside the headline months was removed after test runs had been made. The covariate set of the hazard model
 was chosen by cross-validation over all eleven winters, including the five rolling test winters. All numbers for
 the final agent are therefore optimistically biased, by an amount we cannot estimate; a clean estimate needs a
-winter that was never looked at. The realistic world was designed after real-flight data covering the test periods
+winter that was never looked at. The realistic simulator was designed after real-flight data covering the test periods
 had been examined, its two fixes were made after its first scoring, and the log now holds 110 entries.
 
 \paragraph{The simulator decides the main result} The baseline gap rests on one simulator rule (freezing
@@ -951,17 +925,17 @@ precipitation fails every approach) that the agent's rule book copies, on a \usd
 emergency as a diversion, and on the minimum fuel setting. Approach outcomes now are determined by the visible report, the alternate fuel is never
 used, and success is judged by the next report rather than by what a pilot would see on the approach. Real flights
 contradict two of its rules: they landed 8{,}017 times while freezing precipitation was reported and 12{,}598 times
-below CAT I minimums (\cref{sec:bts}).
+below CAT~I minimums (\cref{sec:bts}).
 
 \paragraph{The baselines are weak} The original baselines are cost-blind and ignore freezing precipitation, and the
 learning baseline queries the network without evidence; the model-based agent was fixed and re-run only after the
 other results were known. The two rule-book baselines of \cref{sec:world} are fairer, but they are still simple
-rules, were not tuned, and the learning baseline was not re-run in the realistic world. Against them the agent's
+rules, were not tuned, and the learning baseline was not re-run in the realistic simulator. Against them the agent's
 lead is small.
 
-\paragraph{The realistic world is an estimate} BTS covers US domestic carriers only, so an empty window at JFK is weak
-evidence of a closure; cancelled flights never try to land, so the observed open rates are those of flights that
-chose to operate. Where no flight was due nearby, which is still 29\% of flights, the simulator's table decides, and
+\paragraph{The realistic simulator is an estimate} BTS covers US domestic carriers only, so an empty window at JFK is weak
+evidence of a closure; canceled flights never try to land, so the observed open rates are those of flights that
+chose to operate. Where no flight was due nearby, which is still 29\% of scenarios, the simulator's table decides, and
 the agent's lead depends on that table (\cref{sec:worldresults}). The visibility floors come from charts current in
 2026 applied to eleven winters, assume authorized crews, and treat runways, tower hours and braking reports
 coarsely.
@@ -990,35 +964,33 @@ agent's later decisions are its own. The default model name (\texttt{jev-latest}
 periods. The data do not mark which reports are specials, so the waiting-time distribution mixes routine and special
 reports; the replay of holding for the report approaches as soon as a report allows it.
 
-\paragraph{Scope} Twelve airports in one region and one simplified simulator; results may not transfer to other
-climates, fleets, or real operations.
+\paragraph{Scope} The two simulators cover twelve airports in one region. Transfer to other climates, fleets,
+and operational settings remains untested.
 
 %=====================================================================================================
 \section{Conclusion}
 
-We assembled a wait-or-divert agent from classical course methods and evaluated it in a simulator driven by real
-winter weather. Most of its advantage over textbook baselines comes from a freezing-precipitation rule that it
-shares with the simulator, priced in part by a placeholder; on scenarios without freezing precipitation it beats the
-reflex and learning baselines by roughly \usd{400}--\usd{800} per scenario and is not distinguishable from a
-TAF-following goal-based agent. None of eight refinements produced a decision effect that survives correction, and
-the one nominally significant effect depends on the configuration chosen. Waiting for the next weather report is
-worth something when holding already is, which the myopic VPI rule misses; JEV, asked the same question, diverts
-too often; and real flights show that the freezing-precipitation rule behind most of the agent's advantage does not
-hold in real operations. In a second world whose rules come from the regulations and whose outcomes come from
-real flights, and against baselines that share the agent's rule book, the agent's lead shrinks to about \usd{300}
-per flight after two post-hoc fixes, while learning its landing chances from real flights is worth about
-\usd{3{,}400}. The lessons for us are to judge components by the decisions they change, to check that a
-probability improvement reaches the planner, to build baselines that share the agent's safety rules, to take the
-rules from the domain and test the simulator against real outcomes, to commit the analysis before scoring, and to
-keep one winter unseen.
+In the strict simulator, a shared freezing-precipitation assumption and five fuel emergencies accounted for
+most of the agent's mean-regret advantage. JEV recommended diversion more often and incurred higher costs
+when its first actions were replayed. Flight records showed that landings occurred under conditions the strict
+simulator treated as automatic failures. In the traffic-informed simulator with shared safety rules, the
+agent's mean-regret advantage over the goal-based baseline was about \usd{300} per scenario after two post hoc
+changes. Learning landing probabilities from flight records yielded a larger reduction of about \usd{3{,}400}
+per scenario. The smaller policy advantage was uncertain when the analysis was restricted to scenarios with
+observed traffic outcomes.
+
+The refinement experiments also showed that better probability scores can yield little change in replay cost.
+Evaluating a planner therefore requires tracing predictive changes through to decisions, comparing policies
+under the same rules, and checking replay assumptions against observed outcomes. An untouched test period
+would be needed to confirm the reported effect sizes.
 
 \paragraph{Reproducibility and use of AI assistance} All numbers in this paper are taken from the reports
 committed with the code or computed from them, except the JEV cost interval, which is quoted from the pilot report.
 The figures and the analyses of \cref{sec:baselines,sec:jev} are regenerated from those reports (and, for
 \cref{fig:episode} and the freezing-precipitation split, the weather archive) by the scripts in the repository's
 \texttt{paper/figures} folder; the JEV results use only cached answers. The BTS records are downloaded and reduced by a
-script in the repository and are not committed; the realistic world's evaluation, its plan and its logs are in
-\url{reports/world_eval}. The test suite (167 tests) includes the worked examples from the lectures. Large parts of the code and a first draft of this text were written with an AI coding
+script in the repository and are not committed; the realistic simulator's evaluation, its plan and its logs are in
+\url{reports/world_eval}. Large parts of the code and a first draft of this text were written with an AI coding
 assistant, and an AI reviewer's critique prompted this revision; the authors are responsible for the content.
 
 \bibliographystyle{IEEEtran}

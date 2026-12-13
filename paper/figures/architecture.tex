@@ -10,20 +10,18 @@
                 font=\scriptsize},
     arr/.style={-{Stealth[length=1.8mm]}, thick, draw=inkdark},
     lab/.style={font=\scriptsize, align=center, text=inkdark},
-    wk/.style={},
   ]
-  \newcommand{\wk}[1]{\textcolor{agentblue}{\scriptsize\bfseries (#1)}}
   % columns (x, mm) and rows (y, mm)
-  \node[env=21mm] (data) at (0,0) {\textbf{Reports as of $t$}\\METAR, TAF,\\PIREP, runways \wk{W9}};
-  \node[box=31mm] (hsmm) at (37mm, 13.5mm) {\textbf{Weather belief}\\semi-Markov model, TAF\\as sensor, BLM hazard \wk{W11}};
-  \node[box=31mm] (bn)   at (37mm, 0)      {\textbf{Missed-approach risk}\\Bayesian network \wk{W10}};
-  \node[box=31mm] (alt)  at (37mm,-13.5mm) {\textbf{Alternates}\\forward chaining, A* \wk{W2, W7}};
-  \node[box=21mm] (shield) at (74mm, 0) {\textbf{Rule book}\\removes forbidden\\actions \wk{W6}};
-  \node[box=27mm] (plan) at (110mm, 0) {\textbf{Expectimax}\\15-min epochs, utility\\$R(1-e^{-x/R})$ \wk{W4, W12}};
-  \node[aux=27mm] (xchk) at (110mm,-15mm) {minimax/$\alpha\beta$, MCTS, AND-OR plan, VPI: cross-checks only (W3, W4, W12)};
-  \node[env=21mm] (envr) at (150mm, 0) {\textbf{Replay}\\\textbf{environment}\\observed weather \wk{W1}};
+  \node[env=21mm] (data) at (0,0) {\textbf{Reports as of $t$}\\METAR, TAF,\\PIREP, runways};
+  \node[box=31mm] (hsmm) at (37mm, 13.5mm) {\textbf{Weather belief}\\semi-Markov model, TAF\\as observation, BLM hazard};
+  \node[box=31mm] (bn)   at (37mm, 0)      {\textbf{Missed-approach risk}\\Bayesian network};
+  \node[box=31mm] (alt)  at (37mm,-13.5mm) {\textbf{Alternates}\\forward chaining, $A^*$};
+  \node[box=21mm] (shield) at (74mm, 0) {\textbf{Rule book}\\removes forbidden\\actions};
+  \node[box=27mm] (plan) at (110mm, 0) {\textbf{Expectimax}\\15-min steps, utility\\$R(1-e^{-x/R})$};
+  \node[aux=27mm] (xchk) at (110mm,-15mm) {minimax/$\alpha\beta$, MCTS, AND-OR plan, VPI: cross-checks only};
+  \node[env=21mm] (envr) at (150mm, 0) {\textbf{Replay}\\\textbf{environment}\\observed weather};
   \node[aux=21mm] (oracle) at (150mm,-15mm) {hindsight oracle $\to$ regret, CVaR$_{95}$, bootstrap};
-  \node[aux=21mm] (jev) at (0,-17mm) {\textbf{JEV} second opinion: same cited evidence, advisory only (W9)};
+  \node[aux=21mm] (jev) at (0,-17mm) {\textbf{JEV} second opinion: same cited evidence, advisory only};
   \draw[arr, dashed, draw=inkgrey] (data.south) -- (jev.north);
   % data -> models
   \coordinate (fork) at (17.5mm, 0);
@@ -37,11 +35,11 @@
   \draw[thick, draw=inkdark] (alt.east) -| (join);
   \draw[arr] (bn.east) -- (shield.west);
   % shield -> planner -> environment
-  \draw[arr] (shield.east) -- node[lab, above] {legal\\actions} (plan.west);
-  \draw[arr] (plan.east) -- node[lab, above] {approach,\\hold or\\divert} (envr.west);
+  \draw[arr] (shield.east) -- node[lab, above] {allowed\\actions} (plan.west);
+  \draw[arr] (plan.east) -- node[lab, above] {approach,\\hold, or\\divert} (envr.west);
   \draw[arr, dashed, draw=inkgrey] (plan.south) -- (xchk.north);
   \draw[arr, dashed, draw=inkgrey] (envr.south) -- (oracle.north);
   % feedback loop above everything
-  \draw[arr] (envr.north) -- ++(0, 16mm) -| node[lab, pos=0.25, above] {15 minutes later: new reports become visible}
+  \draw[arr] (envr.north) -- ++(0, 19mm) -| node[lab, pos=0.25, above] {Next 15-minute step: newly issued reports become available}
         (data.north);
 \end{tikzpicture}
