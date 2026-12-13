@@ -395,7 +395,7 @@ def fig_jev() -> None:
     save(fig, "fig_jev")
 
 
-# ------------------------------------------------------------------ Fig: waiting for the next weather update (W12)
+# ------------------------------------------------------------------ Fig: waiting for the next weather update
 UPD_FOLDS = FOLDS + ["headline"]
 
 
@@ -628,18 +628,25 @@ def fig_bts() -> None:
     save(fig, "fig_bts")
 
 
-# ------------------------------------------------------------------ Fig: the realistic world
+# ------------------------------------------------------------------ Fig: the realistic simulator
 def fig_world() -> None:
-    """Learned availability below CAT I (a), pooled regret in both worlds (b), paired differences (c).
-    Reads reports/world_eval (first scoring and the post-hoc re-run); (a) also the local availability table,
-    and writes the numbers it plots to reports/world_eval/learned_rates_headline.json."""
+    """Plot learned availability and the prespecified and post hoc replay results."""
     sys.path.insert(0, str(ROOT))
     import os
     os.environ.setdefault("FLIGHT_TRAIN_END", "2026-02-01 00:00")
     from flight_agent import world as W
-    tab = W.relative_availability(W._availability(), before="2026-02-01 00:00")
-    (REP / "world_eval" / "learned_rates_headline.json").write_text(json.dumps(
-        {f"{s}|{c}": round(v, 4) for (s, c), v in tab.items()}, indent=1))
+    rates_path = REP / "world_eval" / "learned_rates_headline.json"
+    try:
+        availability = W._availability()
+    except FileNotFoundError:
+        rates = json.loads(rates_path.read_text())
+        tab = {tuple(key.split("|", 1)): rate for key, rate in rates.items()}
+    else:
+        tab = W.relative_availability(availability, before="2026-02-01 00:00")
+        rates_path.write_text(json.dumps(
+            {f"{station}|{category}": round(rate, 4) for (station, category), rate in tab.items()},
+            indent=1,
+        ))
     post = json.loads((REP / "world_eval" / "summary.json").read_text())
     first = json.loads((REP / "world_eval" / "first_scoring" / "summary.json").read_text())
 
@@ -677,9 +684,9 @@ def fig_world() -> None:
                         ha="left", fontsize=5.2, color=INK)
     ax.set_yticks(y, [l for _, l in rows], fontsize=6)
     ax.set_xlim(0, 15.5)
-    ax.set_xlabel("Mean regret, \\$k per flight (1,120 test flights)", fontsize=6.5)
-    ax.plot([], [], "o", color=AGENT, ms=4, label="realistic world")
-    ax.plot([], [], "s", color=C2, ms=4, label="strict world")
+    ax.set_xlabel("Mean regret, \\$k per scenario (n = 1,120)", fontsize=6.5)
+    ax.plot([], [], "o", color=AGENT, ms=4, label="Realistic simulator")
+    ax.plot([], [], "s", color=C2, ms=4, label="Strict simulator")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), fontsize=5.6, handletextpad=0.2, ncol=2)
     ax.grid(axis="y", visible=False)
     ax.set_title("(b) Regret after the fixes", pad=3, fontsize=7)
@@ -714,7 +721,7 @@ def fig_world() -> None:
     ax.plot([], [], "o", color=AGENT, ms=3.8, label="after the fixes (post hoc)")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), fontsize=5.4, handletextpad=0.2, ncol=2)
     ax.grid(axis="y", visible=False)
-    ax.set_title("(c) Realistic world, paired, 95% storm-day CI", pad=3, fontsize=7)
+    ax.set_title("(c) Realistic simulator, paired, 95% CI", pad=3, fontsize=7)
     fig.tight_layout(w_pad=0.6)
     save(fig, "fig_world")
 
