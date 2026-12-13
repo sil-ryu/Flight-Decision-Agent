@@ -76,6 +76,11 @@ What did **not** help:
 
 Details are in [Evaluation](#evaluation).
 
+**In a realistic world** whose rules come from the regulations and whose approach outcomes come from real flights,
+and against baselines that share the agent's rule book, the lead shrinks to $286 per flight [$36, $569] after two
+post-hoc fixes. Learning landing chances from real flights is worth $3,414 per flight
+([details](#a-realistic-world-from-real-flights)).
+
 ## Quick start
 
 Requires Python 3.12.
@@ -404,6 +409,50 @@ scheduled arrival time. Then (`python -m flight_agent.evaluation.bts_eval learn 
   only 24 real flights diverted, no more often where the agent diverted (1.5%) than where it held (2.2%). The
   agent's mean P(land if it holds) was 0.35; 98% of the real flights landed.
 
+### A realistic world from real flights
+
+The real-flight check showed that the simulator's two strictest rules (no landing below CAT I, none in freezing
+precipitation) are not how real operations work, and that most of the agent's lead rests on them. So there is now a
+second world, chosen with `FLIGHT_WORLD=realistic` (`flight_agent/world.py`); the original is `strict`, the default.
+The literature review behind it is [`reports/Realistic landing rules from real flights.md`](reports/Realistic%20landing%20rules%20from%20real%20flights.md).
+
+- **Rules from the regulations (Week 6).** An approach may start while the visibility is at least the airport's lowest
+  charted minimum: 1/8 SM at the seven CAT III airports (BOS, JFK, EWR, BDL, ORH, PVD, MHT), 1/4 SM at the other five.
+  There's no ceiling test and no freezing-precipitation ban; the severe-icing PIREP ban stays. In both worlds an
+  approach also needs fuel for a possible missed approach (15 min).
+- **Outcomes from real flights.** Below CAT I or in freezing precipitation, an approach succeeds if real flights
+  landed while that report was the latest, and fails if flights were due and none landed
+  (`python -m flight_agent.data.availability` builds `processed/airport_availability.parquet` from the BTS records).
+  A window with no traffic takes the status of the nearest window with traffic in the same bad-weather spell, up to
+  2 hours away; otherwise a draw fixed by (airport, report time) against the airport's learned availability decides.
+- **The agent learns its landing chances from real flights (Week 10)**, only from months before the cut-off, and
+  treats a missed approach as evidence that the airport is closed until the next report.
+- **Fair baselines**: `rule-book reflex` and `rule-book goal-based (TAF)` use the agent's own rule book.
+
+The evaluation followed an analysis plan committed before scoring
+([`reports/world_eval/ANALYSIS_PLAN.md`](reports/world_eval/ANALYSIS_PLAN.md)); results are in
+[`reports/world_eval/summary.md`](reports/world_eval/summary.md). As planned, the agent's lead over the fairest
+baseline came entirely from seven baseline fuel emergencies (see `reports/world_eval/first_scoring/`). Two fixes
+made after seeing that (the missed-approach fuel rule and the persistence rule) are therefore reported as post hoc:
+
+| Realistic world, 1,120 test flights | Mean regret | Fuel emergencies | Lands at destination |
+|---|---|---|---|
+| **utility-based (full agent)** | **$681** | 0 | 93.9% |
+| rule-book goal-based (TAF) | $967 | 0 | 93.4% |
+| rule-book reflex | $1,082 | 0 | 93.0% |
+| same agent, expert BN below minimums | $4,095 | 0 | 84.6% |
+| original agent (strict rules) | $6,028 | 0 | 79.4% |
+| goal-based (TAF), original | $11,110 | 3 | 81.9% |
+
+- The agent beats the fairest baseline by **$286 per flight [$36, $569]**. The difference isn't significant on flights
+  decided only by observed traffic ($212 [−$93, $572]) or with 20% more availability in empty windows.
+- Learning landing chances from real flights is worth **$3,414 per flight [$2,686, $4,156]**.
+- With the original rules, a baseline that shares the agent's rule book comes within $1,145 [$724, $1,608] of it.
+- Re-tuning the risk settings on training flights changed no decision; the defaults stay.
+
+Re-run: `bash reports/world_eval/tune_all.sh`, `bash reports/world_eval/eval_all.sh`, then
+`python -m flight_agent.evaluation.world_analysis` (about 3.5 h on a laptop).
+
 ## JEV second opinion
 
 JEV (TypeSafe) is a decision model that returns probabilities for typed questions. The agent uses it as an
@@ -446,6 +495,9 @@ and reports decision agreement and replay cost separately. Run
 | `FLIGHT_COVARIATE_HAZARD` | `1` | `0` goes back to the age-only duration hazard for below-minimums weather (item 5) |
 | `FLIGHT_POOLING` | `0` | `1` uses the per-airport weather models instead of one shared model (item 4; off because it did not pay) |
 | `FLIGHT_ORDERED_LOGIT` | `0` | `1` tilts the transition rows by the current conditions (item 8; off because it did not pay) |
+| `FLIGHT_WORLD` | `strict` | `realistic`: rules from the regulations, approach outcomes from real flights, landing chances learned from them |
+| `FLIGHT_WORLD_FALLBACK_SCALE` | `1` | stress test: scales the realistic simulator's availability in windows with no traffic |
+| `FLIGHT_WORLD_PERSISTENCE` | `1` | `0` lets the table decide every no-traffic window, instead of the nearest observed window of the same spell |
 | `FLIGHT_POLICY_TUNING` | `1` | `0` ignores a tuned risk tolerance / hold penalty (item 6; only applied if the tuning adopted one) |
 | `JEV_API_KEY` | none | enables the JEV second opinion |
 
@@ -489,3 +541,7 @@ Measured run times:
   landed. The utility-based agent never does this.
 - The network contains only the 12 airports with weather data, and costs are assumptions, not airline figures.
 - The ML-ready tables cover 2025-26 only. The agent itself reads all eleven winters from the raw files.
+- The realistic world is an estimate. BTS covers US domestic carriers only, and cancelled flights never try to land,
+  so an empty window is weak evidence of a closure. 29% of test flights still pass a window that the simulator's
+  table decides. The visibility floors assume authorized CAT II/III crews and ignore tower hours. Its two fixes were
+  made after its first scoring, and no test winter remains unseen.

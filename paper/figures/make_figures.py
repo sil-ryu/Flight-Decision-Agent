@@ -628,7 +628,99 @@ def fig_bts() -> None:
     save(fig, "fig_bts")
 
 
+# ------------------------------------------------------------------ Fig: the realistic world
+def fig_world() -> None:
+    """Learned availability below CAT I (a), pooled regret in both worlds (b), paired differences (c).
+    Reads reports/world_eval (first scoring and the post-hoc re-run); (a) also the local availability table,
+    and writes the numbers it plots to reports/world_eval/learned_rates_headline.json."""
+    sys.path.insert(0, str(ROOT))
+    import os
+    os.environ.setdefault("FLIGHT_TRAIN_END", "2026-02-01 00:00")
+    from flight_agent import world as W
+    tab = W.relative_availability(W._availability(), before="2026-02-01 00:00")
+    (REP / "world_eval" / "learned_rates_headline.json").write_text(json.dumps(
+        {f"{s}|{c}": round(v, 4) for (s, c), v in tab.items()}, indent=1))
+    post = json.loads((REP / "world_eval" / "summary.json").read_text())
+    first = json.loads((REP / "world_eval" / "first_scoring" / "summary.json").read_text())
+
+    fig, axs = plt.subplots(1, 3, figsize=(PAGE_W, 2.75), gridspec_kw={"width_ratios": [0.9, 1.1, 1.15]})
+    # (a) relative availability below CAT I, by airport
+    ax = axs[0]
+    st = sorted({s for s, _ in tab}, key=lambda s: -tab[(s, "BLM")])
+    y = np.arange(len(st))[::-1]
+    for yi, s in zip(y, st):
+        cat3 = s in W.CAT3_AIRPORTS
+        ax.plot([tab[(s, "BLM")]], [yi], "o", color=AGENT if cat3 else C2, ms=4.5)
+        ax.plot([tab[(s, "ok+FZ")]], [yi], "^", color=AGENT if cat3 else C2, ms=4, mfc="white")
+    ax.set_yticks(y, [s[1:] for s in st], fontsize=6)
+    ax.set_xlim(0.3, 1.02)
+    ax.set_xlabel("Landing chance relative to ordinary weather", fontsize=6.5)
+    ax.plot([], [], "o", color=AGENT, ms=4, label="CAT III airport, below CAT I")
+    ax.plot([], [], "o", color=C2, ms=4, label="SA CAT I/II airport, below CAT I")
+    ax.plot([], [], "^", color=INK2, ms=4, mfc="white", label="freezing precip., above CAT I")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.17), fontsize=5.4, handletextpad=0.2, ncol=1)
+    ax.set_title("(a) Learned from real flights\n(before Feb 2026)", pad=3, fontsize=7)
+    # (b) pooled mean regret, both worlds (post-hoc run)
+    ax = axs[1]
+    rows = [("utility-based (full agent)", "Full agent"), ("rule-book goal-based (TAF)", "Rule-book goal (TAF)"),
+            ("rule-book reflex", "Rule-book reflex"),
+            ("utility-based, expert BN below minimums (ablation)", "Agent, expert BN"),
+            ("utility-based, strict rules (ablation)", "Agent, strict rules"),
+            ("goal-based (TAF)", "Goal-based (TAF)"), ("simple reflex", "Simple reflex")]
+    y = np.arange(len(rows))[::-1]
+    for yi, (key, lab) in zip(y, rows):
+        for world, col, mk, dy in (("realistic", AGENT, "o", 0.13), ("strict", C2, "s", -0.13)):
+            v = post["descriptive"][world]["pooled"].get(key)
+            if v:
+                ax.plot([v["mean_regret_usd"] / 1000], [yi + dy], mk, color=col, ms=4)
+                ax.text(v["mean_regret_usd"] / 1000 + 0.45, yi + dy, f"{v['mean_regret_usd']:,}", va="center",
+                        ha="left", fontsize=5.2, color=INK)
+    ax.set_yticks(y, [l for _, l in rows], fontsize=6)
+    ax.set_xlim(0, 15.5)
+    ax.set_xlabel("Mean regret, \\$k per flight (1,120 test flights)", fontsize=6.5)
+    ax.plot([], [], "o", color=AGENT, ms=4, label="realistic world")
+    ax.plot([], [], "s", color=C2, ms=4, label="strict world")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), fontsize=5.6, handletextpad=0.2, ncol=2)
+    ax.grid(axis="y", visible=False)
+    ax.set_title("(b) Regret after the fixes", pad=3, fontsize=7)
+    # (c) paired differences, first scoring vs re-run
+    ax = axs[2]
+    sec = lambda res, world, base: next(s for s in res["secondary"] if s["world"] == world and s["baseline"] == base)
+    items = [("vs rule-book goal (primary)", first["primary"], post["primary"]),
+             ("vs rule-book reflex", sec(first, "realistic", "rule-book reflex"), sec(post, "realistic", "rule-book reflex")),
+             ("vs itself, expert BN", sec(first, "realistic", "utility-based, expert BN below minimums (ablation)"),
+              sec(post, "realistic", "utility-based, expert BN below minimums (ablation)")),
+             ("vs itself, strict rules", sec(first, "realistic", "utility-based, strict rules (ablation)"),
+              sec(post, "realistic", "utility-based, strict rules (ablation)")),
+             ("primary, availability x0.8", first["stress_test"]["realistic_x0.8"], post["stress_test"]["realistic_x0.8"]),
+             ("primary, availability x1.2", first["stress_test"]["realistic_x1.2"], post["stress_test"]["realistic_x1.2"]),
+             ("primary, observed windows", first["split_by_fallback"]["observed_only"],
+              post["split_by_fallback"]["observed_only"])]
+    y = np.arange(len(items))[::-1]
+    for yi, (lab, a, b) in zip(y, items):
+        for r, col, mk, dy in ((a, INK2, "s", -0.14), (b, AGENT, "o", 0.14)):
+            m, lo, hi = r["mean"] / 1000, r["ci95"][0] / 1000, r["ci95"][1] / 1000
+            ax.plot([lo, hi], [yi + dy] * 2, color=col, lw=1.0)
+            ax.plot([m], [yi + dy], mk, color=col, ms=3.8, mfc="white" if col == INK2 else col)
+        ax.text(1.02, yi, f"{b['mean']:,.0f}\n[{b['ci95'][0]:,.0f}, {b['ci95'][1]:,.0f}]", va="center",
+                ha="left", fontsize=5.0, color=INK, transform=ax.get_yaxis_transform(), linespacing=1.0)
+    ax.axvline(0, color=INK2, lw=0.6)
+    ax.set_xscale("symlog", linthresh=1)
+    ax.set_xlim(-0.5, 32)
+    ax.set_xticks([0, 1, 3, 10, 30], ["0", "1", "3", "10", "30"])
+    ax.set_yticks(y, [l for l, _, _ in items], fontsize=6)
+    ax.set_xlabel("Their regret minus the agent's, \\$k (symlog)", fontsize=6.5)
+    ax.plot([], [], "s", color=INK2, ms=3.8, mfc="white", label="first scoring (as planned)")
+    ax.plot([], [], "o", color=AGENT, ms=3.8, label="after the fixes (post hoc)")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), fontsize=5.4, handletextpad=0.2, ncol=2)
+    ax.grid(axis="y", visible=False)
+    ax.set_title("(c) Realistic world, paired, 95% storm-day CI", pad=3, fontsize=7)
+    fig.tight_layout(w_pad=0.6)
+    save(fig, "fig_world")
+
+
 if __name__ == "__main__":
+    fig_world()
     fig_bts()
     fig_update()
     fig_jev_update()
