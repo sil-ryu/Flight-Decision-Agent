@@ -14,6 +14,7 @@ import streamlit as st
 
 from flight_agent import config as C
 from flight_agent.__main__ import COURSE_MAP
+from flight_agent.data.report_codes import explain_report
 from flight_agent.visuals import bayes_network_dot, search_tree_dot
 
 SERIES_1, SERIES_2 = "#257de0", "#f47230"      # validated categorical slots 1-2 (dataviz palette)
@@ -262,6 +263,19 @@ decision_tab, *step_tabs, replay, course = st.tabs(
 )
 
 
+def render_weather_report(label: str, kind: str, report: str | None, unavailable: str) -> None:
+    with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
+        st.markdown(label, width="content")
+        explain = st.toggle(f"Explain {kind}", key=f"explain_{kind.lower()}", disabled=not report,
+                            label_visibility="collapsed")
+
+    if explain and report:
+        fields = pd.DataFrame(explain_report(report), columns=["Code", "Meaning"])
+        st.table(fields.set_index("Code"), border="horizontal")
+    else:
+        st.code(report or unavailable, language=None)
+
+
 def render_step(step: int):
     st.subheader(f"Step {step + 1} of {len(STEPS)} · {STEPS[step][1]}")
 
@@ -277,10 +291,10 @@ def render_step(step: int):
         col3.metric("Nearby pilot reports", reports["pireps_nearby"])
         st.caption("Landing minimums are the cloud-height and visibility limits used by this simulator.")
         with st.expander("Original weather reports"):
-            st.write("Airport observation (METAR)")
-            st.code(reports["metar"] or "No observation available.", language=None)
-            st.write("Airport forecast at the approach time (TAF)")
-            st.code(reports["taf_at_eta"] or "No forecast available for this time.", language=None)
+            render_weather_report("Airport observation (METAR)", "METAR", reports["metar"],
+                                  "No observation available.")
+            render_weather_report("Airport forecast at the approach time (TAF)", "TAF", reports["taf_at_eta"],
+                                  "No forecast available for this time.")
 
     elif step == 1:
         f = det["forecast"]
