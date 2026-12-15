@@ -1,0 +1,1352 @@
+{
+  "hardware_and_versions": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+    "logical_cores": 16,
+    "ram_gb": 15.7,
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "pyarrow": "26.0.1",
+      "matplotlib": "3.11.2",
+      "requests": "2.34.2",
+      "pytest": "9.2.0",
+      "streamlit": "1.68.0"
+    }
+  },
+  "seeds": {
+    "scenario_sampling_headline_seed": 7,
+    "scenario_sampling_test_offset": 8,
+    "scenario_sampling_rolling_default": 7,
+    "learning_agent_tuning_seed": 7,
+    "block_bootstrap_seed": 0,
+    "block_bootstrap_resamples": 10000,
+    "hmm_temper_calibration_seed": 1,
+    "duration_model_check_seed": 11,
+    "calibration_data_seed": 41,
+    "jev_pilot_bootstrap_seed": 0,
+    "reliability_cv_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "realistic_world_fallback_draw": "SHA-256(station|YYYY-MM-DD HH:MM)"
+  },
+  "runtime_and_nodes": {
+    "strict": {
+      "n_decisions": 120,
+      "total_ms": {
+        "mean": 807.92,
+        "median": 780.88,
+        "p95": 1160.8,
+        "max": 4128.47
+      },
+      "stages_mean_ms": {
+        "knowledge_graph": 226.96,
+        "fol_alternates": 51.51,
+        "search": 249.68,
+        "hmm": 75.42,
+        "bayes_net": 2.52,
+        "logic": 0.62,
+        "expectimax": 72.03,
+        "week12": 124.59
+      },
+      "astar_nodes_expanded": {
+        "mean": 4.39,
+        "median": 4.0,
+        "max": 9
+      },
+      "expectimax_memo_states": {
+        "mean": 418.2,
+        "median": 392.5,
+        "max": 1059
+      },
+      "expectimax_solve_calls": {
+        "mean": 6425.2,
+        "median": 5566.0,
+        "max": 24133
+      },
+      "full_crosschecks_n20": {
+        "total_ms_mean": 2763.1,
+        "total_ms_median": 2578.4,
+        "minimax_nodes_mean": 38.8,
+        "minimax_pruned_mean": 0.3
+      }
+    },
+    "realistic": {
+      "n_decisions": 120,
+      "total_ms": {
+        "mean": 807.28,
+        "median": 809.16,
+        "p95": 1112.32,
+        "max": 1608.1
+      },
+      "stages_mean_ms": {
+        "knowledge_graph": 230.35,
+        "fol_alternates": 23.59,
+        "search": 261.87,
+        "hmm": 76.97,
+        "bayes_net": 2.59,
+        "logic": 0.66,
+        "expectimax": 78.87,
+        "week12": 127.74
+      },
+      "astar_nodes_expanded": {
+        "mean": 4.39,
+        "median": 4.0,
+        "max": 9
+      },
+      "expectimax_memo_states": {
+        "mean": 418.2,
+        "median": 392.5,
+        "max": 1059
+      },
+      "expectimax_solve_calls": {
+        "mean": 6511.7,
+        "median": 5459.0,
+        "max": 28468
+      },
+      "full_crosschecks_n20": {
+        "total_ms_mean": 2353.1,
+        "total_ms_median": 2298.5,
+        "minimax_nodes_mean": 38.4,
+        "minimax_pruned_mean": 0.4
+      }
+    }
+  },
+  "rescore_sweep": {
+    "strict_rolling_1000": {
+      "0": {
+        "simple reflex": {
+          "mean": 1269.496,
+          "ci95": [
+            726.2,
+            1848.286
+          ],
+          "p_bootstrap": 0.0
+        },
+        "model-based reflex": {
+          "mean": 995.763,
+          "ci95": [
+            484.282,
+            1555.821
+          ],
+          "p_bootstrap": 0.0
+        },
+        "goal-based (TAF)": {
+          "mean": 532.712,
+          "ci95": [
+            2.691,
+            1088.191
+          ],
+          "p_bootstrap": 0.0486
+        },
+        "learning (tuned thresholds)": {
+          "mean": 856.971,
+          "ci95": [
+            372.714,
+            1369.0
+          ],
+          "p_bootstrap": 0.0
+        }
+      },
+      "500000": {
+        "simple reflex": {
+          "mean": 3769.496,
+          "ci95": [
+            1644.654,
+            6441.399
+          ],
+          "p_bootstrap": 0.0
+        },
+        "model-based reflex": {
+          "mean": 3495.763,
+          "ci95": [
+            1390.122,
+            6159.778
+          ],
+          "p_bootstrap": 0.0
+        },
+        "goal-based (TAF)": {
+          "mean": 3032.712,
+          "ci95": [
+            909.546,
+            5699.323
+          ],
+          "p_bootstrap": 0.001
+        },
+        "learning (tuned thresholds)": {
+          "mean": 3356.971,
+          "ci95": [
+            1260.884,
+            6024.975
+          ],
+          "p_bootstrap": 0.0
+        }
+      },
+      "2000000": {
+        "simple reflex": {
+          "mean": 11269.496,
+          "ci95": [
+            3205.409,
+            21220.086
+          ],
+          "p_bootstrap": 0.0
+        },
+        "model-based reflex": {
+          "mean": 10995.763,
+          "ci95": [
+            2935.643,
+            20948.682
+          ],
+          "p_bootstrap": 0.0
+        },
+        "goal-based (TAF)": {
+          "mean": 10532.712,
+          "ci95": [
+            2461.525,
+            20460.171
+          ],
+          "p_bootstrap": 0.001
+        },
+        "learning (tuned thresholds)": {
+          "mean": 10856.971,
+          "ci95": [
+            2778.335,
+            20785.305
+          ],
+          "p_bootstrap": 0.0
+        }
+      },
+      "8000000": {
+        "simple reflex": {
+          "mean": 41269.496,
+          "ci95": [
+            9287.69,
+            80492.951
+          ],
+          "p_bootstrap": 0.0
+        },
+        "model-based reflex": {
+          "mean": 40995.763,
+          "ci95": [
+            8986.784,
+            80195.571
+          ],
+          "p_bootstrap": 0.0
+        },
+        "goal-based (TAF)": {
+          "mean": 40532.712,
+          "ci95": [
+            8499.962,
+            79734.052
+          ],
+          "p_bootstrap": 0.001
+        },
+        "learning (tuned thresholds)": {
+          "mean": 40856.971,
+          "ci95": [
+            8835.297,
+            80158.796
+          ],
+          "p_bootstrap": 0.0
+        }
+      }
+    },
+    "realistic_prespecified_1120": {
+      "0": {
+        "rule-book goal-based (TAF)": {
+          "mean": 150.246,
+          "ci95": [
+            -39.645,
+            355.077
+          ],
+          "p_bootstrap": 0.1172
+        },
+        "rule-book reflex": {
+          "mean": 336.468,
+          "ci95": [
+            63.095,
+            644.831
+          ],
+          "p_bootstrap": 0.0112
+        }
+      },
+      "500000": {
+        "rule-book goal-based (TAF)": {
+          "mean": 3275.246,
+          "ci95": [
+            1009.235,
+            6153.971
+          ],
+          "p_bootstrap": 0.0002
+        },
+        "rule-book reflex": {
+          "mean": 3461.468,
+          "ci95": [
+            1202.291,
+            6322.504
+          ],
+          "p_bootstrap": 0.0
+        }
+      },
+      "2000000": {
+        "rule-book goal-based (TAF)": {
+          "mean": 12650.246,
+          "ci95": [
+            3693.617,
+            24113.022
+          ],
+          "p_bootstrap": 0.0002
+        },
+        "rule-book reflex": {
+          "mean": 12836.468,
+          "ci95": [
+            3880.619,
+            24268.805
+          ],
+          "p_bootstrap": 0.0
+        }
+      },
+      "8000000": {
+        "rule-book goal-based (TAF)": {
+          "mean": 50150.246,
+          "ci95": [
+            14297.389,
+            96117.313
+          ],
+          "p_bootstrap": 0.0002
+        },
+        "rule-book reflex": {
+          "mean": 50336.468,
+          "ci95": [
+            14518.256,
+            96231.151
+          ],
+          "p_bootstrap": 0.0
+        }
+      }
+    },
+    "realistic_posthoc_1120": {
+      "0": {
+        "rule-book goal-based (TAF)": {
+          "mean": 285.571,
+          "ci95": [
+            35.643,
+            569.426
+          ],
+          "p_bootstrap": 0.0268
+        },
+        "rule-book reflex": {
+          "mean": 401.122,
+          "ci95": [
+            81.335,
+            759.243
+          ],
+          "p_bootstrap": 0.0122
+        }
+      },
+      "500000": {
+        "rule-book goal-based (TAF)": {
+          "mean": 285.571,
+          "ci95": [
+            35.643,
+            569.426
+          ],
+          "p_bootstrap": 0.0268
+        },
+        "rule-book reflex": {
+          "mean": 401.122,
+          "ci95": [
+            81.335,
+            759.243
+          ],
+          "p_bootstrap": 0.0122
+        }
+      },
+      "2000000": {
+        "rule-book goal-based (TAF)": {
+          "mean": 285.571,
+          "ci95": [
+            35.643,
+            569.426
+          ],
+          "p_bootstrap": 0.0268
+        },
+        "rule-book reflex": {
+          "mean": 401.122,
+          "ci95": [
+            81.335,
+            759.243
+          ],
+          "p_bootstrap": 0.0122
+        }
+      },
+      "8000000": {
+        "rule-book goal-based (TAF)": {
+          "mean": 285.571,
+          "ci95": [
+            35.643,
+            569.426
+          ],
+          "p_bootstrap": 0.0268
+        },
+        "rule-book reflex": {
+          "mean": 401.122,
+          "ci95": [
+            81.335,
+            759.243
+          ],
+          "p_bootstrap": 0.0122
+        }
+      }
+    }
+  },
+  "bootstrap_sensitivity": {
+    "strict_rolling": {
+      "all_1000_E2M": {
+        "simple reflex": {
+          "n": 1000,
+          "n_nonzero": 166,
+          "mean": {
+            "est": 11269.5,
+            "ci95": [
+              3205.4,
+              21220.1
+            ]
+          },
+          "trimmed_mean_5pct": {
+            "est": -20.5,
+            "ci95": [
+              -124.0,
+              401.9
+            ]
+          },
+          "trimmed_mean_10pct": {
+            "est": 0.0,
+            "ci95": [
+              -1.8,
+              0.0
+            ]
+          },
+          "median_all": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "nonzero_mean": 67888.5,
+          "nonzero_median": -280.0
+        },
+        "model-based reflex": {
+          "n": 1000,
+          "n_nonzero": 160,
+          "mean": {
+            "est": 10995.8,
+            "ci95": [
+              2935.6,
+              20948.7
+            ]
+          },
+          "trimmed_mean_5pct": {
+            "est": -2.1,
+            "ci95": [
+              -66.5,
+              130.2
+            ]
+          },
+          "trimmed_mean_10pct": {
+            "est": 0.0,
+            "ci95": [
+              -0.1,
+              0.0
+            ]
+          },
+          "median_all": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "nonzero_mean": 68723.5,
+          "nonzero_median": -13.9
+        },
+        "goal-based (TAF)": {
+          "n": 1000,
+          "n_nonzero": 162,
+          "mean": {
+            "est": 10532.7,
+            "ci95": [
+              2461.5,
+              20460.2
+            ]
+          },
+          "trimmed_mean_5pct": {
+            "est": 191.3,
+            "ci95": [
+              128.1,
+              301.6
+            ]
+          },
+          "trimmed_mean_10pct": {
+            "est": 44.3,
+            "ci95": [
+              0.7,
+              119.6
+            ]
+          },
+          "median_all": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "nonzero_mean": 65016.7,
+          "nonzero_median": 2625.0
+        },
+        "learning (tuned thresholds)": {
+          "n": 1000,
+          "n_nonzero": 158,
+          "mean": {
+            "est": 10857.0,
+            "ci95": [
+              2778.3,
+              20785.3
+            ]
+          },
+          "trimmed_mean_5pct": {
+            "est": 70.4,
+            "ci95": [
+              6.0,
+              179.7
+            ]
+          },
+          "trimmed_mean_10pct": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              4.7
+            ]
+          },
+          "median_all": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "nonzero_mean": 68715.0,
+          "nonzero_median": 721.5
+        }
+      },
+      "all_1000_E0": {
+        "simple reflex": {
+          "n": 1000,
+          "n_nonzero": 166,
+          "mean": {
+            "est": 1269.5,
+            "ci95": [
+              726.2,
+              1848.3
+            ]
+          },
+          "trimmed_mean_5pct": {
+            "est": -22.0,
+            "ci95": [
+              -124.5,
+              236.6
+            ]
+          },
+          "trimmed_mean_10pct": {
+            "est": 0.0,
+            "ci95": [
+              -1.8,
+              0.0
+            ]
+          },
+          "median_all": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "nonzero_mean": 7647.6,
+          "nonzero_median": -280.0
+        },
+        "model-based reflex": {
+          "n": 1000,
+          "n_nonzero": 160,
+          "mean": {
+            "est": 995.8,
+            "ci95": [
+              484.3,
+              1555.8
+            ]
+          },
+          "trimmed_mean_5pct": {
+            "est": -2.1,
+            "ci95": [
+              -66.5,
+              112.7
+            ]
+          },
+          "trimmed_mean_10pct": {
+            "est": 0.0,
+            "ci95": [
+              -0.1,
+              0.0
+            ]
+          },
+          "median_all": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "nonzero_mean": 6223.5,
+          "nonzero_median": -13.9
+        },
+        "goal-based (TAF)": {
+          "n": 1000,
+          "n_nonzero": 162,
+          "mean": {
+            "est": 532.7,
+            "ci95": [
+              2.7,
+              1088.2
+            ]
+          },
+          "trimmed_mean_5pct": {
+            "est": 191.3,
+            "ci95": [
+              128.1,
+              300.0
+            ]
+          },
+          "trimmed_mean_10pct": {
+            "est": 44.3,
+            "ci95": [
+              0.7,
+              119.6
+            ]
+          },
+          "median_all": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "nonzero_mean": 3288.3,
+          "nonzero_median": 2625.0
+        },
+        "learning (tuned thresholds)": {
+          "n": 1000,
+          "n_nonzero": 158,
+          "mean": {
+            "est": 857.0,
+            "ci95": [
+              372.7,
+              1369.0
+            ]
+          },
+          "trimmed_mean_5pct": {
+            "est": 70.4,
+            "ci95": [
+              6.0,
+              176.5
+            ]
+          },
+          "trimmed_mean_10pct": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              4.7
+            ]
+          },
+          "median_all": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "nonzero_mean": 5423.9,
+          "nonzero_median": 721.5
+        }
+      },
+      "common_995": {
+        "simple reflex": {
+          "n": 995,
+          "n_nonzero": 161,
+          "mean": {
+            "est": 1239.6,
+            "ci95": [
+              696.8,
+              1815.0
+            ]
+          },
+          "trimmed_mean_5pct": {
+            "est": -51.7,
+            "ci95": [
+              -136.0,
+              199.3
+            ]
+          },
+          "trimmed_mean_10pct": {
+            "est": 0.0,
+            "ci95": [
+              -1.9,
+              0.0
+            ]
+          },
+          "median_all": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "nonzero_mean": 7661.0,
+          "nonzero_median": -489.7
+        },
+        "model-based reflex": {
+          "n": 995,
+          "n_nonzero": 155,
+          "mean": {
+            "est": 964.5,
+            "ci95": [
+              459.3,
+              1521.9
+            ]
+          },
+          "trimmed_mean_5pct": {
+            "est": -18.8,
+            "ci95": [
+              -75.3,
+              67.1
+            ]
+          },
+          "trimmed_mean_10pct": {
+            "est": 0.0,
+            "ci95": [
+              -0.1,
+              0.0
+            ]
+          },
+          "median_all": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "nonzero_mean": 6191.5,
+          "nonzero_median": -62.7
+        },
+        "goal-based (TAF)": {
+          "n": 995,
+          "n_nonzero": 157,
+          "mean": {
+            "est": 499.1,
+            "ci95": [
+              -26.1,
+              1055.2
+            ]
+          },
+          "trimmed_mean_5pct": {
+            "est": 176.3,
+            "ci95": [
+              115.0,
+              262.8
+            ]
+          },
+          "trimmed_mean_10pct": {
+            "est": 31.6,
+            "ci95": [
+              0.0,
+              104.0
+            ]
+          },
+          "median_all": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "nonzero_mean": 3163.3,
+          "nonzero_median": 2625.0
+        },
+        "learning (tuned thresholds)": {
+          "n": 995,
+          "n_nonzero": 153,
+          "mean": {
+            "est": 825.0,
+            "ci95": [
+              343.2,
+              1335.6
+            ]
+          },
+          "trimmed_mean_5pct": {
+            "est": 55.3,
+            "ci95": [
+              -6.0,
+              132.2
+            ]
+          },
+          "trimmed_mean_10pct": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              1.1
+            ]
+          },
+          "median_all": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "nonzero_mean": 5365.3,
+          "nonzero_median": 687.7
+        }
+      },
+      "no_fz_976": {
+        "simple reflex": {
+          "n": 976,
+          "n_nonzero": 142,
+          "mean": {
+            "est": 790.3,
+            "ci95": [
+              367.2,
+              1236.4
+            ]
+          },
+          "trimmed_mean_5pct": {
+            "est": -72.8,
+            "ci95": [
+              -150.8,
+              -16.4
+            ]
+          },
+          "trimmed_mean_10pct": {
+            "est": 0.0,
+            "ci95": [
+              -1.9,
+              0.0
+            ]
+          },
+          "median_all": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "nonzero_mean": 5431.9,
+          "nonzero_median": -1410.1
+        },
+        "model-based reflex": {
+          "n": 976,
+          "n_nonzero": 136,
+          "mean": {
+            "est": 509.8,
+            "ci95": [
+              130.7,
+              927.7
+            ]
+          },
+          "trimmed_mean_5pct": {
+            "est": -39.3,
+            "ci95": [
+              -85.5,
+              -1.3
+            ]
+          },
+          "trimmed_mean_10pct": {
+            "est": 0.0,
+            "ci95": [
+              -0.1,
+              0.0
+            ]
+          },
+          "median_all": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "nonzero_mean": 3658.8,
+          "nonzero_median": -487.3
+        },
+        "goal-based (TAF)": {
+          "n": 976,
+          "n_nonzero": 138,
+          "mean": {
+            "est": 27.3,
+            "ci95": [
+              -384.0,
+              427.6
+            ]
+          },
+          "trimmed_mean_5pct": {
+            "est": 132.3,
+            "ci95": [
+              73.0,
+              197.3
+            ]
+          },
+          "trimmed_mean_10pct": {
+            "est": 3.0,
+            "ci95": [
+              0.0,
+              56.3
+            ]
+          },
+          "median_all": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "nonzero_mean": 193.2,
+          "nonzero_median": 2625.0
+        },
+        "learning (tuned thresholds)": {
+          "n": 976,
+          "n_nonzero": 134,
+          "mean": {
+            "est": 421.1,
+            "ci95": [
+              32.0,
+              823.0
+            ]
+          },
+          "trimmed_mean_5pct": {
+            "est": 13.1,
+            "ci95": [
+              -32.4,
+              60.5
+            ]
+          },
+          "trimmed_mean_10pct": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "median_all": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "nonzero_mean": 3067.1,
+          "nonzero_median": 87.4
+        }
+      }
+    },
+    "realistic_posthoc": {
+      "rule-book goal-based (TAF)": {
+        "n": 1120,
+        "n_nonzero": 59,
+        "mean": {
+          "est": 285.6,
+          "ci95": [
+            35.6,
+            569.4
+          ]
+        },
+        "trimmed_mean_5pct": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "trimmed_mean_10pct": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "median_all": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "nonzero_mean": 5421.0,
+        "nonzero_median": 2625.0
+      },
+      "rule-book reflex": {
+        "n": 1120,
+        "n_nonzero": 63,
+        "mean": {
+          "est": 401.1,
+          "ci95": [
+            81.3,
+            759.2
+          ]
+        },
+        "trimmed_mean_5pct": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "trimmed_mean_10pct": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "median_all": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "nonzero_mean": 7131.1,
+        "nonzero_median": 2867.5
+      },
+      "utility-based, expert BN below minimums (ablation)": {
+        "n": 1120,
+        "n_nonzero": 230,
+        "mean": {
+          "est": 3413.6,
+          "ci95": [
+            2685.8,
+            4156.0
+          ]
+        },
+        "trimmed_mean_5pct": {
+          "est": 2022.3,
+          "ci95": [
+            1264.4,
+            2832.9
+          ]
+        },
+        "trimmed_mean_10pct": {
+          "est": 271.5,
+          "ci95": [
+            119.8,
+            949.7
+          ]
+        },
+        "median_all": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "nonzero_mean": 16622.9,
+        "nonzero_median": 7875.0
+      },
+      "utility-based, strict rules (ablation)": {
+        "n": 1120,
+        "n_nonzero": 262,
+        "mean": {
+          "est": 5347.1,
+          "ci95": [
+            4466.9,
+            6229.8
+          ]
+        },
+        "trimmed_mean_5pct": {
+          "est": 3991.1,
+          "ci95": [
+            3055.5,
+            4952.7
+          ]
+        },
+        "trimmed_mean_10pct": {
+          "est": 2197.4,
+          "ci95": [
+            1166.5,
+            3250.2
+          ]
+        },
+        "median_all": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "nonzero_mean": 22858.0,
+        "nonzero_median": 35765.0
+      }
+    },
+    "realistic_prespecified": {
+      "rule-book goal-based (TAF)": {
+        "n": 1120,
+        "n_nonzero": 57,
+        "mean": {
+          "est": 12650.2,
+          "ci95": [
+            3693.6,
+            24113.0
+          ]
+        },
+        "trimmed_mean_5pct": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "trimmed_mean_10pct": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "median_all": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "nonzero_mean": 248566.2,
+        "nonzero_median": 3898.9
+      },
+      "rule-book reflex": {
+        "n": 1120,
+        "n_nonzero": 61,
+        "mean": {
+          "est": 12836.5,
+          "ci95": [
+            3880.6,
+            24268.8
+          ]
+        },
+        "trimmed_mean_5pct": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "trimmed_mean_10pct": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "median_all": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "nonzero_mean": 235686.0,
+        "nonzero_median": 4125.0
+      },
+      "utility-based, expert BN below minimums (ablation)": {
+        "n": 1120,
+        "n_nonzero": 230,
+        "mean": {
+          "est": 3723.8,
+          "ci95": [
+            2976.6,
+            4475.7
+          ]
+        },
+        "trimmed_mean_5pct": {
+          "est": 2248.6,
+          "ci95": [
+            1464.1,
+            3081.5
+          ]
+        },
+        "trimmed_mean_10pct": {
+          "est": 353.1,
+          "ci95": [
+            154.4,
+            1214.5
+          ]
+        },
+        "median_all": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "nonzero_mean": 18133.3,
+        "nonzero_median": 10500.0
+      },
+      "utility-based, strict rules (ablation)": {
+        "n": 1120,
+        "n_nonzero": 262,
+        "mean": {
+          "est": 5811.6,
+          "ci95": [
+            4911.8,
+            6705.5
+          ]
+        },
+        "trimmed_mean_5pct": {
+          "est": 4384.7,
+          "ci95": [
+            3431.0,
+            5363.6
+          ]
+        },
+        "trimmed_mean_10pct": {
+          "est": 2607.8,
+          "ci95": [
+            1562.9,
+            3694.4
+          ]
+        },
+        "median_all": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "nonzero_mean": 24843.5,
+        "nonzero_median": 35782.5
+      }
+    },
+    "jev_matched": {
+      "headline_120": {
+        "n": 120,
+        "n_nonzero": 84,
+        "mean": {
+          "est": 21303.1,
+          "ci95": [
+            17650.5,
+            24440.6
+          ]
+        },
+        "trimmed_mean_5pct": {
+          "est": 21532.6,
+          "ci95": [
+            17509.2,
+            24826.1
+          ]
+        },
+        "trimmed_mean_10pct": {
+          "est": 22057.7,
+          "ci95": [
+            17675.2,
+            25692.8
+          ]
+        },
+        "median_all": {
+          "est": 35498.6,
+          "ci95": [
+            10500.0,
+            35778.9
+          ]
+        },
+        "nonzero_mean": 30433.1,
+        "nonzero_median": 35888.5
+      },
+      "banned_268": {
+        "n": 268,
+        "n_nonzero": 126,
+        "mean": {
+          "est": 2534.8,
+          "ci95": [
+            862.4,
+            4283.3
+          ]
+        },
+        "trimmed_mean_5pct": {
+          "est": 1573.6,
+          "ci95": [
+            24.6,
+            3275.2
+          ]
+        },
+        "trimmed_mean_10pct": {
+          "est": 289.9,
+          "ci95": [
+            -1236.1,
+            2067.0
+          ]
+        },
+        "median_all": {
+          "est": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "nonzero_mean": 5391.5,
+        "nonzero_median": -2625.0
+      }
+    }
+  },
+  "planning_sweep": {
+    "strict": {
+      "2000000": {
+        "mean_cost_usd": 8227.0,
+        "emergencies": 0,
+        "actions_differ_vs_2M": 0,
+        "cost_differs_vs_2M": 0
+      },
+      "500000": {
+        "mean_cost_usd": 8227.0,
+        "emergencies": 0,
+        "actions_differ_vs_2M": 0,
+        "cost_differs_vs_2M": 0
+      },
+      "8000000": {
+        "mean_cost_usd": 8227.0,
+        "emergencies": 0,
+        "actions_differ_vs_2M": 0,
+        "cost_differs_vs_2M": 0
+      }
+    },
+    "realistic": {
+      "2000000": {
+        "mean_cost_usd": 2772.7,
+        "emergencies": 0,
+        "actions_differ_vs_2M": 0,
+        "cost_differs_vs_2M": 0
+      },
+      "500000": {
+        "mean_cost_usd": 2772.7,
+        "emergencies": 0,
+        "actions_differ_vs_2M": 0,
+        "cost_differs_vs_2M": 0
+      },
+      "8000000": {
+        "mean_cost_usd": 2772.7,
+        "emergencies": 0,
+        "actions_differ_vs_2M": 0,
+        "cost_differs_vs_2M": 0
+      }
+    }
+  }
+}
