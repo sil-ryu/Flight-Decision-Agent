@@ -1,0 +1,145 @@
+{
+  "weather_baselines": {},
+  "agent_variants": {
+    "strict": {
+      "no_taf_ablation": {
+        "n": 1120,
+        "mean_regret_usd": 1038.9,
+        "cvar95_regret_usd": 16010.6,
+        "emergencies": 0,
+        "second_diversions": 2,
+        "landed_%": 78.9,
+        "actions_differ_vs_full": 60,
+        "variant_minus_full_all1120": {
+          "mean": 128.939,
+          "ci95": [
+            -49.873,
+            316.509
+          ],
+          "p_bootstrap": 0.1582
+        },
+        "rb_goal_minus_variant_all1120": {
+          "mean": 1016.247,
+          "ci95": [
+            578.944,
+            1481.269
+          ],
+          "p_bootstrap": 0.0
+        },
+        "rolling_1000_mean_regret_usd": 1000.2,
+        "rolling_1000_variant_minus_full": {
+          "mean": 116.26,
+          "ci95": [
+            -71.902,
+            313.689
+          ],
+          "p_bootstrap": 0.2346
+        }
+      },
+      "no_bn_ablation": {
+        "n": 1120,
+        "mean_regret_usd": 1271.9,
+        "cvar95_regret_usd": 18287.4,
+        "emergencies": 0,
+        "second_diversions": 4,
+        "landed_%": 79.3,
+        "actions_differ_vs_full": 99,
+        "variant_minus_full_all1120": {
+          "mean": 361.988,
+          "ci95": [
+            220.367,
+            537.441
+          ],
+          "p_bootstrap": 0.0
+        },
+        "rb_goal_minus_variant_all1120": {
+          "mean": 783.198,
+          "ci95": [
+            357.833,
+            1221.903
+          ],
+          "p_bootstrap": 0.0002
+        },
+        "rolling_1000_mean_regret_usd": 1132.4,
+        "rolling_1000_variant_minus_full": {
+          "mean": 248.43,
+          "ci95": [
+            185.208,
+            330.797
+          ],
+          "p_bootstrap": 0.0
+        }
+      }
+    },
+    "realistic": {
+      "no_taf_ablation": {
+        "n": 1120,
+        "mean_regret_usd": 648.6,
+        "cvar95_regret_usd": 11415.3,
+        "emergencies": 0,
+        "second_diversions": 0,
+        "landed_%": 93.8,
+        "actions_differ_vs_full": 4,
+        "variant_minus_full_all1120": {
+          "mean": -32.611,
+          "ci95": [
+            -190.625,
+            117.527
+          ],
+          "p_bootstrap": 0.6954
+        },
+        "rb_goal_minus_variant_all1120": {
+          "mean": 318.181,
+          "ci95": [
+            133.736,
+            531.416
+          ],
+          "p_bootstrap": 0.0
+        },
+        "rolling_1000_mean_regret_usd": 684.2,
+        "rolling_1000_variant_minus_full": {
+          "mean": 22.916,
+          "ci95": [
+            -94.911,
+            155.5
+          ],
+          "p_bootstrap": 0.8026
+        }
+      },
+      "no_bn_ablation": {
+        "n": 1120,
+        "mean_regret_usd": 692.3,
+        "cvar95_regret_usd": 12319.4,
+        "emergencies": 0,
+        "second_diversions": 1,
+        "landed_%": 94.0,
+        "actions_differ_vs_full": 16,
+        "variant_minus_full_all1120": {
+          "mean": 11.09,
+          "ci95": [
+            -63.416,
+            59.537
+          ],
+          "p_bootstrap": 0.6194
+        },
+        "rb_goal_minus_variant_all1120": {
+          "mean": 274.481,
+          "ci95": [
+            15.03,
+            566.173
+          ],
+          "p_bootstrap": 0.038
+        },
+        "rolling_1000_mean_regret_usd": 671.1,
+        "rolling_1000_variant_minus_full": {
+          "mean": 9.855,
+          "ci95": [
+            -73.494,
+            63.026
+          ],
+          "p_bootstrap": 0.6784
+        }
+      }
+    }
+  }
+}
